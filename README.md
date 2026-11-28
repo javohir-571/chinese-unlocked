@@ -37,7 +37,7 @@ Open the website (GitHub Pages), or download `index.html` and open it in a brows
 | Character data (radicals, decomposition, etymology) | Make Me a Hanzi, derived from [Unihan](http://unicode.org/charts/unihan.html) and [CJKlib](https://github.com/cburgmer/cjklib) | LGPL v3 or later |
 | Pinyin for example sentences | generated with [pypinyin](https://github.com/mozillazg/python-pinyin) and [jieba](https://github.com/fxsjy/jieba) | MIT |
 | Sign-in and online saving | [Firebase JS SDK](https://github.com/firebase/firebase-js-sdk) by Google | Apache 2.0 |
-| Fonts | Noto Serif SC, Noto Sans SC, Public Sans, Manrope, Playfair Display, Ma Shan Zheng | SIL Open Font License 1.1 |
+| Fonts | Noto Serif SC, Noto Sans SC, Public Sans, Manrope, Ma Shan Zheng | SIL Open Font License 1.1 |
 
 The full licence texts are in the [`LICENSES`](LICENSES) folder.
 

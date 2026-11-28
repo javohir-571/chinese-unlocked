@@ -239,7 +239,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .lbar{top:calc(env(safe-area-inset-top,0px) + 62px)}.opt2.sel{border-color:var(--ink)}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}.mdl{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:22px;max-width:420px;width:100%}.mdl .start{margin-top:12px}
 .qmark{width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);background:transparent;color:var(--ink);font:700 15px/1 inherit;cursor:pointer;padding:0}
-.frow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.gp{display:inline-flex;flex-direction:column;align-items:center;border:2px solid var(--gc,var(--line));background:color-mix(in srgb,var(--gc,transparent) 14%,var(--surface));border-radius:12px;padding:5px 10px;min-width:40px}.gp b{font:500 20px var(--serif);color:var(--ink)}.gp small{font-size:10px;color:var(--muted)}
+.frow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.gp{display:inline-flex;flex-direction:column;align-items:center;border:2px solid var(--gc,var(--line));background:color-mix(in srgb,var(--gc,transparent) 14%,var(--surface));border-radius:12px;padding:5px 10px;min-width:40px}.gp b{font:600 18px 'Manrope',var(--serif);color:var(--ink)}.gp small{font-size:10px;color:var(--muted)}
 .ktile{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:68px;padding:8px 12px;border:2px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);cursor:pointer;font:inherit}.ktile b{font:500 36px var(--serif)}.ktile small{font-size:11px;color:var(--muted);max-width:90px}.ktile.sel{border-color:var(--seal);background:color-mix(in srgb,var(--seal) 12%,var(--surface))}.ktile:disabled{opacity:.3}
 .sbox{display:flex;gap:10px;justify-content:center;margin:18px 0}.sbox.v{flex-direction:column;align-items:center}.slot{width:88px;height:88px;border:2px dashed var(--line);border-radius:14px;background:transparent;color:var(--ink);font:500 44px var(--serif);cursor:pointer}.slot.ok{border:2px solid #2E9E5B;background:rgba(46,158,91,.14)}.slot.bad{border-color:var(--seal);background:rgba(179,40,45,.14)}
 .gplay .qp{min-height:42vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;margin-top:8px;padding:12px}.gplay .qp .qt{font-size:12px}.gplay .qp .py{font-size:clamp(40px,12vw,64px);font-weight:600;line-height:1.1}.gplay .qp .mean{font-size:clamp(26px,7vw,38px);line-height:1.2;margin-top:10px;font-weight:600}.gplay .qp .exz.sent{font-size:clamp(96px,32vw,170px);line-height:1.1;margin:0}
@@ -296,11 +296,11 @@ h3.sec{font-family:var(--serif);font-weight:700}h3.sec::before{content:"";displa
 @keyframes ovin{from{opacity:0}to{opacity:1}}@keyframes mdlin{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}}
 /* ===== v7: beige / white / red ===== */
-:root{--bg:#F3EADB;--surface:#FFFCF7;--ink:#2B201C;--muted:#8A7969;--line:#E4D6C0;--seal:#B4231C;--jade:#C0392B;--sans:'Manrope','Noto Sans SC','PingFang SC',system-ui,sans-serif;--head:'Playfair Display','Noto Serif SC','Songti SC',serif}
+:root{--bg:#F3EADB;--surface:#FFFCF7;--ink:#2B201C;--muted:#8A7969;--line:#E4D6C0;--seal:#B4231C;--jade:#C0392B;--sans:'Manrope','Noto Sans SC','PingFang SC',system-ui,sans-serif;--head:'Manrope','Noto Sans SC','PingFang SC',system-ui,sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme='light']){--bg:#1A1311;--surface:#251A17;--ink:#F3E9DA;--muted:#A8978A;--line:#3A2C26;--seal:#E4574B;--jade:#E4574B}}
 :root[data-theme='dark']{--bg:#1A1311;--surface:#251A17;--ink:#F3E9DA;--muted:#A8978A;--line:#3A2C26;--seal:#E4574B;--jade:#E4574B}
 body{font-family:var(--sans);letter-spacing:.005em}
-#title,h3.sec,.greet{font-family:var(--head);font-weight:700}.greet{font-size:30px}
+#title,h3.sec,.greet{font-family:var(--head);font-weight:800;letter-spacing:-.01em}.greet{font-size:30px}
 .opt2 .ol[lang=zh]{font-family:var(--serif)}
 .mark{font-family:var(--brush);font-weight:400;font-size:104px;line-height:1.05;display:inline-block;letter-spacing:.04em;animation:inkin 1.1s var(--glide) both}
 .mark span{display:inline;background:none;color:var(--seal);padding:0;margin:0;border-radius:0;transform:none;animation:none}
@@ -737,6 +737,10 @@ button.achcard:active{transform:scale(.985)}
       <div class="set">
         <span class="setl" id="darkLbl" data-i18n="dark">Dark mode</span>
         <button class="switch" id="darkSwitch" role="switch" aria-checked="false" aria-labelledby="darkLbl"></button>
+      </div>
+      <div class="set" id="trialRow" hidden style="display:none">
+        <span class="setl" id="trialLbl">Student trial mode</span>
+        <button class="switch" id="trialSwitch" role="switch" aria-checked="false" aria-labelledby="trialLbl"></button>
       </div>
       <span class="field" data-i18n="lang">Language</span>
       <div class="langs">
@@ -1513,7 +1517,7 @@ button.achcard:active{transform:scale(.985)}
   };
   var IDCS = '⿰⿱⿲⿳⿴⿵⿶⿷⿸⿹⿺⿻？';
   var hzFrom = 'vocab', wid = 0;
-  function openHz(w) { hzFrom = current === 'search' ? 'search' : current === 'cards' ? 'cards' : (current || '').indexOf('topic:') === 0 ? current : 'vocab'; show('hz:' + w); }
+  function openHz(w) { hzFrom = current === 'search' ? 'search' : current === 'cards' ? 'cards' : (current || '').indexOf('topic:') === 0 ? current : (!current || current === 'menu') ? null : 'vocab'; show('hz:' + w); }
   function nz(s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/v/g, 'u').replace(/[^a-z0-9]/g, ''); }
   function tn(s) { var n = s.normalize('NFD'); return /\u0304/.test(n) ? 1 : /\u0301/.test(n) ? 2 : /\u030c/.test(n) ? 3 : /\u0300/.test(n) ? 4 : 5; }
   function oi(c) { var i = ORDER.indexOf(c); return i < 0 ? 999 : i; }
@@ -6766,7 +6770,7 @@ button.achcard:active{transform:scale(.985)}
   })();
 
   /* ===== v2: roles, level locks, introduction, interactive lessons ===== */
-var ADMIN_CODE = null, ADM_OK = false, ROLE = 'admin', PROG = {};
+var ADMIN_CODE = null, ADM_OK = false, ROLE = 'admin', CLOUD_ROLE = 'student', PROG = {};
 try { ADM_OK = localStorage.getItem('zh-cloud-adm') === '1'; ROLE = localStorage.getItem('zh-role') || 'admin'; PROG = JSON.parse(localStorage.getItem('zh-prog')) || {}; } catch (e) {}
 function sv2() { try { localStorage.setItem('zh-admin-ok', ADM_OK ? '1' : '0'); localStorage.setItem('zh-role', ROLE); localStorage.setItem('zh-prog', JSON.stringify(PROG)); } catch (e) {} }
 function isAdm() { return ADM_OK && ROLE !== 'student'; }
@@ -6777,7 +6781,7 @@ function say2(m) { try { toast(m); } catch (e) { alert(m); } }
 S2('cont', 'Continue', 'Продолжить'); S2('good', 'Correct!', 'Верно!'); S2('tryag', 'Not quite. Try again.', 'Не совсем. Попробуйте ещё.');
 S2('locked', 'Locked: finish the previous level first.', 'Закрыто: сначала завершите предыдущий уровень.'); S2('intro', 'Introduction', 'Введение'); S2('check', 'Check', 'Проверить');
 S2('fillQ', 'Fill in the missing word', 'Вставьте пропущенное слово'); S2('orderQ', 'Build the sentence', 'Составьте предложение'); S2('meanQ', 'What does it mean?', 'Что это значит?');
-S2('restart', 'Restart lesson', 'Пройти заново'); S2('next', 'Next', 'Далее'); S2('prev', 'Back', 'Назад'); S2('role', 'Your role', 'Ваша роль'); S2('student', 'Student', 'Студент'); S2('admin', 'Admin', 'Админ');
+S2('trial', 'Student trial mode', 'Режим «студент»'); S2('owner', 'Owner', 'Владелец'); S2('studentTrial', 'Student (trial mode)', 'Студент (пробный режим)'); S2('restart', 'Restart lesson', 'Пройти заново'); S2('next', 'Next', 'Далее'); S2('prev', 'Back', 'Назад'); S2('role', 'Your role', 'Ваша роль'); S2('student', 'Student', 'Студент'); S2('admin', 'Admin', 'Админ');
 S2('acode', 'Admin code', 'Код админа'); S2('unl', 'Unlock admin', 'Открыть админ-доступ'); S2('asw', 'Switch between Admin and Student view', 'Переключить вид Админ / Студент'); S2('toLv', 'Go to levels', 'К уровням');
 S2('again', 'Try again', 'Ещё раз'); S2('passed', 'Introduction complete! HSK 1 is now unlocked.', 'Введение пройдено! HSK 1 открыт.'); S2('failed', 'Almost there. Look through the pages again and retry.', 'Почти. Просмотрите страницы ещё раз и попробуйте снова.'); S2('qz', 'Quick check', 'Мини-тест'); S2('score', 'Score', 'Результат');
 STR.en.ttl_intro = 'Introduction'; STR.ru.ttl_intro = 'Введение';
@@ -7166,23 +7170,33 @@ S2('gram', 'Grammar', 'Грамматика'); S2('gramD', 'sentence patterns', 
 STR.en.ttl_gram = 'Grammar'; STR.ru.ttl_gram = 'Грамматика';
 
 var roleBtns = mk('div'); document.getElementById('profile').appendChild(roleBtns);
+function roleLabel() {
+  if (ADM_OK && ROLE === 'student') return t2('studentTrial');
+  if (isAdm()) return CLOUD_ROLE === 'owner' ? t2('owner') : t2('admin');
+  return t2('student');
+}
 function openStatus() {
   var ov = mk('div', 'ov'), m = mk('div', 'mdl'); ov.appendChild(m); function close() { ov.remove(); } ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
-  m.append(mk('h3', 'sec', t2('status')), mk('p', 'kv', tr('v2_stNow', isAdm() ? t2('admin') : t2('student'))), mk('p', 'kv', t2('stHow')));
+  m.append(mk('h3', 'sec', t2('status')), mk('p', 'kv', tr('v2_stNow', roleLabel())), mk('p', 'kv', t2('stHow')));
   var fb = mk('p', 'fb'), cb = mk('button', 'start ghost', t2('close')); cb.style.cssText = 'background:transparent;color:var(--ink);border:1px solid var(--line)'; cb.addEventListener('click', close);
   m.appendChild(cb); document.body.appendChild(ov);
 }
 function paintRole() {
   roleBox.textContent = ''; var row = mk('div'); row.style.cssText = 'display:flex;align-items:center;gap:12px';
-  var lab = mk('span', 'qt', t2('status')); lab.style.margin = '0'; var val = mk('b', '', isAdm() ? t2('admin') : t2('student')); val.style.cssText = 'font-size:20px;flex:1';
+  var lab = mk('span', 'qt', t2('status')); lab.style.margin = '0'; var val = mk('b', '', roleLabel()); val.style.cssText = 'font-size:20px;flex:1';
   var q = mk('button', 'qmark', '?'); q.addEventListener('click', openStatus); row.append(lab, val, q); roleBox.appendChild(row);
   roleBtns.textContent = '';
-  if (ADM_OK) {
-    var w = mk('div', 'nav2'), cur = isAdm() ? 'admin' : 'student';
-    ['admin', 'student'].forEach(function (r) { var b = mk('button', 'start' + (cur === r ? '' : ' ghost'), t2(r)); b.style.flex = '1'; b.style.width = 'auto'; b.addEventListener('click', function () { ROLE = r; sv2(); paintRole(); paintLevels(); }); w.appendChild(b); });
-    roleBtns.appendChild(w);
+  var tRow = document.getElementById('trialRow'), tSw = document.getElementById('trialSwitch');
+  if (tRow) {
+    tRow.hidden = !ADM_OK; tRow.style.display = ADM_OK ? '' : 'none';
+    document.getElementById('trialLbl').textContent = t2('trial');
+    tSw.setAttribute('aria-checked', String(ADM_OK && ROLE === 'student'));
   }
 }
+(function () {
+  var tSw = document.getElementById('trialSwitch');
+  if (tSw) tSw.addEventListener('click', function () { if (!ADM_OK) return; ROLE = (ROLE === 'student') ? 'admin' : 'student'; sv2(); paintRole(); paintLevels(); });
+})();
 
 /* ---- Grammar ---- */
 var GP = { S: ['Subject', 'Подлежащее', '#3B82F6'], V: ['Verb', 'Глагол', '#B3282D'], O: ['Object', 'Дополнение', '#2E9E5B'], A: ['Adjective', 'Прилагательное', '#D49A12'], N: ['Negation', 'Отрицание', '#7C3AED'], M: ['Measure word', 'Счётное слово', '#0891B2'], T: ['Time', 'Время', '#E56B1F'], P: ['Place', 'Место', '#DB2777'], Q: ['Question word', 'Вопр. слово', '#6B7280'], U: ['Number', 'Число', '#6366F1'], D: ['Adverb', 'Наречие', '#65A30D'], X: ['Particle', 'Частица', '#0D9488'], W: ['Modal verb', 'Модальный глагол', '#C026D3'] };
@@ -7405,7 +7419,7 @@ document.addEventListener('click', function (e) { if (e.target === back && curre
 
   /* ===== v6: motion system ===== */
 (function () {
-  var lk = document.createElement('link'); lk.rel = 'stylesheet'; lk.href = 'https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700&family=Noto+Sans+SC:wght@700&family=Manrope:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap'; document.head.appendChild(lk);
+  var lk = document.createElement('link'); lk.rel = 'stylesheet'; lk.href = 'https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700&family=Noto+Sans+SC:wght@700&family=Manrope:wght@400;500;600;700;800&display=swap'; document.head.appendChild(lk);
 })();
 var RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), NAV = 'f', SKIPOBS = false, TABI = 0;
 function motion(el, kf, opt) { if (RM || !el || !el.animate) return null; return el.animate(kf, opt); }
@@ -9067,7 +9081,7 @@ function paintTopTheme() {
     ] },
     { en: 'Fonts', ru: 'Шрифты', items: [
       ['Noto Serif SC and Noto Sans SC', 'Google and Adobe (Source Han). Chinese text. Loaded from Google Fonts.', 'Google и Adobe (Source Han). Китайский текст. Загружаются из Google Fonts.', 'SIL Open Font License 1.1', 'https://fonts.google.com/noto'],
-      ['Public Sans, Manrope, Playfair Display, Ma Shan Zheng', 'Interface and display lettering. Loaded from Google Fonts; copyright belongs to their respective authors.', 'Шрифты интерфейса и заголовков. Загружаются из Google Fonts; авторские права принадлежат их авторам.', 'SIL Open Font License 1.1', 'https://fonts.google.com/']
+      ['Public Sans, Manrope, Ma Shan Zheng', 'Interface and display lettering. Loaded from Google Fonts; copyright belongs to their respective authors.', 'Шрифты интерфейса и заголовков. Загружаются из Google Fonts; авторские права принадлежат их авторам.', 'SIL Open Font License 1.1', 'https://fonts.google.com/']
     ] },
     { en: 'Lessons, translations and tools', ru: 'Уроки, переводы и инструменты', items: [
       ['Lessons, example sentences and Russian text', 'Lesson notes, example sentences, test questions and the Russian translations were written with the help of Claude, an AI assistant by Anthropic. They may contain mistakes; please report anything that looks wrong through Feedback.',
@@ -9189,6 +9203,8 @@ This typically indicates that your device does not have a healthy Internet conne
     pv_cancel: 'Cancel',
     ad_btn: 'Admin panel',
     ad_title: 'Admin panel',
+    ad_name: 'Name',
+    ad_email: 'Email',
     ad_search: 'Search name or email',
     ad_users: 'Users',
     ad_admins: 'Admins',
@@ -9208,7 +9224,8 @@ This typically indicates that your device does not have a healthy Internet conne
     ad_none: 'No users found.',
     ad_refresh: 'Refresh',
     ad_close: 'Close',
-    ad_note: 'Only the status can be changed here. Name, level and streak come from the users themselves.'
+    ad_note: 'Only the status can be changed here. Name, level and streak come from the users themselves.',
+    ad_note2: 'Only the owner can change statuses.'
   });
   Object.assign(STR.ru, {
     cl_in: 'Войти через Google',
@@ -9229,6 +9246,8 @@ This typically indicates that your device does not have a healthy Internet conne
     pv_cancel: 'Отмена',
     ad_btn: 'Панель админа',
     ad_title: 'Панель админа',
+    ad_name: 'Имя',
+    ad_email: 'Почта',
     ad_search: 'Поиск по имени или почте',
     ad_users: 'Пользователи',
     ad_admins: 'Админы',
@@ -9248,7 +9267,8 @@ This typically indicates that your device does not have a healthy Internet conne
     ad_none: 'Пользователи не найдены.',
     ad_refresh: 'Обновить',
     ad_close: 'Закрыть',
-    ad_note: 'Здесь можно менять только статус. Имя, уровень и серия приходят от самих пользователей.'
+    ad_note: 'Здесь можно менять только статус. Имя, уровень и серия приходят от самих пользователей.',
+    ad_note2: 'Статусы может менять только владелец.'
   });
 
   var app = F.initializeApp(CFG), auth = F.getAuth(app);
@@ -9311,17 +9331,18 @@ This typically indicates that your device does not have a healthy Internet conne
 
   /* ---------- status (student / admin) ---------- */
   function applyStatus(status) {
-    cloudStatus = status === 'admin' ? 'admin' : 'student';
-    var wasCloud = getLS('zh-cloud-adm') === '1';
-    if (status === 'admin') {
-      ADM_OK = true; ROLE = 'admin'; setLS('zh-cloud-adm', '1');
+    cloudStatus = (status === 'admin' || status === 'owner') ? status : 'student';
+    CLOUD_ROLE = cloudStatus;
+    if (cloudStatus === 'student') {
+      ADM_OK = false; ROLE = 'admin'; setLS('zh-cloud-adm', '0');
     } else {
-      /* a signed-in user's status comes from the cloud only */
-      ADM_OK = false; ROLE = 'student'; setLS('zh-cloud-adm', '0');
+      /* owner / admin: keep the saved student-trial choice (ROLE) as it is */
+      ADM_OK = true; setLS('zh-cloud-adm', '1');
     }
     sv2();
     try { paintRole(); paintLevels(); } catch (e) {}
   }
+
   /* ---------- online storage ---------- */
   function userRef() { return F.doc(db, 'users', user.uid); }
   function progRef() { return F.doc(db, 'progress', user.uid); }
@@ -9412,7 +9433,7 @@ This typically indicates that your device does not have a healthy Internet conne
     upload().catch(function () {}).then(function () {
       if (timer) { clearInterval(timer); timer = null; }
       started = false; ready = false;
-      if (getLS('zh-cloud-adm') === '1') { ADM_OK = false; ROLE = 'student'; setLS('zh-cloud-adm', '0'); sv2(); }
+      if (getLS('zh-cloud-adm') === '1') { ADM_OK = false; ROLE = 'admin'; CLOUD_ROLE = 'student'; cloudStatus = 'student'; setLS('zh-cloud-adm', '0'); sv2(); }
       return F.signOut(auth);
     }).then(function () { try { paintRole(); paintLevels(); } catch (e) {} });
   }
@@ -9463,7 +9484,7 @@ This typically indicates that your device does not have a healthy Internet conne
       c.appendChild(mk('p', 'kv', tr('cl_as', who)));
       if (offline) c.appendChild(mk('p', 'kv', tr('cl_off')));
       var row = mk('div'); row.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap;margin-top:10px';
-      if (cloudStatus === 'admin') {
+      if (cloudStatus !== 'student' && isAdm()) {
         var ab = mk('button', 'start', tr('ad_btn')); ab.style.cssText = 'width:auto;margin:0;padding-left:18px;padding-right:18px';
         ab.addEventListener('click', openAdmin); row.appendChild(ab);
       }
@@ -9490,9 +9511,9 @@ This typically indicates that your device does not have a healthy Internet conne
   function tms(v) { try { return v && v.toMillis ? v.toMillis() : (v ? +new Date(v) : 0); } catch (e) { return 0; } }
 
   function openAdmin() {
-    if (!user || cloudStatus !== 'admin') return; /* the database rules also check this */
+    if (!user || cloudStatus === 'student' || !isAdm()) return; /* the database rules also check this */
     var ov = mk('div', 'ov'), m = mk('div', 'mdl'); ov.appendChild(m);
-    m.style.cssText = 'max-width:640px;max-height:92vh;overflow-y:auto';
+    m.style.cssText = 'width:min(980px,96vw);max-width:96vw;max-height:92vh;overflow-y:auto';
     function close() { ov.remove(); }
     ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
     var head = mk('div'); head.style.cssText = 'display:flex;align-items:center;gap:10px';
@@ -9505,35 +9526,60 @@ This typically indicates that your device does not have a healthy Internet conne
     var q = mk('input', 'input'); q.type = 'search'; q.placeholder = tr('ad_search'); q.style.margin = '6px 0 10px';
     var msg = mk('p', 'kv', tr('ad_load'));
     var list = mk('div');
-    var note = mk('p', 'kv', tr('ad_note')); note.style.cssText = 'font-size:13px;opacity:.75;margin-top:12px';
+    var note = mk('p', 'kv', tr(cloudStatus === 'owner' ? 'ad_note' : 'ad_note2')); note.style.cssText = 'font-size:13px;opacity:.75;margin-top:12px';
     m.append(head, stats, q, msg, list, note);
     document.body.appendChild(ov);
 
-    var rows = [];
+    var rows = [], sortKey = 'last', sortDir = -1;
+    var COLS = [['name', 'ad_name'], ['email', 'ad_email'], ['status', 'ad_status'], ['level', 'ad_lvl'], ['streak', 'ad_streak'], ['last', 'ad_last']];
     function render() {
       var term = q.value.trim().toLowerCase();
       list.textContent = '';
       var shown = rows.filter(function (r) { return !term || (r.name + ' ' + r.email).toLowerCase().indexOf(term) >= 0; });
-      msg.textContent = shown.length ? '' : tr('ad_none');
-      shown.forEach(function (r) {
-        var card = mk('div'); card.style.cssText = 'border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:8px';
-        var nm = mk('div'); nm.style.cssText = 'font-weight:700;word-break:break-word'; nm.textContent = r.name || '—';
-        var em = mk('div', 'kv'); em.style.cssText = 'font-size:13px;opacity:.8;word-break:break-all'; em.textContent = r.email;
-        var inf = mk('div', 'kv'); inf.style.marginTop = '6px';
-        inf.textContent = tr('ad_lvl') + ' ' + r.level + '  ·  ' + tr('ad_streak') + ' ' + r.streak + '  ·  ' + tr('ad_last') + ': ' + ago(r.last);
-        var sr = mk('div'); sr.style.cssText = 'display:flex;align-items:center;gap:10px;margin-top:8px';
-        var lb = mk('span', 'kv', tr('ad_status')); lb.style.margin = '0';
-        var sel = document.createElement('select'); sel.className = 'input'; sel.style.cssText = 'width:auto;padding:6px 10px;font-size:15px';
-        ['student', 'admin'].forEach(function (v) { var o = document.createElement('option'); o.value = v; o.textContent = t2(v); if (r.status === v) o.selected = true; sel.appendChild(o); });
-        var st = mk('span', 'kv'); st.style.margin = '0';
-        sel.addEventListener('change', function () {
-          var v = sel.value; sel.disabled = true; st.textContent = '…';
-          F.updateDoc(F.doc(db, 'users', r.id), { status: v }).then(function () { r.status = v; st.textContent = '✓'; sel.disabled = false; stat(); })
-            .catch(function (e) { console.warn('status', e); sel.value = r.status; sel.disabled = false; st.textContent = tr('ad_savefail'); });
-        });
-        sr.append(lb, sel, st);
-        card.append(nm, em, inf, sr); list.appendChild(card);
+      shown.sort(function (a, b) {
+        var x = a[sortKey], y = b[sortKey];
+        if (typeof x === 'string') { x = x.toLowerCase(); y = y.toLowerCase(); }
+        return (x < y ? -1 : x > y ? 1 : 0) * sortDir;
       });
+      msg.textContent = shown.length ? '' : tr('ad_none');
+      if (!shown.length) return;
+      var wrap = mk('div'); wrap.style.cssText = 'overflow-x:auto;border:1px solid var(--line);border-radius:14px';
+      var tb = document.createElement('table'); tb.style.cssText = 'width:100%;min-width:640px;border-collapse:collapse;font-size:14px';
+      var thead = document.createElement('thead'), hr = document.createElement('tr');
+      COLS.forEach(function (c) {
+        var th = document.createElement('th');
+        th.style.cssText = 'text-align:left;padding:10px 12px;border-bottom:2px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none;font-weight:700;position:sticky;top:0;background:var(--surface)';
+        th.textContent = tr(c[1]) + (sortKey === c[0] ? (sortDir > 0 ? ' ▲' : ' ▼') : '');
+        th.addEventListener('click', function () { if (sortKey === c[0]) sortDir = -sortDir; else { sortKey = c[0]; sortDir = (c[0] === 'name' || c[0] === 'email') ? 1 : -1; } render(); });
+        hr.appendChild(th);
+      });
+      thead.appendChild(hr); tb.appendChild(thead);
+      var tbody = document.createElement('tbody');
+      shown.forEach(function (r) {
+        var tr_ = document.createElement('tr');
+        function td(txt, extra) { var d = document.createElement('td'); d.style.cssText = 'padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle;' + (extra || ''); if (txt !== null) d.textContent = txt; tr_.appendChild(d); return d; }
+        td(r.name || '—', 'font-weight:600;white-space:nowrap');
+        td(r.email, 'white-space:nowrap;opacity:.85');
+        var sd = td(null, 'white-space:nowrap');
+        if (cloudStatus === 'owner' && r.status !== 'owner') {
+          var sel = document.createElement('select'); sel.className = 'input'; sel.style.cssText = 'width:auto;padding:4px 8px;font-size:14px;margin:0';
+          ['student', 'admin'].forEach(function (v) { var o = document.createElement('option'); o.value = v; o.textContent = t2(v); if (r.status === v) o.selected = true; sel.appendChild(o); });
+          var st = document.createElement('span'); st.style.cssText = 'margin-left:8px;font-size:13px';
+          sel.addEventListener('change', function () {
+            var v = sel.value; sel.disabled = true; st.textContent = '…';
+            F.updateDoc(F.doc(db, 'users', r.id), { status: v }).then(function () { r.status = v; st.textContent = '✓'; sel.disabled = false; stat(); })
+              .catch(function (e) { console.warn('status', e); sel.value = r.status; sel.disabled = false; st.textContent = tr('ad_savefail'); });
+          });
+          sd.append(sel, st);
+        } else {
+          sd.textContent = t2(r.status); sd.style.fontWeight = '700';
+        }
+        td(String(r.level), 'text-align:left');
+        td(String(r.streak));
+        var ld = td(ago(r.last), 'white-space:nowrap'); if (r.last) ld.title = new Date(r.last).toLocaleString();
+        tbody.appendChild(tr_);
+      });
+      tb.appendChild(tbody); wrap.appendChild(tb); list.appendChild(wrap);
     }
     function stat() {
       var wk = Date.now() - 7 * 86400000;
@@ -9546,7 +9592,7 @@ This typically indicates that your device does not have a healthy Internet conne
         rows = [];
         snap.forEach(function (d) {
           var x = d.data();
-          rows.push({ id: d.id, name: x.name || '', email: x.email || '', status: x.status === 'admin' ? 'admin' : 'student', level: x.level || 0, streak: x.streak || 0, last: tms(x.lastActive) });
+          rows.push({ id: d.id, name: x.name || '', email: x.email || '', status: (x.status === 'admin' || x.status === 'owner') ? x.status : 'student', level: x.level || 0, streak: x.streak || 0, last: tms(x.lastActive) });
         });
         rows.sort(function (a, b) { return b.last - a.last; });
         stat(); render();
