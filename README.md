@@ -21,7 +21,7 @@ You can sign in with Google to keep your progress online and continue on another
 - your current level, streak and the time you were last active
 - a copy of your progress (learned words, passed levels, notes and settings)
 
-Only you can read your own data. The app owner can see the summary (name, email, status, level, streak, last active) and can change the status. If you don't sign in, nothing is sent anywhere and the app works as before. Sign-in uses the [Firebase JS SDK](https://github.com/firebase/firebase-js-sdk) (Apache License 2.0).
+Only you can read your own data. The app owner (and any user the owner makes an admin) can see the summary (name, email, status, level, streak, last active) in an admin panel inside the app, and can change a user's status. Admins cannot change names, levels or streaks. Before signing in, the app shows this privacy information. If you don't sign in, nothing is sent anywhere and the app works as before. Sign-in uses the [Firebase JS SDK](https://github.com/firebase/firebase-js-sdk) (Apache License 2.0).
 
 ## How to use
 
