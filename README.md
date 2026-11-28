@@ -10,7 +10,18 @@ A free, single-page web app for learning Mandarin Chinese. It works in the brows
 - Notes, achievements and daily streaks
 - Interface in English and Russian
 
-Your progress is saved only in your own browser (`localStorage`). Nothing is sent to any server. Clearing your browser data erases it.
+Progress is saved in your own browser (`localStorage`). Clearing your browser data erases it, unless you signed in (see below).
+
+## Optional Google sign-in
+
+You can sign in with Google to keep your progress online and continue on another device. This uses Google Firebase (Authentication and Firestore). If you sign in, the app stores:
+
+- your name and email
+- your status in the app (student or admin)
+- your current level, streak and the time you were last active
+- a copy of your progress (learned words, passed levels, notes and settings)
+
+Only you can read your own data. The app owner can see the summary (name, email, status, level, streak, last active) and can change the status. If you don't sign in, nothing is sent anywhere and the app works as before. Sign-in uses the [Firebase JS SDK](https://github.com/firebase/firebase-js-sdk) (Apache License 2.0).
 
 ## How to use
 
@@ -25,6 +36,7 @@ Open the website (GitHub Pages), or download `index.html` and open it in a brows
 | Stroke-order graphics | [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) by Shaunak Kishore, derived from the Arphic PL KaitiM GB and Arphic PL UKai fonts | Arphic Public License |
 | Character data (radicals, decomposition, etymology) | Make Me a Hanzi, derived from [Unihan](http://unicode.org/charts/unihan.html) and [CJKlib](https://github.com/cburgmer/cjklib) | LGPL v3 or later |
 | Pinyin for example sentences | generated with [pypinyin](https://github.com/mozillazg/python-pinyin) and [jieba](https://github.com/fxsjy/jieba) | MIT |
+| Sign-in and online saving | [Firebase JS SDK](https://github.com/firebase/firebase-js-sdk) by Google | Apache 2.0 |
 | Fonts | Noto Serif SC, Noto Sans SC, Public Sans, Manrope, Playfair Display, Ma Shan Zheng | SIL Open Font License 1.1 |
 
 The full licence texts are in the [`LICENSES`](LICENSES) folder.
@@ -45,7 +57,7 @@ The fonts are loaded from Google Fonts when the page opens, so Google's servers 
 
 Lesson notes, example sentences, test questions and the Russian translations were written with the help of Claude, an AI assistant by Anthropic. They may contain mistakes. Please report anything that looks wrong.
 
-The Russian text for every screen is stored inside the app, so the app makes no live AI calls. The built-in AI tutor ("Lao Shi") is switched off in this public version. The Translator works for dictionary words only.
+The Russian text for every screen is stored inside the app, so the app makes no live AI calls (the only online features are the fonts and the optional Google sign-in). The built-in AI tutor ("Lao Shi") is switched off in this public version. The Translator works for dictionary words only.
 
 ## Audio
 
