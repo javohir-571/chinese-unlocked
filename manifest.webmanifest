@@ -1,0 +1,15 @@
+{
+  "name": "Learn Chinese",
+  "short_name": "Learn Chinese",
+  "description": "Learn Mandarin Chinese: HSK 1-6 words, lessons, tests and stroke order.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F3EADB",
+  "theme_color": "#B4231C",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

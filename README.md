@@ -1,6 +1,6 @@
 # Learn Chinese
 
-A free, single-page web app for learning Mandarin Chinese. It works in the browser with no account and no server: everything is in one file, `index.html`.
+A free, single-page web app for learning Mandarin Chinese. It works in the browser with no account and no server of its own. The page is `index.html`; the word data and the voice recordings are small files next to it (see *Files* below).
 
 **What's inside**
 
@@ -25,7 +25,19 @@ Only you can read your own data. The app owner (and any user the owner makes an 
 
 ## How to use
 
-Open the website (GitHub Pages), or download `index.html` and open it in a browser. An internet connection is needed only to load the fonts (see below).
+Open the website (GitHub Pages). On a phone you can use *Add to Home screen* in the browser menu: the app then opens full-screen with its own icon and works offline after the first visit (words, lessons and stroke data are saved on the device; fonts and Google sign-in still need a connection).
+
+## Files
+
+| File or folder | What it is |
+|---|---|
+| `index.html` | the app |
+| `data/` | word, stroke, sentence and example data, loaded when needed (this keeps the first load fast) |
+| `audio/` | the built-in pronunciation recordings: one index plus a few large files; the app downloads only the clip you tap |
+| `manifest.webmanifest`, `sw.js`, `icons/` | home-screen install and offline support |
+| `LICENSES/` | licence texts |
+
+If you change anything in `data/` or `audio/`, also change the version number in `sw.js` (`VERSION`) and the `?v=` number in `index.html`, so phones fetch the new files.
 
 ## Where the data comes from
 
@@ -37,6 +49,7 @@ Open the website (GitHub Pages), or download `index.html` and open it in a brows
 | Character data (radicals, decomposition, etymology) | Make Me a Hanzi, derived from [Unihan](http://unicode.org/charts/unihan.html) and [CJKlib](https://github.com/cburgmer/cjklib) | LGPL v3 or later |
 | Pinyin for example sentences | generated with [pypinyin](https://github.com/mozillazg/python-pinyin) and [jieba](https://github.com/fxsjy/jieba) | MIT |
 | Sign-in and online saving | [Firebase JS SDK](https://github.com/firebase/firebase-js-sdk) by Google | Apache 2.0 |
+| Pronunciation recordings (synthetic voice) | [MeloTTS](https://github.com/myshell-ai/MeloTTS) by MyShell.ai; [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) by hexgrad; run with [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) by k2-fsa | MIT; Apache 2.0; Apache 2.0 |
 | Fonts | Noto Serif SC, Noto Sans SC, Public Sans, Manrope, Ma Shan Zheng | SIL Open Font License 1.1 |
 
 The full licence texts are in the [`LICENSES`](LICENSES) folder.
@@ -61,7 +74,7 @@ The Russian text for every screen is stored inside the app, so the app makes no 
 
 ## Audio
 
-This public version does not include the short pronunciation clips that earlier versions had. Spoken Chinese uses your browser's own text-to-speech voices, if your device has a Chinese voice installed.
+When your device has a Chinese text-to-speech voice, the app uses it. Otherwise it plays its own built-in recordings (16,769 short clips: every HSK word, every example sentence and the single characters shown inside longer words). These recordings are **computer-generated speech**, made with the [MeloTTS](https://github.com/myshell-ai/MeloTTS) voice (MIT licence, MyShell.ai) and, for a few short clips, the [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) voice (Apache 2.0), both run through [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache 2.0). The machine voice can occasionally get a tone or a reading wrong, especially for characters with more than one pronunciation. A human voice would be better; this is a free stand-in.
 
 ## Contact
 
