@@ -19,9 +19,18 @@ You can sign in with Google to keep your progress online and continue on another
 - your name and email
 - your status in the app (student or admin)
 - your current level, streak and the time you were last active
+- your learning statistics (lessons finished, time spent in the app, words learned, achievements unlocked, exam results)
 - a copy of your progress (learned words, passed levels, notes and settings)
 
-Only you can read your own data. The app owner (and any user the owner makes an admin) can see the summary (name, email, status, level, streak, last active) in an admin panel inside the app, and can change a user's status. Admins cannot change names, levels or streaks. Before signing in, the app shows this privacy information. If you don't sign in, nothing is sent anywhere and the app works as before. Sign-in uses the [Firebase JS SDK](https://github.com/firebase/firebase-js-sdk) (Apache License 2.0).
+Only you can read your own progress copy. The app owner (and any user the owner makes an admin) can see your summary and learning statistics (name, email, status, level, streak, last active, lessons finished, time in the app, words learned, achievements, exam results) in an admin panel inside the app, can download the user list as a CSV file, and can change a user's status. Admins cannot change names, levels, streaks or statistics. Before signing in, the app shows this privacy information. If you don't sign in, nothing is sent anywhere and the app works as before. Sign-in uses the [Firebase JS SDK](https://github.com/firebase/firebase-js-sdk) (Apache License 2.0).
+
+### Announcements
+
+Admins can write announcements in the admin panel (and edit or delete them later). Everybody, signed in or not, sees them under the bell button in the top bar; a red dot shows when there is something new. Announcements are public text, so don't put private information in them.
+
+### Final exams
+
+The final exam of each level shows no right or wrong answer while you take it. At the end you see your score, the topics to review, and a full list of your answers with an explanation for each mistake. Where Chinese word order allows it, both orders are accepted (for example 明天我不来 and 我明天不来).
 
 ## How to use
 
