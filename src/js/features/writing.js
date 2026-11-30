@@ -79,7 +79,9 @@
     });
   }
 
-  function pad(ch, D) {
+  /* host: where to draw (default: the Writing screen); onDone(mistakes): called when used inside a lesson */
+  function pad(ch, D, host, onDone) {
+    host = host || el;
     var N = D.m.length, k = 0, miss = 0, missHere = 0, outline = true;
     var hd = mk('div', 'wrhd'), py = (D.p && D.p[0]) || (WORDS[ch] && WORDS[ch][1]) || '', mean = (lang === 'ru' && RU[ch]) || (WORDS[ch] && WORDS[ch][2]) || D.d || '';
     hd.append(mk('b', '', py), mk('span', '', String(mean).split(';')[0]));
@@ -116,9 +118,9 @@
     bO.addEventListener('click', function () { outline = !outline; bO.setAttribute('aria-pressed', String(outline)); drawOutline(); });
     bH.addEventListener('click', function () { hint(); });
     bR.addEventListener('click', function () { pad0(); });
-    var head = mk('div', 'rvtop'); head.append(mk('span', '', (POS + 1) + ' / ' + LIST.length), mk('span', '', ''));
-    el.append(head, hd, wrap, msg, tools);
-    function pad0() { el.textContent = ''; pad(ch, D); }
+    if (!onDone) { var head = mk('div', 'rvtop'); head.append(mk('span', '', (POS + 1) + ' / ' + LIST.length), mk('span', '', '')); host.appendChild(head); }
+    host.append(hd, wrap, msg, tools);
+    function pad0() { host.textContent = ''; pad(ch, D, host, onDone); }
 
     /* ---- drawing ---- */
     var ctx = cv.getContext('2d'), pts = null, dpr = window.devicePixelRatio || 1;
@@ -141,8 +143,9 @@
       if (fits(user, D.m, k)) {
         ink(k); k++; missHere = 0; gH.innerHTML = '';
         if (k >= N) {
-          DONE++;
           msg.className = 'wrmsg ok'; msg.textContent = miss ? f(t2('wr_good'), { n: miss }) : t2('wr_perfect');
+          if (onDone) { tools.remove(); onDone(miss); return; }
+          DONE++;
           try { if (window.zhGoalTick) window.zhGoalTick(); } catch (x) {}
           var nb = mk('button', 'start', POS + 1 < LIST.length ? t2('wr_next') : (lang === 'ru' ? 'Готово' : 'Finish'));
           nb.addEventListener('click', function () { POS++; step(); }); el.appendChild(nb);
@@ -181,6 +184,10 @@
     return true;
   }
   window.zhWriteFits = fits;   /* used by tests */
+  /* a writing pad inside another screen (lessons): onDone(mistakes), or onDone(null) when there is no stroke data */
+  window.zhWritePad = function (host, ch, onDone) {
+    ensureDB().then(function () { var D = info(ch); if (!D || !D.m || !D.m.length) onDone(null); else pad(ch, D, host, onDone); });
+  };
   function matches(user, median) {
     var A = resample(user, 16), B = resample(median, 16), sum = 0;
     for (var i = 0; i < 16; i++) sum += Math.hypot(A.pts[i][0] - B.pts[i][0], A.pts[i][1] - B.pts[i][1]);
