@@ -1,0 +1,202 @@
+</style>
+</head>
+<body>
+<header class="topbar" id="topbar">
+  <div class="tb-left" id="tbLeft"><button class="tbbtn tbicon" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+  <div class="tb-right">
+    <button class="streakbtn" id="streakBtn" aria-label="Streak"></button>
+    <button class="tbbtn tbicon" id="bellBtn" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i class="bdot" hidden></i></button>
+    <button class="tbbtn tbicon" id="noteBtn" aria-label="Notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7.5z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></button>
+    <div class="langwrap">
+      <button class="tbbtn tblang" id="langBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Language"><span class="flag" id="langFlag"></span><span id="langCode">ENG</span><svg class="lchev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="langmenu" id="langMenu" role="listbox" hidden>
+        <button class="lmopt" role="option" data-lang="en" aria-selected="true"><span class="flag" data-flag="us"></span><b>ENG</b></button>
+        <button class="lmopt" role="option" data-lang="ru" aria-selected="false"><span class="flag" data-flag="ru"></span><b>РУС</b></button>
+      </div>
+    </div>
+    <button class="tbbtn tbicon" id="themeBtn" aria-label="Dark mode"><svg viewBox="0 0 24 24" id="themeIco"></svg></button>
+  </div>
+</header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="flg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FF4D1A"/><stop offset=".55" stop-color="#FF8A1F"/><stop offset="1" stop-color="#FFC247"/></linearGradient></defs></svg>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Menu">
+  <div class="dr-head"><span class="dr-logo">中<i>文</i></span><button class="tbbtn tbicon" id="drClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <nav class="dr-list">
+    <button class="dr-item" data-go="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span data-i18n="dr_settings">Settings</span></button>
+    <button class="dr-item" data-go="practice"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3"/></svg><span data-i18n="dr_practice">Practice</span></button>
+    <button class="dr-item" data-go="prod"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span data-i18n="dr_prod">Productivity</span></button>
+    <button class="dr-item" data-go="notes"><svg viewBox="0 0 24 24"><path d="M14.5 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7.5z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg><span data-i18n="dr_notes">Notes</span></button>
+    <button class="dr-item" data-go="ach"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a1 1 0 0 0-1 1 4 4 0 0 0 4 4M16 6h3a1 1 0 0 1 1 1 4 4 0 0 1-4 4"/><path d="M12 13v4M8.5 20h7M10 17h4"/></svg><span data-i18n="dr_ach">Achievements</span></button>
+  </nav>
+  <nav class="dr-bottom">
+    <button class="dr-item" data-go="feedback"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span data-i18n="dr_feedback">Feedback</span></button>
+    <button class="dr-item" data-go="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span data-i18n="dr_profile">Profile</span></button>
+    <button class="dr-item dr-legal" data-go="credits" data-i18n="dr_credits">Credits &amp; licences</button>
+  </nav>
+</aside>
+<div class="fbwrap" id="fbModal" role="dialog" aria-modal="true" aria-labelledby="fbTitle" hidden>
+  <div class="fbcard">
+    <div class="fbico">💬</div>
+    <h3 id="fbTitle" data-i18n="fb_title">Share your feedback</h3>
+    <p data-i18n="fb_text">You will be redirected to Telegram to chat with the owner of the app. Write your review, ideas, or any problems you found. Every message helps make this app better.</p>
+    <a class="start" id="fbGo" href="https://t.me/Javohir_7799" target="_blank" rel="noopener noreferrer" data-i18n="fb_go">Continue to Telegram</a>
+    <button class="fbcancel" id="fbCancel" data-i18n="fb_cancel">Not now</button>
+  </div>
+</div>
+<div class="nsheet" id="noteSheet" role="dialog" aria-modal="true" aria-labelledby="nTitle" hidden>
+  <div class="nbar">
+    <button class="tbbtn nback" id="nBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span data-i18n="back">Back</span></button>
+    <span class="ntitle" id="nTitle"></span>
+    <button class="nsave" id="nSave" data-i18n="n_save">Save</button>
+  </div>
+  <div class="ndesk"><div class="npaper"><div class="nmeta" id="nMeta"></div><textarea id="nText" spellcheck="false" autocapitalize="sentences" aria-label="Note"></textarea></div></div>
+</div>
+<div class="fbwrap" id="nmModal" role="dialog" aria-modal="true" aria-labelledby="nmT" hidden>
+  <div class="fbcard">
+    <div class="fbico">✏️</div>
+    <h3 id="nmT" data-i18n="n_nmt">Name your note</h3>
+    <p data-i18n="n_nmd">Keep the suggested name or type your own.</p>
+    <input class="ninput" id="nmInput" maxlength="60" autocomplete="off" enterkeyhint="done">
+    <button class="nbtn" id="nmOk" data-i18n="n_save">Save</button>
+    <button class="fbcancel" id="nmNo" data-i18n="n_cancel">Cancel</button>
+  </div>
+</div>
+<div class="fbwrap" id="ncModal" role="dialog" aria-modal="true" aria-labelledby="ncT" hidden>
+  <div class="fbcard">
+    <div class="fbico" id="ncI">📝</div>
+    <h3 class="nq" id="ncT"></h3>
+    <p id="ncD"></p>
+    <button class="nbtn" id="ncA"></button>
+    <button class="nbtn alt" id="ncB"></button>
+    <button class="fbcancel" id="ncC"></button>
+  </div>
+</div>
+<div class="certwrap" id="certModal" role="dialog" aria-modal="true" hidden><div class="certbox"><button class="certx" id="certX" aria-label="Close">×</button><div id="certBody"></div></div></div>
+<main>
+  <section id="welcome" hidden>
+    <h1 class="mark">中<span>文</span></h1>
+    <p class="sub" data-i18n="welcome">Welcome. Tell us a little about you.</p>
+    <label class="field" for="nm" data-i18n="yourname">Your name</label>
+    <input class="input" id="nm" type="text" maxlength="30" autocomplete="given-name" placeholder="Type your name">
+    <span class="field" data-i18n="lvl">Your current level</span>
+    <div class="goals">
+      <button class="goal" data-level="1" aria-pressed="false">HSK 1</button>
+      <button class="goal" data-level="2" aria-pressed="false">HSK 2</button>
+      <button class="goal" data-level="3" aria-pressed="false">HSK 3</button>
+      <button class="goal" data-level="4" aria-pressed="false">HSK 4</button>
+      <button class="goal" data-level="5" aria-pressed="false">HSK 5</button>
+      <button class="goal" data-level="6" aria-pressed="false">HSK 6</button>
+    </div>
+    <button class="goal zero" data-level="1" aria-pressed="false" data-i18n="zerostart">🌱 New to Chinese? Start from zero</button>
+    <button class="goal unsure" id="placeBtn" data-i18n="notsure">I don’t know my level: take a quick test</button>
+    <button class="start" id="start" disabled data-i18n="start">Start learning</button>
+  </section>
+
+  <section id="place" hidden></section>
+
+  <section id="menu" hidden>
+    <h1 class="mark">中<span>文</span></h1>
+    <p class="greet"><span lang="zh">你好，</span><span id="who"></span></p>
+    <div class="menu">
+      <button class="lvhead" id="searchBtn">
+        <span class="name" data-i18n="search">Search</span>
+        <svg class="chev" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      </button>
+      <button class="lvhead" id="lvToggle" aria-expanded="false" aria-controls="lvs">
+        <span class="name" data-i18n="levels">Levels</span>
+        <svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+      <button class="lvhead" id="trBtn">
+        <span class="name" data-i18n="trans">Translator</span>
+        <svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <section id="page" hidden>
+    <button class="back" id="back">Back</button>
+    <h2 id="title"></h2>
+    <p class="empty" id="note"></p>
+    <div class="levels" id="levels" hidden>
+      <button class="item level" data-view="hsk1"><span class="name">HSK 1</span><span class="desc" data-i18n="w150">150 words</span></button>
+      <button class="item level" data-view="hsk2"><span class="name">HSK 2</span><span class="desc" data-i18n="w2n">347 words</span></button>
+      <button class="item level" data-view="hsk3"><span class="name">HSK 3</span><span class="desc" data-i18n="w3n">500 words</span></button>
+      <button class="item level" data-view="hsk4"><span class="name">HSK 4</span><span class="desc" data-i18n="w4n">1000 words</span></button>
+      <button class="item level" data-view="hsk5"><span class="name">HSK 5</span><span class="desc" data-i18n="w5n">1500 words</span></button>
+      <button class="item level" data-view="hsk6"><span class="name">HSK 6</span><span class="desc" data-i18n="w6n">1684 words</span></button>
+    </div>
+    <button class="start" id="fcBtn" style="margin-top:20px" data-i18n="flash" hidden>Flashcard mode</button>
+    <ol class="list" id="list" hidden></ol>
+    <div class="menu" id="hub" hidden></div>
+    <div class="menu" id="lessonsEl" hidden></div>
+    <div id="topicEl" hidden></div>
+    <div id="searchEl" hidden>
+      <input class="input" id="qIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div class="list" id="qOut" hidden></div>
+      <p class="empty" id="qNone" style="margin-top:20px" hidden></p>
+    </div>
+    <div id="hzEl" hidden></div>
+    <div class="menu" id="lvs" hidden></div>
+    <div id="testEl" hidden></div>
+    <div id="cardsEl" hidden></div>
+    <div id="transEl" hidden>
+      <div class="tbar">
+        <select class="tsel" id="srcLang" aria-label="From"><option value="zh">中文</option><option value="en">English</option><option value="ru">Русский</option></select>
+        <button class="swap" id="swap" aria-label="Swap languages"><svg viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></button>
+        <select class="tsel" id="dstLang" aria-label="To"><option value="zh">中文</option><option value="en">English</option><option value="ru">Русский</option></select>
+      </div>
+      <div class="tbox">
+        <div class="trow"><textarea id="trIn" lang="zh" rows="3" spellcheck="false"></textarea><button class="ib sp" id="trSrcSpeak" aria-label="Listen"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button></div>
+        <span class="py" id="trPySrc"></span>
+        <div class="tact">
+          <button class="ib" id="trClear" aria-label="Clear"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+          <button class="tgo" id="trGo" data-i18n="trgo">Translate</button>
+        </div>
+      </div>
+      <div class="tbox out">
+        <div class="trow"><div class="tout" id="trZh" lang="en"></div><button class="ib sp" id="trSpeak" aria-label="Listen"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button></div>
+        <span class="py" id="trPy"></span>
+      </div>
+      <div class="trbrk" id="trBrk" hidden></div>
+      <p class="trnote" id="trNote" hidden></p>
+    </div>
+    <div id="profile" hidden>
+      <dl class="info"><div><dt data-i18n="pname">Name</dt><dd id="pName"></dd></div><div><dt data-i18n="plevel">Level</dt><dd id="pLevel"></dd></div></dl>
+      <button class="back profach" id="profAch" style="margin:24px 0 0"></button>
+      <button class="back" id="edit" style="margin:12px 0 0" data-i18n="edit">Edit details</button>
+    </div>
+    <div id="settings" hidden>
+      <div class="set">
+        <span class="setl" id="darkLbl" data-i18n="dark">Dark mode</span>
+        <button class="switch" id="darkSwitch" role="switch" aria-checked="false" aria-labelledby="darkLbl"></button>
+      </div>
+      <div class="set" id="trialRow" hidden style="display:none">
+        <span class="setl" id="trialLbl">Student trial mode</span>
+        <button class="switch" id="trialSwitch" role="switch" aria-checked="false" aria-labelledby="trialLbl"></button>
+      </div>
+      <span class="field" data-i18n="lang">Language</span>
+      <div class="langs">
+        <button class="opt" data-lang="en" aria-pressed="true"><span class="flag" data-flag="us"></span><span>English</span></button>
+        <button class="opt" data-lang="ru" aria-pressed="false"><span class="flag" data-flag="ru"></span><span>Русский</span></button>
+      </div>
+      <span class="field" data-i18n="fontl">Chinese font</span>
+      <div class="fonts">
+        <button class="fopt" data-hz="serif" aria-pressed="true"><span class="fs f1" lang="zh">汉字</span><span class="fn" data-i18n="f1">Classic</span></button>
+        <button class="fopt" data-hz="sans" aria-pressed="false"><span class="fs f2" lang="zh">汉字</span><span class="fn" data-i18n="f2">Simple</span></button>
+      </div>
+      <span class="field" data-i18n="voicel">Chinese voice</span>
+      <div class="set">
+        <span class="setl" id="voiceStat" style="font-size:14px;font-weight:500;padding-right:10px"></span>
+        <button class="tgo" id="voiceTest" data-i18n="vtest">Test</button>
+      </div>
+    </div>
+  </section>
+</main>
+<nav class="bar" id="bar" hidden>
+  <div class="bar-in">
+    <button class="tab on" id="tabMenu"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg><span data-i18n="menu">Menu</span></button>
+    <button class="tab" id="tabSettings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span data-i18n="settings">Settings</span></button>
+    <button class="tab" id="tabProfile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span data-i18n="profile">Profile</span></button>
+  </div>
+</nav>
+<div class="toast" id="toast" hidden></div>

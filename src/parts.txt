@@ -1,0 +1,43 @@
+# Learn Chinese: source parts of index.html, in build order.
+# build.ps1 joins these files byte-for-byte into index.html (nothing is added or changed).
+# Edit the files below, never index.html directly. Then run:  powershell -File build.ps1
+page/01-head.html
+styles/app.css
+page/02-body.html
+data/characters.html
+data/data-files.html
+data/pinyin.html
+data/russian-glosses.html
+page/03-main-script-open.html
+js/main/01-setup-and-hsk1-words.js
+js/main/02-core-ui.js
+js/main/03-hsk1-lessons-a.js
+js/main/04-characters-search-translator.js
+js/main/05-data-examples-audio.js
+js/main/06-hsk1-lessons-b.js
+js/main/07-russian-lesson-texts.js
+js/main/08-placement-test.js
+js/main/09-hsk2.js
+js/main/10-hsk3.js
+js/main/11-hsk4.js
+js/main/12-levels-setup.js
+js/main/13-hsk5-and-relevelling.js
+js/main/14-meaning-clues.js
+js/main/15-roles-locks-intro-lessons.js
+js/main/16-final-exam.js
+js/main/17-grammar-games.js
+js/main/18-toast-fonts.js
+js/main/19-hsk6.js
+js/main/20-top-bar.js
+js/main/21-drawer-practice-productivity.js
+js/main/22-notes-achievements.js
+js/main/23-credits-and-start.js
+page/04-main-script-close.html
+js/v4ui.js
+page/05-sw-and-gate-open.html
+js/gate.js
+page/06-gate-close.html
+vendor/firebase-sdk.html
+page/07-firebase-config.html
+js/cloud.js
+page/08-end.html

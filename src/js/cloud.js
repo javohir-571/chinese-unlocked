@@ -1,0 +1,690 @@
+/* ===== cloud: Google sign-in + online progress (Firebase). Does nothing until FIREBASE_CONFIG is filled in. ===== */
+(function () {
+  var CFG = window.FIREBASE_CONFIG, F = window.__fb;
+  if (!CFG || !F) return;
+
+  var OBJ_KEYS = ['zh-learned', 'zh-passed', 'zh-prog', 'zh-act', 'zh-ach', 'zh-notes', 'zh-profile', 'zh-tests'];
+  var TXT_KEYS = ['zh-lang', 'zh-theme'];
+  var ALL_KEYS = OBJ_KEYS.concat(TXT_KEYS);
+
+  Object.assign(STR.en, {
+    cl_in: 'Sign in with Google',
+    cl_out: 'Sign out',
+    cl_as: 'Signed in as {n}', cl_chk: 'Checking sign-in…',
+    cl_err: 'Sign-in did not work. Please try again.',
+    cl_dom: 'This website is not yet allowed for sign-in. The site owner needs to add it in Firebase.',
+    cl_off: 'Could not reach the online storage. Your progress is still saved on this device.',
+    pv_title: 'Privacy',
+    pv_intro: 'When you sign in with Google, this app stores in its online database:',
+    pv_l1: 'your name and email',
+    pv_l2: 'your status in the app (student or admin)',
+    pv_l3: 'your current level and streak',
+    pv_l4: 'the time you were last active',
+    pv_l5: 'a copy of your progress (learned words, passed levels, notes, settings)',
+    pv_l6: 'your learning statistics (lessons finished, time spent in the app, words learned, achievements, exam results)',
+    pv_who: 'Only you can see your progress copy and notes. The app owner and admins can see the rest of this list (not your notes); only the owner can change your status. It is not sold or shared with anyone else. Google handles the sign-in, and the app never sees your Google password.',
+    ad_num: '#', ad_export: 'Download Excel table', ad_ann: 'Announcements', ad_ann_new: 'New announcement', ad_ann_title: 'Title', ad_ann_text: 'Message',
+    ad_ann_ru: 'Russian version (optional)', ad_ann_save: 'Publish', ad_ann_upd: 'Save changes', ad_ann_edit: 'Edit', ad_ann_del: 'Delete',
+    ad_ann_delq: 'Delete this announcement for everyone?', ad_ann_empty: 'No announcements yet.', ad_ann_need: 'Please write a message.', ad_ann_edited: 'edited',
+    ad_hh: ' h', ad_mm: ' min', ad_level_now: 'Current level', ad_d_joined: 'Joined', ad_d_overall: 'Overall', ad_d_bylevel: 'By level',
+    ad_d_lessons: 'Lessons completed', ad_d_lp: 'Progress through lessons', ad_d_tests: 'Topic tests (average best score)', ad_d_words: 'Words learned',
+    ad_d_exam: 'Final exam', ad_d_none: 'No data available', ad_d_ach: 'Achievements unlocked', ad_d_noach: 'None yet.', ad_d_time: 'Time in the app', ad_d_days: 'Days studied',
+    ad_d_best: 'Best streak', ad_d_pc: 'Pronunciation answers correct', ad_d_flaw: 'Perfect topic tests', ad_d_notes: 'Notes written',
+    ad_d_nostats: 'No learning statistics yet. They appear after this student opens the updated app once while signed in.',
+    pv_stop: 'You can sign out at any time. If you want your data deleted, contact the app owner through the Feedback button.',
+    pv_cancel: 'Cancel',
+    ad_btn: 'Admin panel',
+    ad_title: 'Admin panel',
+    ad_name: 'Name',
+    ad_email: 'Email',
+    ad_search: 'Search name or email',
+    ad_users: 'Users',
+    ad_admins: 'Admins',
+    ad_week: 'Active, 7 days',
+    ad_lvl: 'Level',
+    ad_streak: 'Streak',
+    ad_last: 'Last active',
+    ad_status: 'Status',
+    ad_never: 'never',
+    ad_now: 'just now',
+    ad_m: ' min ago',
+    ad_h: ' h ago',
+    ad_d: ' d ago',
+    ad_load: 'Loading…',
+    ad_fail: 'Could not load the other users. Check your connection, and that the latest Firestore rules are published.',
+    ad_you: 'you',
+    ad_savefail: 'Could not save the change.',
+    ad_none: 'No users found.',
+    ad_refresh: 'Refresh',
+    ad_close: 'Close',
+    ad_note: 'Only the status can be changed here. Name, level and streak come from the users themselves.',
+    ad_note2: 'Only the owner can change statuses.'
+  });
+  Object.assign(STR.ru, {
+    cl_in: 'Войти через Google',
+    cl_out: 'Выйти',
+    cl_as: 'Вы вошли как {n}', cl_chk: 'Проверяем вход…',
+    cl_err: 'Не удалось войти. Попробуйте ещё раз.',
+    cl_dom: 'Этот сайт пока не разрешён для входа. Владельцу нужно добавить его в Firebase.',
+    cl_off: 'Не удалось связаться с онлайн-хранилищем. Прогресс по-прежнему сохранён на этом устройстве.',
+    pv_title: 'Конфиденциальность',
+    pv_intro: 'Когда вы входите через Google, приложение хранит в своей онлайн-базе:',
+    pv_l1: 'ваше имя и почту',
+    pv_l2: 'ваш статус в приложении (студент или админ)',
+    pv_l3: 'ваш текущий уровень и серию',
+    pv_l4: 'время последней активности',
+    pv_l5: 'копию вашего прогресса (выученные слова, пройденные уровни, заметки, настройки)',
+    pv_l6: 'ваша статистика обучения (пройденные уроки, время в приложении, выученные слова, достижения, результаты экзаменов)',
+    pv_who: 'Копию прогресса и заметки видите только вы. Владелец и админы приложения видят остальные данные из списка (но не ваши заметки); менять ваш статус может только владелец. Их не продают и не передают другим. Вход выполняет Google, приложение не видит ваш пароль от Google.',
+    ad_num: '№', ad_export: 'Скачать таблицу Excel', ad_ann: 'Объявления', ad_ann_new: 'Новое объявление', ad_ann_title: 'Заголовок', ad_ann_text: 'Сообщение',
+    ad_ann_ru: 'Русская версия (по желанию)', ad_ann_save: 'Опубликовать', ad_ann_upd: 'Сохранить', ad_ann_edit: 'Изменить', ad_ann_del: 'Удалить',
+    ad_ann_delq: 'Удалить это объявление для всех?', ad_ann_empty: 'Объявлений пока нет.', ad_ann_need: 'Напишите сообщение.', ad_ann_edited: 'изменено',
+    ad_hh: ' ч', ad_mm: ' мин', ad_level_now: 'Текущий уровень', ad_d_joined: 'Дата регистрации', ad_d_overall: 'Всего', ad_d_bylevel: 'По уровням',
+    ad_d_lessons: 'Пройдено уроков', ad_d_lp: 'Прогресс по урокам', ad_d_tests: 'Тесты по темам (средний лучший результат)', ad_d_words: 'Выучено слов',
+    ad_d_exam: 'Итоговый экзамен', ad_d_none: 'Нет данных', ad_d_ach: 'Полученные достижения', ad_d_noach: 'Пока нет.', ad_d_time: 'Время в приложении', ad_d_days: 'Дней занятий',
+    ad_d_best: 'Лучшая серия', ad_d_pc: 'Верных ответов в произношении', ad_d_flaw: 'Тестов без ошибок', ad_d_notes: 'Написано заметок',
+    ad_d_nostats: 'Статистики пока нет. Она появится, когда этот ученик один раз откроет обновлённое приложение, войдя в аккаунт.',
+    pv_stop: 'Вы можете выйти в любой момент. Если хотите удалить свои данные, напишите владельцу через кнопку «Обратная связь».',
+    pv_cancel: 'Отмена',
+    ad_btn: 'Панель админа',
+    ad_title: 'Панель админа',
+    ad_name: 'Имя',
+    ad_email: 'Почта',
+    ad_search: 'Поиск по имени или почте',
+    ad_users: 'Пользователи',
+    ad_admins: 'Админы',
+    ad_week: 'Активны за 7 дней',
+    ad_lvl: 'Уровень',
+    ad_streak: 'Серия',
+    ad_last: 'Последняя активность',
+    ad_status: 'Статус',
+    ad_never: 'никогда',
+    ad_now: 'только что',
+    ad_m: ' мин назад',
+    ad_h: ' ч назад',
+    ad_d: ' дн назад',
+    ad_load: 'Загрузка…',
+    ad_fail: 'Не удалось загрузить остальных пользователей. Проверьте соединение и что опубликованы последние правила Firestore.',
+    ad_you: 'вы',
+    ad_savefail: 'Не удалось сохранить изменение.',
+    ad_none: 'Пользователи не найдены.',
+    ad_refresh: 'Обновить',
+    ad_close: 'Закрыть',
+    ad_note: 'Здесь можно менять только статус. Имя, уровень и серия приходят от самих пользователей.',
+    ad_note2: 'Статусы может менять только владелец.'
+  });
+
+  var app = F.initializeApp(CFG), auth = F.getAuth(app);
+  var db = F.initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+  var user = null, cloudStatus = 'student', busy = false, ready = false, offline = false, lastSnap = '', timer = null, started = false, authKnown = false;
+
+  /* ---------- helpers ---------- */
+  function getLS(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function setLS(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function parse(s) { try { return JSON.parse(s); } catch (e) { return null; } }
+  function snap() {
+    var o = {};
+    ALL_KEYS.forEach(function (k) { var v = getLS(k); if (v !== null) o[k] = v; });
+    return JSON.stringify(o);
+  }
+  function mg(a, b) {
+    if (a === undefined || a === null) return b;
+    if (b === undefined || b === null) return a;
+    if (Array.isArray(a) && Array.isArray(b)) {
+      var seen = {}, out = [];
+      a.concat(b).forEach(function (x) { var k = JSON.stringify(x); if (!seen[k]) { seen[k] = 1; out.push(x); } });
+      return out;
+    }
+    if (typeof a === 'number' && typeof b === 'number') return Math.max(a, b);
+    if (typeof a === 'boolean' && typeof b === 'boolean') return a || b;
+    if (typeof a === 'object' && typeof b === 'object' && !Array.isArray(a) && !Array.isArray(b)) {
+      var o = {};
+      Object.keys(a).concat(Object.keys(b)).forEach(function (k) { if (!(k in o)) o[k] = mg(a[k], b[k]); });
+      return o;
+    }
+    return a; /* local wins */
+  }
+  function mergeNotes(a, b) {
+    a = a || { n: 0, list: [], draft: '' }; b = b || { n: 0, list: [], draft: '' };
+    var by = {};
+    (b.list || []).concat(a.list || []).forEach(function (x) {
+      if (!x || !x.id) return;
+      if (!by[x.id] || (x.upd || 0) >= (by[x.id].upd || 0)) by[x.id] = x;
+    });
+    var list = Object.keys(by).map(function (k) { return by[k]; }).sort(function (p, q) { return (p.ts || 0) - (q.ts || 0); });
+    return { n: Math.max(a.n || 0, b.n || 0), list: list, draft: a.draft || b.draft || '' };
+  }
+
+  function myLevel() {
+    var m = 1;
+    try {
+      if (PROG && PROG.intro) {
+        for (var k = 2; k <= 6; k++) {
+          if (PASSED[k - 1] || (((PROG.exam || {})[k - 1]) || 0) >= 0.8) m = k; else break;
+        }
+      }
+    } catch (e) {}
+    return m;
+  }
+  function myStreak() { try { return window.__zh.streakNow().n || 0; } catch (e) { return 0; } }
+  function myName() {
+    var p = parse(getLS('zh-profile'));
+    return (p && p.name) || (user && user.displayName) || '';
+  }
+
+  /* ---------- status (student / admin) ---------- */
+  function applyStatus(status) {
+    cloudStatus = (status === 'admin' || status === 'owner') ? status : 'student';
+    CLOUD_ROLE = cloudStatus;
+    if (cloudStatus === 'student') {
+      ADM_OK = false; ROLE = 'admin'; setLS('zh-cloud-adm', '0');
+    } else {
+      /* owner / admin: keep the saved student-trial choice (ROLE) as it is */
+      ADM_OK = true; setLS('zh-cloud-adm', '1');
+    }
+    sv2();
+    try { paintRole(); paintLevels(); } catch (e) {}
+  }
+
+  /* ---------- online storage ---------- */
+  function userRef() { return F.doc(db, 'users', user.uid); }
+  function progRef() { return F.doc(db, 'progress', user.uid); }
+
+  function saveSummary(create) {
+    var d = { name: myName(), email: user.email || '', level: myLevel(), streak: myStreak(), lastActive: F.serverTimestamp() };
+    try { if (window.__zhStats) d.stats = window.__zhStats(); } catch (e) {}
+    if (create) { d.status = 'student'; d.createdAt = F.serverTimestamp(); }
+    return F.setDoc(userRef(), d, { merge: true });
+  }
+  function upload() {
+    if (!user || busy || !ready) return Promise.resolve();
+    var s = snap();
+    if (s === lastSnap) return Promise.resolve();
+    if (s.length > 900000) return Promise.resolve();
+    /* never overwrite saved progress if this device's data was wiped while the page was open */
+    if (lastSnap.indexOf('"zh-profile"') >= 0 && s.indexOf('"zh-profile"') < 0) return Promise.resolve();
+    busy = true;
+    return Promise.all([
+      F.setDoc(progRef(), { data: s, updated: F.serverTimestamp() }),
+      saveSummary(false)
+    ]).then(function () { lastSnap = s; if (offline) { offline = false; paint(); } })
+      .catch(function (e) { console.warn('cloud save', e); if (!offline) { offline = true; paint(); } })
+      .then(function () { busy = false; });
+  }
+
+  function pull() {
+    return F.getDoc(progRef()).then(function (ds) {
+      if (!ds.exists()) return false;
+      var cloud = parse(ds.data().data) || {}, changed = false;
+      OBJ_KEYS.forEach(function (k) {
+        var lo = getLS(k), cl = cloud[k];
+        if (cl === undefined) return;
+        var a = parse(lo), b = parse(cl), m;
+        if (k === 'zh-profile') m = a || b;
+        else if (k === 'zh-notes') m = mergeNotes(a, b);
+        else m = mg(a, b);
+        var ms = JSON.stringify(m);
+        if (ms !== JSON.stringify(a)) { setLS(k, ms); changed = true; }
+      });
+      TXT_KEYS.forEach(function (k) {
+        if (getLS(k) === null && cloud[k] !== undefined) { setLS(k, cloud[k]); changed = true; }
+      });
+      return changed;
+    });
+  }
+
+  function begin() {
+    if (started) return;
+    started = true;
+    F.getDoc(userRef()).then(function (us) {
+      var first = !us.exists();
+      applyStatus(first ? 'student' : us.data().status);
+      return (first ? saveSummary(true) : Promise.resolve()).then(pull);
+    }).then(function (changed) {
+      var tries = +(sessionStorage.getItem('zh-cloud-rl') || 0);
+      if (changed && tries < 3) {
+        try { sessionStorage.setItem('zh-cloud-rl', String(tries + 1)); } catch (e) {}
+        setTimeout(function () { location.reload(); }, 150);
+        return;
+      }
+      setTimeout(function () { try { sessionStorage.removeItem('zh-cloud-rl'); } catch (e) {} }, 8000);
+      ready = true; lastSnap = '';
+      return upload().then(function () { return saveSummary(false).catch(function () {}); });
+    }).then(function () {
+      if (!timer) timer = setInterval(upload, 15000);
+      paint();
+    }).catch(function (e) {
+      console.warn('cloud start', e); offline = true; paint(); ready = false;
+      if (!timer) timer = setInterval(upload, 15000);
+    });
+  }
+
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') upload(); });
+  window.addEventListener('pagehide', function () { upload(); });
+
+  /* ---------- sign in / out ---------- */
+  function signIn() {
+    var prov = new F.GoogleAuthProvider();
+    F.signInWithPopup(auth, prov).catch(function (e) {
+      console.warn('sign-in', e);
+      var code = (e && e.code) || '';
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') { /* user cancelled */ }
+      else say2(code === 'auth/unauthorized-domain' ? tr('cl_dom') : tr('cl_err'));
+      paint();
+    });
+  }
+  function signOut() {
+    upload().catch(function () {}).then(function () {
+      if (timer) { clearInterval(timer); timer = null; }
+      started = false; ready = false;
+      if (getLS('zh-cloud-adm') === '1') { ADM_OK = false; ROLE = 'admin'; CLOUD_ROLE = 'student'; cloudStatus = 'student'; setLS('zh-cloud-adm', '0'); sv2(); }
+      return F.signOut(auth);
+    }).then(function () { try { paintRole(); paintLevels(); } catch (e) {} });
+  }
+
+  /* ---------- screen ---------- */
+  var G_SVG = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+  var gBtns = [];
+  function googleBtn(onclick) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.style.cssText = 'display:inline-flex;align-items:center;gap:10px;background:#fff;color:#3c4043;border:1px solid #dadce0;border-radius:999px;padding:9px 18px 9px 14px;font:inherit;font-size:15px;font-weight:600;line-height:1.2;cursor:pointer;width:auto;max-width:100%;box-shadow:0 1px 2px rgba(0,0,0,.08)';
+    var ic = document.createElement('span'); ic.style.cssText = 'display:inline-flex'; ic.innerHTML = G_SVG;
+    var tx = document.createElement('span');
+    b.append(ic, tx); b.addEventListener('click', onclick);
+    gBtns.push({ b: b, tx: tx }); tx.textContent = tr('cl_in');
+    return b;
+  }
+  function relabel() { gBtns.forEach(function (g) { g.tx.textContent = tr('cl_in'); }); }
+
+  function openPrivacy() {
+    var ov = mk('div', 'ov'), m = mk('div', 'mdl'); ov.appendChild(m);
+    m.style.maxHeight = '90vh'; m.style.overflowY = 'auto';
+    function close() { ov.remove(); }
+    ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
+    var ul = mk('ul', 'kv'); ul.style.cssText = 'margin:6px 0 10px;padding-left:20px';
+    ['pv_l1', 'pv_l2', 'pv_l3', 'pv_l4', 'pv_l6', 'pv_l5'].forEach(function (k) { ul.appendChild(mk('li', '', tr(k))); });
+    var go = googleBtn(function () { close(); signIn(); }); go.style.marginTop = '14px';
+    var cb = mk('button', 'start ghost', tr('pv_cancel')); cb.style.cssText = 'background:transparent;color:var(--ink);border:1px solid var(--line);margin-top:10px';
+    cb.addEventListener('click', close);
+    var row = mk('div'); row.style.cssText = 'display:flex;justify-content:center'; row.appendChild(go);
+    m.append(mk('h3', 'sec', tr('pv_title')), mk('p', 'kv', tr('pv_intro')), ul, mk('p', 'kv', tr('pv_who')), mk('p', 'kv', tr('pv_stop')), row, cb);
+    document.body.appendChild(ov);
+  }
+
+  var box = mk('div'), prof = document.getElementById('profile');
+  box.style.cssText = 'margin-top:14px';
+  prof.appendChild(box);
+  var wel = document.createElement('div'); wel.style.cssText = 'display:flex;justify-content:center;margin-top:14px';
+  var startBtn = document.getElementById('start');
+  if (startBtn && startBtn.parentNode) startBtn.parentNode.insertBefore(wel, startBtn.nextSibling);
+  wel.appendChild(googleBtn(openPrivacy));
+
+  function paint() {
+    box.textContent = '';
+    if (!user && !authKnown) { /* sign-in is still being restored from this device: don't show the button yet */
+      box.appendChild(mk('p', 'kv', tr('cl_chk'))); wel.hidden = true; wel.style.display = 'none'; relabel(); return;
+    }
+    if (user) {
+      var who = user.displayName || user.email || '';
+      var c = mk('div', 'tcard');
+      c.appendChild(mk('p', 'kv', tr('cl_as', who)));
+      if (offline) c.appendChild(mk('p', 'kv', tr('cl_off')));
+      var row = mk('div'); row.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap;margin-top:10px';
+      if (cloudStatus !== 'student' && isAdm()) {
+        var ab = mk('button', 'start', tr('ad_btn')); ab.style.cssText = 'width:auto;margin:0;padding-left:18px;padding-right:18px';
+        ab.addEventListener('click', openAdmin); row.appendChild(ab);
+      }
+      var o = mk('button', 'start', tr('cl_out')); o.style.cssText = 'width:auto;margin:0;padding-left:18px;padding-right:18px;background:transparent;color:var(--ink);border:1px solid var(--line)';
+      o.addEventListener('click', signOut); row.appendChild(o);
+      c.appendChild(row); box.appendChild(c);
+    } else {
+      var r2 = mk('div'); r2.style.cssText = 'display:flex;justify-content:flex-start';
+      r2.appendChild(googleBtn(openPrivacy)); box.appendChild(r2);
+    }
+    wel.hidden = !!user; wel.style.display = user ? 'none' : 'flex';
+    relabel();
+  }
+
+  /* ---------- admin panel (admins only) ---------- */
+  function ago(ms) {
+    if (!ms) return tr('ad_never');
+    var sec = (Date.now() - ms) / 1000;
+    if (sec < 90) return tr('ad_now');
+    var m = sec / 60; if (m < 60) return Math.round(m) + tr('ad_m');
+    var h = m / 60; if (h < 48) return Math.round(h) + tr('ad_h');
+    return Math.round(h / 24) + tr('ad_d');
+  }
+  function tms(v) { try { return v && v.toMillis ? v.toMillis() : (v ? +new Date(v) : 0); } catch (e) { return 0; } }
+  function dur(secs) {
+    secs = Math.round(secs || 0);
+    var h = Math.floor(secs / 3600), m = Math.floor((secs % 3600) / 60);
+    if (h) return h + tr('ad_hh') + ' ' + m + tr('ad_mm');
+    return m + tr('ad_mm');
+  }
+  function dstr(ms) { try { return ms ? new Date(ms).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '—'; } catch (e) { return '—'; } }
+  function btnCss(x) { return 'width:auto;margin:0;padding:8px 14px;background:transparent;color:var(--ink);border:1px solid var(--line);' + (x || ''); }
+  function achName(id) {
+    try {
+      var D = (window.__zh && window.__zh.DEFS) || [];
+      for (var i = 0; i < D.length; i++) if (D[i].id === id) return (D[i].ico || '') + ' ' + D[i].t[lang === 'ru' ? 1 : 0];
+    } catch (e) {}
+    return id;
+  }
+
+  /* ----- one student's details ----- */
+  function openDetail(r) {
+    var ov = mk('div', 'ov'), m = mk('div', 'mdl'); ov.appendChild(m);
+    m.style.cssText = 'width:min(640px,96vw);max-width:96vw;max-height:92vh;overflow-y:auto';
+    function close() { ov.remove(); }
+    ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
+    var head = mk('div'); head.style.cssText = 'display:flex;align-items:center;gap:10px';
+    var ttl = mk('h3', 'sec', r.name || '—'); ttl.style.cssText = 'flex:1;margin:0;word-break:break-word';
+    var cl = mk('button', 'start ghost', tr('ad_close')); cl.style.cssText = btnCss(); cl.addEventListener('click', close);
+    head.append(ttl, cl); m.appendChild(head);
+    var sub = mk('p', 'kv', r.email + '  ·  ' + t2(r.status)); sub.style.cssText = 'opacity:.8;margin:4px 0 0;word-break:break-all'; m.appendChild(sub);
+    var s = r.stats;
+    function item(label, value) {
+      var d = mk('div'); d.style.cssText = 'display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line)';
+      var a = mk('span', '', label), b = mk('span', '', value); b.style.cssText = 'font-weight:700;text-align:right'; d.append(a, b); return d;
+    }
+    var card = mk('div'); card.style.marginTop = '10px';
+    card.append(item(tr('ad_level_now'), 'HSK ' + (r.level || 1)), item(tr('ad_d_joined'), dstr(r.created)), item(tr('ad_last'), ago(r.last)));
+    m.appendChild(card);
+    if (!s || !s.L) { var ns = mk('p', 'kv', tr('ad_d_nostats')); ns.style.marginTop = '12px'; m.appendChild(ns); document.body.appendChild(ov); return; }
+    var all = mk('div'); all.style.marginTop = '6px';
+    all.append(
+      item(tr('ad_d_lessons'), s.ld + ' / ' + s.lt), item(tr('ad_d_lp'), s.lp + '%'), item(tr('ad_d_words'), String(s.words || 0)),
+      item(tr('ad_d_time'), dur(s.secs)), item(tr('ad_d_days'), String(s.days || 0)), item(tr('ad_d_best'), String(s.best || 0)),
+      item(tr('ad_d_pc'), String(s.pc || 0)), item(tr('ad_d_flaw'), String(s.fl || 0)));
+    m.append(mk('h4', 'sec', tr('ad_d_overall')), all);
+    m.appendChild(mk('h4', 'sec', tr('ad_d_bylevel')));
+    for (var n = 1; n <= 6; n++) {
+      var L = s.L[n]; if (!L || !L.lt) continue;
+      var box = mk('div', 'bub'); box.style.cssText = 'margin-top:10px;padding:12px 14px';
+      var h = mk('div', '', 'HSK ' + n); h.style.cssText = 'font-weight:800;margin-bottom:4px'; box.appendChild(h);
+      box.append(
+        item(tr('ad_d_lessons'), L.ld + ' / ' + L.lt), item(tr('ad_d_lp'), L.lp + '%'),
+        item(tr('ad_d_tests'), L.ta >= 0 ? L.ta + '%' : tr('ad_d_none')),
+        item(tr('ad_d_words'), String(L.w || 0)),
+        item(tr('ad_d_exam'), L.ex >= 0 ? L.ex + '%' : tr('ad_d_none')));
+      m.appendChild(box);
+    }
+    m.appendChild(mk('h4', 'sec', tr('ad_d_ach') + ' (' + (s.ach || []).length + ')'));
+    if (!(s.ach || []).length) { var na = mk('p', 'kv', tr('ad_d_noach')); m.appendChild(na); }
+    else { var ul = mk('ul', 'kv'); ul.style.cssText = 'margin:6px 0;padding-left:20px'; s.ach.forEach(function (id) { ul.appendChild(mk('li', '', achName(id))); }); m.appendChild(ul); }
+    document.body.appendChild(ov);
+  }
+
+  /* ----- Excel (.xlsx) export: a real spreadsheet, so it opens as a table in any Excel language setting ----- */
+  var XCRC = (function () { var t = [], c, n, k; for (n = 0; n < 256; n++) { c = n; for (k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function xCrc(b) { var c = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) c = XCRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function xZip(files) { /* files: [[name, string]] -> Blob (zip, stored, no compression) */
+    var enc = new TextEncoder(), parts = [], cen = [], off = 0;
+    function u16(v) { return [v & 255, (v >>> 8) & 255]; }
+    function u32(v) { return [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]; }
+    files.forEach(function (f) {
+      var nm = enc.encode(f[0]), data = enc.encode(f[1]), crc = xCrc(data);
+      var common = [].concat(u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(crc), u32(data.length), u32(data.length), u16(nm.length), u16(0));
+      var loc = new Uint8Array([].concat(u32(0x04034b50), common)); parts.push(loc, nm, data);
+      cen.push(new Uint8Array([].concat(u32(0x02014b50), u16(20), common, u16(0), u16(0), u16(0), u32(0), u32(off))), nm);
+      off += loc.length + nm.length + data.length;
+    });
+    var csize = cen.reduce(function (s, p) { return s + p.length; }, 0);
+    var end = new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0), u16(files.length), u16(files.length), u32(csize), u32(off), u16(0)));
+    return new Blob(parts.concat(cen, [end]), { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+  function xEsc(v) { return String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function xCol(i) { var s = ''; i++; while (i > 0) { var m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+  function xDate(ms) { if (!ms) return ''; var d = new Date(ms); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function exportCsv(rows) {
+    var ru = lang === 'ru';
+    var head = ru
+      ? ['№', 'Имя', 'Почта', 'Статус', 'Уровень', 'Серия (дней)', 'Последняя активность', 'Регистрация', 'Уроков пройдено', 'Уроков всего', 'Прогресс уроков %', 'Слов выучено', 'Минут в приложении', 'Дней учёбы', 'Лучшая серия', 'Достижения', 'Экзамен HSK1 %', 'Экзамен HSK2 %', 'Экзамен HSK3 %', 'Экзамен HSK4 %', 'Экзамен HSK5 %', 'Экзамен HSK6 %']
+      : ['#', 'Name', 'Email', 'Status', 'Level', 'Streak (days)', 'Last active', 'Joined', 'Lessons done', 'Lessons total', 'Lesson progress %', 'Words learned', 'Minutes in app', 'Days studied', 'Best streak', 'Achievements', 'Exam HSK1 %', 'Exam HSK2 %', 'Exam HSK3 %', 'Exam HSK4 %', 'Exam HSK5 %', 'Exam HSK6 %'];
+    var widths = [5, 22, 30, 10, 8, 12, 19, 19, 10, 10, 12, 10, 12, 10, 10, 11, 11, 11, 11, 11, 11, 11];
+    var data = [head];
+    rows.forEach(function (r, i) {
+      var s = r.stats || null, L = s && s.L ? s.L : {};
+      var row = [i + 1, r.name || '', r.email || '', r.status || '', r.level == null ? '' : r.level, r.streak == null ? '' : r.streak, xDate(r.last), xDate(r.created),
+        s ? s.ld : '', s ? s.lt : '', s ? s.lp : '', s ? s.words : '', s ? Math.round((s.secs || 0) / 60) : '', s ? s.days : '', s ? s.best : '', s ? (s.ach || []).length : ''];
+      for (var n = 1; n <= 6; n++) row.push(L[n] && L[n].ex >= 0 ? L[n].ex : '');
+      data.push(row);
+    });
+    var sheet = data.map(function (row, ri) {
+      return '<row r="' + (ri + 1) + '">' + row.map(function (v, ci) {
+        var ref = xCol(ci) + (ri + 1), st = ri === 0 ? ' s="1"' : '';
+        if (v === '' || v == null) return ri === 0 ? '<c r="' + ref + '"' + st + '/>' : '';
+        if (typeof v === 'number' && isFinite(v)) return '<c r="' + ref + '"' + st + '><v>' + v + '</v></c>';
+        /* text is stored as plain text, never as a formula */
+        return '<c r="' + ref + '"' + st + ' t="inlineStr"><is><t xml:space="preserve">' + xEsc(v) + '</t></is></c>';
+      }).join('') + '</row>';
+    }).join('');
+    var last = xCol(head.length - 1) + data.length;
+    var X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+    var files = [
+      ['[Content_Types].xml', X + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+      ['_rels/.rels', X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+      ['xl/workbook.xml', X + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="' + (ru ? 'Ученики' : 'Users') + '" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">\'' + (ru ? 'Ученики' : 'Users') + '\'!$A$1:$' + xCol(head.length - 1) + '$' + data.length + '</definedName></definedNames></workbook>'],
+      ['xl/_rels/workbook.xml.rels', X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+      ['xl/styles.xml', X + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF3E3D3"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'],
+      ['xl/worksheets/sheet1.xml', X + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><dimension ref="A1:' + last + '"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>' + widths.map(function (w, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; }).join('') + '</cols><sheetData>' + sheet + '</sheetData><autoFilter ref="A1:' + last + '"/></worksheet>']
+    ];
+    var a = document.createElement('a'), d = new Date();
+    a.href = URL.createObjectURL(xZip(files));
+    a.download = 'learn-chinese-users-' + d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) + '.xlsx';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    return files;
+  }
+
+  /* ----- announcements (written here, shown in the bell) ----- */
+  var ANNS = [];
+  function loadAnn() {
+    return F.getDocs(F.collection(db, 'announcements')).then(function (sn) {
+      var list = [];
+      sn.forEach(function (d) { var x = d.data() || {}; list.push({ id: d.id, title: x.title || '', titleRu: x.titleRu || '', text: x.text || '', textRu: x.textRu || '', ts: +x.ts || 0, upd: +x.upd || +x.ts || 0 }); });
+      ANNS = list; if (window.__annSet) window.__annSet(list); return list;
+    });
+  }
+  var annTick = 0;
+  function annSoon() { if (Date.now() - annTick > 60000) { annTick = Date.now(); loadAnn().catch(function () {}); } }
+  loadAnn().catch(function () {});
+  setInterval(function () { loadAnn().catch(function () {}); }, 300000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') annSoon(); });
+
+  function annEditor(host, existing, done) {
+    host.textContent = '';
+    var box = mk('div', 'bub'); box.style.cssText = 'margin-top:10px;padding:14px 16px';
+    function field(label, el) { var l = mk('div', '', label); l.style.cssText = 'font-size:13px;font-weight:700;margin:8px 0 4px'; box.append(l, el); return el; }
+    var t = mk('input', 'input'); t.type = 'text'; t.maxLength = 120; t.value = existing ? existing.title : '';
+    var x = mk('textarea', 'input'); x.rows = 7; x.maxLength = 4000; x.style.cssText = 'resize:vertical;min-height:120px;font:inherit'; x.value = existing ? existing.text : '';
+    var tr2 = mk('input', 'input'); tr2.type = 'text'; tr2.maxLength = 120; tr2.value = existing ? existing.titleRu : '';
+    var xr = mk('textarea', 'input'); xr.rows = 5; xr.maxLength = 4000; xr.style.cssText = 'resize:vertical;min-height:90px;font:inherit'; xr.value = existing ? existing.textRu : '';
+    field(tr('ad_ann_title'), t); field(tr('ad_ann_text'), x);
+    var det = document.createElement('details'); det.style.marginTop = '10px'; if (existing && (existing.titleRu || existing.textRu)) det.open = true;
+    var sm = document.createElement('summary'); sm.textContent = tr('ad_ann_ru'); sm.style.cssText = 'cursor:pointer;font-weight:700;font-size:14px';
+    det.appendChild(sm); box.appendChild(det);
+    var keep = box; box = det; field(tr('ad_ann_title'), tr2); field(tr('ad_ann_text'), xr); box = keep;
+    var err = mk('p', 'kv'); err.style.cssText = 'color:#C2362F;margin:8px 0 0'; box.appendChild(err);
+    var row = mk('div'); row.style.cssText = 'display:flex;gap:10px;margin-top:12px;flex-wrap:wrap';
+    var ok = mk('button', 'start', tr(existing ? 'ad_ann_upd' : 'ad_ann_save')); ok.style.cssText = 'width:auto;margin:0;padding:10px 18px';
+    var no = mk('button', 'start ghost', tr('pv_cancel')); no.style.cssText = btnCss(); no.addEventListener('click', function () { done(false); });
+    ok.addEventListener('click', function () {
+      var title = t.value.trim(), text = x.value.trim();
+      if (!text) { err.textContent = tr('ad_ann_need'); return; }
+      ok.disabled = true; err.textContent = '';
+      var newest = 0; ANNS.forEach(function (a) { newest = Math.max(newest, a.upd || a.ts || 0); });
+      var now = Math.max(Date.now(), newest + 1);
+      var data = { title: title, text: text, titleRu: tr2.value.trim(), textRu: xr.value.trim(), upd: now };
+      var p = existing ? F.updateDoc(F.doc(db, 'announcements', existing.id), data)
+        : F.setDoc(F.doc(F.collection(db, 'announcements')), Object.assign({ ts: now, author: user.uid }, data));
+      p.then(function () { return loadAnn(); }).then(function () { if (window.__annSeenNow) window.__annSeenNow(); done(true); })
+        .catch(function (e) { console.warn('announce', e); ok.disabled = false; err.textContent = tr('ad_savefail'); });
+    });
+    row.append(ok, no); box.appendChild(row); host.appendChild(box);
+  }
+  function annSection(parent) {
+    var wrap = mk('div'); wrap.style.marginTop = '22px';
+    var head = mk('div'); head.style.cssText = 'display:flex;align-items:center;gap:10px';
+    var h = mk('h4', 'sec', tr('ad_ann')); h.style.cssText = 'flex:1;margin:0';
+    var nb = mk('button', 'start', tr('ad_ann_new')); nb.style.cssText = 'width:auto;margin:0;padding:8px 14px';
+    head.append(h, nb); wrap.appendChild(head);
+    var ed = mk('div'), list = mk('div'); wrap.append(ed, list); parent.appendChild(wrap);
+    function paintList() {
+      list.textContent = '';
+      var items = ANNS.slice().sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+      if (!items.length) { var e = mk('p', 'kv', tr('ad_ann_empty')); e.style.marginTop = '10px'; list.appendChild(e); return; }
+      items.forEach(function (a) {
+        var c = mk('div', 'bub'); c.style.cssText = 'margin-top:10px;padding:12px 14px';
+        var t = mk('div', '', a.title || '—'); t.style.cssText = 'font-weight:800'; c.appendChild(t);
+        var d = mk('div', '', dstr(a.ts) + (a.upd && a.upd !== a.ts ? '  ·  ' + tr('ad_ann_edited') + ' ' + dstr(a.upd) : '')); d.style.cssText = 'font-size:12px;opacity:.65;margin:2px 0 6px'; c.appendChild(d);
+        var tx = mk('div', '', a.text.length > 240 ? a.text.slice(0, 240) + '…' : a.text); tx.style.cssText = 'white-space:pre-wrap;word-break:break-word;font-size:14px'; c.appendChild(tx);
+        var row = mk('div'); row.style.cssText = 'display:flex;gap:8px;margin-top:10px';
+        var eb = mk('button', 'start ghost', tr('ad_ann_edit')), db_ = mk('button', 'start ghost', tr('ad_ann_del'));
+        eb.style.cssText = btnCss('padding:6px 12px'); db_.style.cssText = btnCss('padding:6px 12px;color:#C2362F;border-color:#C2362F');
+        eb.addEventListener('click', function () { annEditor(ed, a, function () { ed.textContent = ''; paintList(); }); ed.scrollIntoView({ block: 'nearest' }); });
+        db_.addEventListener('click', function () {
+          if (!window.confirm(tr('ad_ann_delq'))) return;
+          db_.disabled = true;
+          F.deleteDoc(F.doc(db, 'announcements', a.id)).then(function () { return loadAnn(); }).then(function () { if (window.__annSeenNow) window.__annSeenNow(); paintList(); })
+            .catch(function (e) { console.warn('announce del', e); db_.disabled = false; say2(tr('ad_savefail')); });
+        });
+        row.append(eb, db_); c.appendChild(row); list.appendChild(c);
+      });
+    }
+    nb.addEventListener('click', function () { annEditor(ed, null, function () { ed.textContent = ''; paintList(); }); });
+    loadAnn().catch(function () {}).then(paintList);
+  }
+
+  function openAdmin() {
+    if (!user || cloudStatus === 'student' || !isAdm()) return; /* the database rules also check this */
+    var ov = mk('div', 'ov'), m = mk('div', 'mdl'); ov.appendChild(m);
+    m.style.cssText = 'width:min(1040px,96vw);max-width:96vw;max-height:92vh;overflow-y:auto';
+    function close() { ov.remove(); }
+    ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
+    var head = mk('div'); head.style.cssText = 'display:flex;align-items:center;gap:10px;flex-wrap:wrap';
+    var ttl = mk('h3', 'sec', tr('ad_title')); ttl.style.cssText = 'flex:1;margin:0';
+    var ex = mk('button', 'start ghost', tr('ad_export')); ex.style.cssText = btnCss();
+    var rf = mk('button', 'start ghost', tr('ad_refresh')); rf.style.cssText = btnCss();
+    var cl = mk('button', 'start ghost', tr('ad_close')); cl.style.cssText = btnCss();
+    cl.addEventListener('click', close);
+    head.append(ttl, ex, rf, cl);
+    var stats = mk('p', 'kv'); stats.style.marginTop = '10px';
+    var q = mk('input', 'input'); q.type = 'search'; q.placeholder = tr('ad_search'); q.style.margin = '6px 0 10px';
+    var msg = mk('p', 'kv', tr('ad_load'));
+    var list = mk('div');
+    var note = mk('p', 'kv', tr(cloudStatus === 'owner' ? 'ad_note' : 'ad_note2')); note.style.cssText = 'font-size:13px;opacity:.75;margin-top:12px';
+    m.append(head, stats, q, msg, list, note);
+    annSection(m);
+    document.body.appendChild(ov);
+
+    var rows = [], loadFailed = false, sortKey = 'last', sortDir = -1, shownNow = [];
+    var COLS = [['num', 'ad_num'], ['name', 'ad_name'], ['email', 'ad_email'], ['status', 'ad_status'], ['level', 'ad_lvl'], ['streak', 'ad_streak'], ['last', 'ad_last']];
+    function render() {
+      var term = q.value.trim().toLowerCase();
+      list.textContent = '';
+      var shown = rows.filter(function (r) { return !term || (r.name + ' ' + r.email).toLowerCase().indexOf(term) >= 0; });
+      shown.sort(function (a, b) {
+        var x = a[sortKey], y = b[sortKey];
+        if (typeof x === 'string') { x = x.toLowerCase(); y = y.toLowerCase(); }
+        return (x < y ? -1 : x > y ? 1 : 0) * sortDir;
+      });
+      shownNow = shown;
+      msg.textContent = shown.length ? (loadFailed ? tr('ad_fail') : '') : tr('ad_none');
+      if (!shown.length) return;
+      var wrap = mk('div'); wrap.style.cssText = 'overflow-x:auto;border:1px solid var(--line);border-radius:14px';
+      var tb = document.createElement('table'); tb.style.cssText = 'width:100%;min-width:680px;border-collapse:collapse;font-size:14px';
+      var thead = document.createElement('thead'), hr = document.createElement('tr');
+      COLS.forEach(function (c) {
+        var th = document.createElement('th');
+        th.style.cssText = 'text-align:left;padding:10px 12px;border-bottom:2px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none;font-weight:700;position:sticky;top:0;background:var(--surface)';
+        th.textContent = tr(c[1]) + (sortKey === c[0] ? (sortDir > 0 ? ' ▲' : ' ▼') : '');
+        th.addEventListener('click', function () { if (sortKey === c[0]) sortDir = -sortDir; else { sortKey = c[0]; sortDir = (c[0] === 'name' || c[0] === 'email' || c[0] === 'num') ? 1 : -1; } render(); });
+        hr.appendChild(th);
+      });
+      thead.appendChild(hr); tb.appendChild(thead);
+      var tbody = document.createElement('tbody');
+      shown.forEach(function (r) {
+        var tr_ = document.createElement('tr');
+        function td(txt, extra) { var d = document.createElement('td'); d.style.cssText = 'padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle;' + (extra || ''); if (txt !== null) d.textContent = txt; tr_.appendChild(d); return d; }
+        td(String(r.num), 'opacity:.7;width:1%');
+        var nd = td(null, 'white-space:nowrap');
+        var nl = mk('button', '', (r.name || '—') + (r.me ? '  (' + tr('ad_you') + ')' : ''));
+        nl.type = 'button'; nl.style.cssText = 'background:none;border:0;padding:0;margin:0;font:inherit;font-weight:700;color:var(--accent,#C2362F);cursor:pointer;text-decoration:underline;text-underline-offset:3px';
+        nl.addEventListener('click', function () { openDetail(r); }); nd.appendChild(nl);
+        td(r.email, 'white-space:nowrap;opacity:.85');
+        var sd = td(null, 'white-space:nowrap');
+        if (cloudStatus === 'owner' && r.status !== 'owner') {
+          var sel = document.createElement('select'); sel.className = 'input'; sel.style.cssText = 'width:auto;padding:4px 8px;font-size:14px;margin:0';
+          ['student', 'admin'].forEach(function (v) { var o = document.createElement('option'); o.value = v; o.textContent = t2(v); if (r.status === v) o.selected = true; sel.appendChild(o); });
+          var st = document.createElement('span'); st.style.cssText = 'margin-left:8px;font-size:13px';
+          sel.addEventListener('change', function () {
+            var v = sel.value; sel.disabled = true; st.textContent = '…';
+            F.updateDoc(F.doc(db, 'users', r.id), { status: v }).then(function () { r.status = v; st.textContent = '✓'; sel.disabled = false; stat(); })
+              .catch(function (e) { console.warn('status', e); sel.value = r.status; sel.disabled = false; st.textContent = tr('ad_savefail'); });
+          });
+          sd.append(sel, st);
+        } else {
+          sd.textContent = t2(r.status); sd.style.fontWeight = '700';
+        }
+        td(String(r.level), 'text-align:left');
+        td(String(r.streak));
+        var ld = td(ago(r.last), 'white-space:nowrap'); if (r.last) ld.title = new Date(r.last).toLocaleString();
+        tbody.appendChild(tr_);
+      });
+      tb.appendChild(tbody); wrap.appendChild(tb); list.appendChild(wrap);
+    }
+    function stat() {
+      var wk = Date.now() - 7 * 86400000;
+      stats.textContent = tr('ad_users') + ': ' + rows.length + '   ·   ' + tr('ad_admins') + ': ' + rows.filter(function (r) { return r.status === 'admin'; }).length +
+        '   ·   ' + tr('ad_week') + ': ' + rows.filter(function (r) { return r.last > wk; }).length;
+    }
+    function toRow(id, x) {
+      return { id: id, name: x.name || '', email: x.email || '', status: (x.status === 'admin' || x.status === 'owner') ? x.status : 'student', level: x.level || 0, streak: x.streak || 0, last: tms(x.lastActive), created: tms(x.createdAt), stats: (x.stats && typeof x.stats === 'object') ? x.stats : null };
+    }
+    function load() {
+      msg.textContent = tr('ad_load'); list.textContent = '';
+      loadFailed = false;
+      Promise.all([
+        F.getDocs(F.collection(db, 'users')).catch(function (e) { console.warn('admin load', e); loadFailed = true; return null; }),
+        F.getDoc(userRef()).catch(function () { return null; })
+      ]).then(function (res) {
+        var snap = res[0], mine = res[1];
+        rows = [];
+        if (snap) snap.forEach(function (d) { rows.push(toRow(d.id, d.data())); });
+        /* the signed-in user is always shown, even if the list could not be loaded */
+        if (!rows.some(function (r) { return r.id === user.uid; })) {
+          var x = (mine && mine.exists && mine.exists()) ? mine.data() : { name: myName(), email: user.email || '', status: cloudStatus, level: myLevel(), streak: myStreak() };
+          rows.push(toRow(user.uid, x));
+        }
+        /* fixed user numbers: oldest account = 1 */
+        rows.slice().sort(function (a, b) { return (a.created || 9e15) - (b.created || 9e15) || (a.email < b.email ? -1 : 1); }).forEach(function (r, i) { r.num = i + 1; });
+        rows.forEach(function (r) { r.me = r.id === user.uid; });
+        stat(); render();
+      });
+    }
+    q.addEventListener('input', render); rf.addEventListener('click', load);
+    ex.addEventListener('click', function () { exportCsv((shownNow.length ? shownNow : rows).slice().sort(function (a, b) { return a.num - b.num; })); });
+    load();
+  }
+
+  var _al = applyLang;
+  applyLang = function () { _al.apply(this, arguments); paint(); };
+  var _sh = show;
+  show = function (v) { _sh(v); if (v === 'profile') paint(); };
+
+  /* let the rest of the app know who is signed in (used by the sign-in locks in the "gate" script) */
+  window.__zhUser = function () { return !!user; };
+  window.__zhAuthKnown = function () { return authKnown; };
+  window.__zhSignIn = openPrivacy;
+  window.__zhGoogleBtn = googleBtn;
+  F.onAuthStateChanged(auth, function (u) {
+    user = u || null; authKnown = true;
+    paint();
+    if (user) begin();
+    try { if (window.__zhAuthHook) window.__zhAuthHook(); } catch (e) {}
+  });
+  setTimeout(function () { if (!authKnown) { authKnown = true; paint(); try { if (window.__zhAuthHook) window.__zhAuthHook(); } catch (e) {} } }, 8000);
+  paint();
+})();
