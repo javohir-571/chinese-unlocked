@@ -16,7 +16,7 @@ is split across `src/js/main/*.js`), so keep edits inside a part self-consistent
 - `src/js/main/` – the original app (global scope, many "wrap the old function" patches such as `var _x = show; show = function…`).
   Name collisions are a real risk: search before adding a global name.
 - `src/js/gate.js` – sign-in locks (exams, Translator, Settings, stroke animations) and offline limits (pronunciation, strokes).
-- `src/js/features/` – lessons as bites (`lessons.js`: generated from each lesson's words/examples/explanations, replaces `renderTopic`; progress `PROG[key] = {b, c, d, t}`), smart review (`review.js`, `zh-srs`), handwriting (`writing.js`), daily goal + calendar reminder (`goal.js`, `zh-goal`), stars (`stars.js`, `zh-stars`).
+- `src/js/features/` – lessons as bites (`lessons.js`: generated from each lesson's words/examples/explanations, replaces `renderTopic`; progress `PROG[key] = {b, c, d, t}`), hand-written HSK 1–2 dialogues (`dialogues.js`, placed in the first bite where every character is known; checkpoints have at least 12 questions, topped up with review), smart review (`review.js`, `zh-srs`), handwriting (`writing.js`), daily goal + calendar reminder (`goal.js`, `zh-goal`), stars (`stars.js`, `zh-stars`).
 - `src/js/cloud.js` – Google sign-in, sync (keys in `OBJ_KEYS`), admin panel, Excel export, announcements.
 - `src/vendor/firebase-sdk.html` – minified Firebase SDK. Do not edit.
 - Text: `S2(key, en, ru)` + `t2(key)`. In new code use `%n%` placeholders (the old `tr()` eats `{n}`).
@@ -32,7 +32,7 @@ Test them in the local emulator (no account needed):
     $env:PATH = "$PWD\.claude\tools\node;" + (Get-ChildItem "$PWD\.claude\tools\jre")[0].FullName + "\bin;" + $env:PATH
     npm run test:rules
 
-Publishing rules needs the owner's Google sign-in (`firebase login`) – ask first, explain the change.
+Publishing rules needs the owner's Google sign-in (`firebase login`, then `firebase deploy --only firestore:rules`; `.firebaserc` names the project) – ask first, explain the change.
 
 ## Local testing
 `.claude/serve.ps1` serves the folder on http://localhost:8765 (supports audio Range requests). The service worker does not

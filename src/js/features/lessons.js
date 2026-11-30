@@ -1,7 +1,7 @@
 /* ===== Lessons in "bites" (all levels) =====
    Every lesson is turned into short bites (about 4 new words each, 3-5 minutes) plus a checkpoint test.
    Bites are generated from the lesson's own words, example sentences and explanations (only words the learner
-   has met: exOf / knownL). "Read more" shows the full explanations. HSK 1 lesson 1 bite 1 is hand-written.
+   has met: exOf / knownL). "Read more" shows the full explanations. HSK 1 lesson 1 bite 1 is hand-written; HSK 1-2 also get hand-written dialogues (dialogues.js).
    Progress: PROG[key] = { b: bites done, c: 1 when the checkpoint is passed, d: done, t: total } (d/t keeps the
    rest of the app - progress bars, stars, exam unlock - working). Checkpoint scores go to 'zh-tests' like the old tests. */
 (function () {
@@ -116,8 +116,27 @@
       if (B[at].ex.length < 3) B[at].ex.push(e); else spare.push(e);
     });
     B.forEach(function (b, bi) { b.tip = tips.length ? tips[bi % tips.length] : null; });
+    /* hand-written dialogues (HSK 1-2): each goes to the first bite where every character is known */
+    var dls = [], dlSkip = [], seen = {};
+    pool.forEach(function (w) { if (words.indexOf(w) < 0) w.split('').forEach(function (c) { seen[c] = 1; }); });
+    var knownAt = B.map(function (b) { b.words.forEach(function (w) { w.split('').forEach(function (c) { seen[c] = 1; }); }); var s = {}; for (var c in seen) s[c] = 1; return s; });
+    ((window.zhDialogues || {})[n + ':' + i] || []).forEach(function (d) {
+      var x = talkItem(d), txt = x.l.map(function (l) { return l[1] || ''; }).join('') + x.a + x.o.join('');
+      var hz = txt.match(/[㐀-鿿]/g) || [], at = -1;
+      for (var bi = 0; bi < B.length && at < 0; bi++) if (hz.every(function (c) { return knownAt[bi][c]; })) at = bi;
+      if (at < 0) { dlSkip.push(x); return; }
+      while (at < B.length - 1 && (B[at].dl || []).length >= 2) at++;
+      (B[at].dl = B[at].dl || []).push(x); dls.push(x);
+    });
     curLv = keep; TOPICS = keepT;
-    return (CACHE[ck] = { n: n, i: i, words: words, bites: B, spare: spare, pool: pool, allEx: exs });
+    return (CACHE[ck] = { n: n, i: i, words: words, bites: B, spare: spare, pool: pool, allEx: exs, dls: dls, dlSkip: dlSkip });
+  }
+  /* a dialogue entry from dialogues.js as an exercise: lines [speaker, zh, pinyin, {en, ru}] */
+  function talkItem(d) {
+    function ln(s) { var a = s.split('|'); return { zh: a[0], py: a[1], tr: { en: a[2], ru: a[3] } }; }
+    var lines = d[0].map(ln), ans = ln(d[1]);
+    return { t: 'talk', l: lines.map(function (l, j) { return [j % 2 ? 'B' : 'A', l.zh, l.py, l.tr]; }).concat([[lines.length % 2 ? 'B' : 'A', null]]),
+      a: ans.zh, apy: ans.py, atr: ans.tr, o: d[2].slice(), why: { en: d[3], ru: d[4] } };
   }
   function uniqWords(ws) { var s = {}; return ws.filter(function (w) { if (s[w]) return false; s[w] = 1; return true; }); }
   /* wrong answers: first from the words just learned (prefer), then from other words the learner knows */
@@ -147,6 +166,7 @@
     var tw = W.filter(function (w) { return w.length === 1 && tone(py(w)); })[0]; if (tw) out.push({ t: 'tone', w: tw, a: tone(py(tw)) });
     W.forEach(function (w, j) { if (j % 2 === 1) out.push({ t: 'listen', a: w, o: [w].concat(others(w, 2, P, W)) }); else out.push({ t: 'pick', w: w, o: [w].concat(others(w, 2, P, W)) }); });
     B.ex.forEach(function (e, j) { out.push(j % 2 === 0 ? buildEx(e, P) : fillEx(e, P, W)); });
+    (B.dl || []).forEach(function (d) { out.push(d); });
     var wc = W.map(function (w) { return w[0]; })[0]; if (wc) out.push({ t: 'write', w: wc });
     return out.filter(Boolean);
   }
@@ -159,6 +179,7 @@
     if (!gap) return buildEx(e, P);
     return { t: 'fill', toks: e.toks, a: gap, o: [gap].concat(others(gap, 2, P, W).filter(function (w) { return e.toks.indexOf(w) < 0; })), py: e.py, x: { en: e.en, ru: e.ru } };
   }
+  var MINCK = 12;
   function checkPlan(P) {
     var W = shuf(P.words.slice()), out = [];
     W.slice(0, 3).forEach(function (w) { out.push({ t: 'listen', a: w, o: [w].concat(others(w, 3, P, P.words)) }); });
@@ -167,6 +188,15 @@
     var ex = shuf(P.spare.concat(P.allEx).slice()).slice(0, 4);
     ex.forEach(function (e, j) { out.push(j % 2 === 0 ? buildEx(e, P) : fillEx(e, P, P.words)); });
     W.slice(6, 9).forEach(function (w) { out.push({ t: 'pick', w: w, o: [w].concat(others(w, 3, P, P.words)) }); });
+    shuf(P.dls.slice()).slice(0, 2).forEach(function (d) { out.push(d); });
+    /* short lessons: fill up to MINCK questions with review of earlier words and sentences */
+    if (out.length < MINCK) {
+      var rw = shuf(P.pool.filter(function (w) { return P.words.indexOf(w) < 0; })), rx = [];
+      for (var j = P.i - 1; j >= 0 && rx.length < 4; j--) rx = rx.concat(lessonPlan(P.n, j).allEx);
+      rx = shuf(rx).slice(0, 2);
+      rx.forEach(function (e, j) { if (out.length < MINCK) out.push(j % 2 === 0 ? buildEx(e, P) : fillEx(e, P, P.words)); });
+      for (var r = 0; out.length < MINCK && r < rw.length; r++) { var w = rw[r]; out.push(r % 2 ? { t: 'listen', a: w, o: [w].concat(others(w, 3, P, P.words)) } : { t: 'pick', w: w, o: [w].concat(others(w, 3, P, P.words)) }); }
+    }
     return shuf(out);
   }
   /* HSK 1 lesson 1, bite 1: written by hand */
@@ -340,6 +370,22 @@
       body.appendChild(chat); setTimeout(function () { say(x.l[0][1].replace(/[！？。，!?]/g, '')); }, 250);
       choice(body, foot, x.o.map(function (w) { return { v: w, l: w }; }), true, false, x.a, x.a, L(x.why), withPy(x.a) + ' – ' + L(x.why), function (ok, msg) { blank.textContent = x.a; blank.lang = 'zh'; blank.style.borderStyle = 'solid'; done(ok, msg); });
     },
+    talk: function (x, body, foot, done) {
+      body.appendChild(mk('p', 'btq', '💬 ' + t2('bt_dialog'))); var chat = mk('div', 'btchat'), blank = null;
+      x.l.forEach(function (ln) {
+        var m = mk('div', 'btmsg ' + (ln[0] === 'A' ? 'a' : 'b'));
+        if (ln[1]) {
+          var z = mk('span', '', ln[1]); z.lang = 'zh'; m.append(z, mk('small', '', ln[2]), mk('small', 'tr', L(ln[3])));
+          m.style.cursor = 'pointer'; m.addEventListener('click', function () { say(ln[1]); });
+        } else { m.textContent = '?'; blank = m; }
+        chat.appendChild(m);
+      });
+      body.appendChild(chat); setTimeout(function () { say(x.l[0][1]); }, 250);
+      var msg = x.a + ' (' + x.apy + ') – ' + L(x.atr) + ' ' + L(x.why);
+      choice(body, foot, [x.a].concat(x.o).map(function (w) { return { v: w, l: w }; }), true, false, x.a, x.a, msg, msg, function (ok, m2) {
+        blank.textContent = ''; var z = mk('span', '', x.a); z.lang = 'zh'; blank.append(z, mk('small', '', x.apy)); blank.style.borderStyle = 'solid'; say(x.a); done(ok, m2);
+      });
+    },
     tone: function (x, body, foot, done) {
       body.appendChild(mk('p', 'btq', t2('bt_tone'))); var c = mk('div', 'btbig'), z = mk('div', 'z', x.w); z.lang = 'zh';
       var bare = py(x.w).normalize('NFD').replace(/[̀-ͯ]/g, ''); c.append(z, mk('div', 'p', bare), spk(x.w, true)); body.appendChild(c);
@@ -428,7 +474,7 @@
     '.btsent{font-family:var(--serif);font-size:26px;text-align:center;margin:14px 0 4px;line-height:1.5}' +
     '.btchat{display:flex;flex-direction:column;gap:10px;margin:8px 0 18px}.btmsg{max-width:78%;padding:12px 16px;border-radius:18px;font-size:22px;font-family:var(--serif)}' +
     '.btmsg.a{align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:4px}.btmsg.b{align-self:flex-end;background:color-mix(in srgb,var(--seal) 12%,var(--surface));border:2px dashed var(--seal);border-bottom-right-radius:4px;min-width:90px;text-align:center}' +
-    '.btmsg small{display:block;font-family:var(--sans);font-size:13px;color:var(--muted)}' +
+    '.btmsg small{display:block;font-family:var(--sans);font-size:13px;color:var(--muted)}.btmsg small.tr{font-style:italic;margin-top:2px}' +
     '.btans{min-height:60px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;padding:6px 0 10px;margin:14px 0 16px}.btbank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}' +
     '.bttile{padding:10px 14px;font-family:var(--serif);font-size:22px;font-weight:700;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--line)}.bttile.used{visibility:hidden}' +
     '.btfoot{padding:14px 20px calc(env(safe-area-inset-bottom,0px) + 16px);border-top:1px solid var(--line);background:var(--bg)}.btfoot.ok{background:#e7f5ec;border-color:#bfe3cb}.btfoot.bad{background:#fbeaea;border-color:#f0c4c3}.btfoot.skip{background:color-mix(in srgb,var(--ink) 6%,var(--bg))}' +
