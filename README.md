@@ -4,7 +4,7 @@ A free, single-page web app for learning Mandarin Chinese. It works in the brows
 
 **What's inside**
 
-- HSK 1–6 vocabulary (5,338 words) with pinyin, English and Russian meanings
+- HSK 1–6 vocabulary (5,302 words) with pinyin, English and Russian meanings
 - Placement test, lessons, grammar, practice, mock exams and word games
 - Stroke-order animation for characters, with radicals and example sentences
 - Notes, achievements and daily streaks
@@ -22,7 +22,7 @@ You can sign in with Google to keep your progress online and continue on another
 - your learning statistics (lessons finished, time spent in the app, words learned, achievements unlocked, exam results)
 - a copy of your progress (learned words, passed levels, notes and settings)
 
-Only you can read your own progress copy. The app owner (and any user the owner makes an admin) can see your summary and learning statistics (name, email, status, level, streak, last active, lessons finished, time in the app, words learned, achievements, exam results) in an admin panel inside the app, can download the user list as a CSV file, and can change a user's status. Admins cannot change names, levels, streaks or statistics. Before signing in, the app shows this privacy information. If you don't sign in, nothing is sent anywhere and the app works as before. Sign-in uses the [Firebase JS SDK](https://github.com/firebase/firebase-js-sdk) (Apache License 2.0).
+Only you can read your own progress copy. The app owner (and any user the owner makes an admin) can see your summary and learning statistics (name, email, status, level, streak, last active, lessons finished, time in the app, words learned, achievements, exam results) in an admin panel inside the app, and can download the user list as a CSV file. Only the owner can change a user's status (student or admin). Admins can only look: they cannot change anyone's status, name, level, streak or statistics. Before signing in, the app shows this privacy information. If you don't sign in, nothing is sent anywhere and the app works as before. Sign-in uses the [Firebase JS SDK](https://github.com/firebase/firebase-js-sdk) (Apache License 2.0).
 
 ### Announcements
 
@@ -79,7 +79,11 @@ The fonts are loaded from Google Fonts when the page opens, so Google's servers 
 
 Lesson notes, example sentences, test questions and the Russian translations were written with the help of Claude, an AI assistant by Anthropic. They may contain mistakes. Please report anything that looks wrong.
 
-The Russian text for every screen is stored inside the app, so the app makes no live AI calls (the only online features are the fonts and the optional Google sign-in). The built-in AI tutor ("Lao Shi") is switched off in this public version. The Translator works for dictionary words only.
+The Russian text for every screen is stored inside the app, so the app makes no live AI calls (the only online features are the fonts, the optional Google sign-in and the Translator's sentence translation). The built-in AI tutor ("Lao Shi") is switched off in this public version.
+
+### Translator
+
+The Translator works between Chinese, English and Russian. Whole sentences are translated by [MyMemory](https://mymemory.translated.net/), a free online translation service: the text you type in the Translator (and nothing else) is sent to it. The free service allows about 5,000 characters a day per user. Under the translation, the app shows each Chinese word with its pinyin and meaning from its own dictionary; this part works offline too, and you can tap a word to open its details.
 
 ## Audio
 

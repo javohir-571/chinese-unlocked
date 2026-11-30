@@ -137,6 +137,16 @@ textarea.input { display: block; margin-top: 16px; min-height: 96px; resize: ver
 .tbox .py { margin-top: 6px; font-size: 15px; }
 .tout { min-height: 110px; font-size: 22px; line-height: 1.4; word-break: break-word; white-space: pre-wrap; }
 .tout.dim { color: var(--muted); font-size: 16px; }
+.trbrk { margin-top: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.trbrk h4 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.trbrk .tws { display: flex; flex-wrap: wrap; gap: 8px; }
+.trbrk .tw { display: flex; flex-direction: column; align-items: flex-start; max-width: 100%; padding: 6px 10px; font: inherit; text-align: left; color: var(--ink); background: color-mix(in srgb, var(--ink) 4%, var(--surface)); border: 1px solid var(--line); border-radius: 10px; }
+.trbrk button.tw { cursor: pointer; }
+.trbrk button.tw:hover { border-color: var(--ink); }
+.trbrk .tw b { font-family: var(--serif); font-size: 20px; font-weight: 700; line-height: 1.25; }
+.trbrk .tw i { font-style: normal; font-size: 13px; color: var(--muted); }
+.trbrk .tw span { font-size: 13px; line-height: 1.3; overflow-wrap: anywhere; }
+.trnote { margin: 10px 2px 0; font-size: 12px; color: var(--muted); }
 .tact { display: flex; align-items: center; gap: 4px; margin-top: 8px; min-height: 40px; }
 .ib { width: 40px; height: 40px; display: grid; place-items: center; color: var(--muted); background: none; border: 0; border-radius: 50%; cursor: pointer; }
 .ib:hover { color: var(--ink); }
@@ -704,7 +714,7 @@ button.achcard:active{transform:scale(.985)}
       <button class="item level" data-view="hsk3"><span class="name">HSK 3</span><span class="desc" data-i18n="w3n">500 words</span></button>
       <button class="item level" data-view="hsk4"><span class="name">HSK 4</span><span class="desc" data-i18n="w4n">1000 words</span></button>
       <button class="item level" data-view="hsk5"><span class="name">HSK 5</span><span class="desc" data-i18n="w5n">1500 words</span></button>
-      <button class="item level" disabled><span class="name">HSK 6</span><span class="desc" data-i18n="soon2">Coming soon</span></button>
+      <button class="item level" data-view="hsk6"><span class="name">HSK 6</span><span class="desc" data-i18n="w6n">1684 words</span></button>
     </div>
     <button class="start" id="fcBtn" style="margin-top:20px" data-i18n="flash" hidden>Flashcard mode</button>
     <ol class="list" id="list" hidden></ol>
@@ -738,6 +748,8 @@ button.achcard:active{transform:scale(.985)}
         <div class="trow"><div class="tout" id="trZh" lang="en"></div><button class="ib sp" id="trSpeak" aria-label="Listen"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button></div>
         <span class="py" id="trPy"></span>
       </div>
+      <div class="trbrk" id="trBrk" hidden></div>
+      <p class="trnote" id="trNote" hidden></p>
     </div>
     <div id="profile" hidden>
       <dl class="info"><div><dt data-i18n="pname">Name</dt><dd id="pName"></dd></div><div><dt data-i18n="plevel">Level</dt><dd id="pLevel"></dd></div></dl>
@@ -1674,8 +1686,15 @@ button.achcard:active{transform:scale(.985)}
   var trSrcSpeak = document.getElementById('trSrcSpeak');
   var trPySrc = document.getElementById('trPySrc');
   STR.en.trph = 'Enter text'; STR.ru.trph = 'Введите текст';
-  STR.en.trerr = 'Only words from the built-in dictionary can be translated here. Try a single HSK word or character.';
-  STR.ru.trerr = 'Здесь переводятся только слова из встроенного словаря. Попробуйте одно слово или иероглиф из списков HSK.';
+  STR.en.trerr = 'Full translation needs an internet connection. See the word-by-word meaning below.';
+  STR.ru.trerr = 'Для полного перевода нужен интернет. Значения по словам смотрите ниже.';
+  STR.en.trerr2 = 'Translation is not available right now. Please try again later.';
+  STR.ru.trerr2 = 'Перевод сейчас недоступен. Попробуйте позже.';
+  STR.en.trlim = 'Today’s free translation limit is used up. See the word-by-word meaning below.';
+  STR.ru.trlim = 'Бесплатный лимит переводов на сегодня исчерпан. Значения по словам смотрите ниже.';
+  STR.en.trbrk = 'Word by word'; STR.ru.trbrk = 'По словам';
+  STR.en.trnote = 'Sentence translation: MyMemory, a free online service (your text is sent to it). Word meanings come from the app’s own dictionary and work offline. Tap a word to open it.';
+  STR.ru.trnote = 'Перевод предложений: MyMemory, бесплатный онлайн-сервис (ваш текст отправляется туда). Значения слов берутся из словаря приложения и работают офлайн. Нажмите на слово, чтобы открыть его.';
   STR.en.trans_d = 'Chinese, English and Russian, with audio'; STR.ru.trans_d = 'Китайский, английский и русский, с озвучкой';
   STR.en.levels = 'Levels'; STR.ru.levels = 'Уровни';
   function syncLang() { srcSel.value = src; dstSel.value = dst; trIn.lang = src; trZh.lang = dst; }
@@ -1706,17 +1725,89 @@ button.achcard:active{transform:scale(.985)}
     }
     return null;
   }
+  /* ---- word-by-word breakdown from the built-in dictionary (offline) ---- */
+  var trBrk = document.getElementById('trBrk'), trNote = document.getElementById('trNote');
+  var ZH_RE = /[㐀-鿿豈-﫿]/;
+  function trSeg(text) {
+    var out = [], i = 0, j, w, D;
+    while (i < text.length) {
+      if (!ZH_RE.test(text[i])) { i++; continue; }
+      w = null;
+      for (j = Math.min(text.length, i + 6); j > i + 1; j--) { if (WORDS[text.slice(i, j)]) { w = text.slice(i, j); break; } }
+      if (!w) { w = text[i]; j = i + 1; }
+      if (WORDS[w]) out.push({ w: w, py: (LPY && LPY[w]) || WORDS[w][1], en: WORDS[w][2], ru: RU[w] || '', known: true });
+      else { D = null; try { D = info(w); } catch (e) {} out.push({ w: w, py: (LPY && LPY[w]) || (D && D.p && D.p[0]) || '', en: (D && D.d) || '', ru: '', known: false }); }
+      i = j;
+    }
+    return out;
+  }
+  function trPyOf(text) { return trSeg(text).map(function (t) { return t.py; }).filter(Boolean).join(' '); }
+  function showBrk(zhText, mlang) {
+    trBrk.textContent = ''; var segs = zhText ? trSeg(zhText) : [];
+    trBrk.hidden = !segs.length; trNote.hidden = !trIn.value.trim(); trNote.textContent = tr('trnote');
+    if (!segs.length) return;
+    var h = document.createElement('h4'); h.textContent = tr('trbrk'); var box = document.createElement('div'); box.className = 'tws';
+    segs.forEach(function (t) {
+      var b = document.createElement(t.known ? 'button' : 'div'); b.className = 'tw';
+      var m = (mlang === 'ru' && t.ru) || t.en || '';
+      var z = document.createElement('b'); z.lang = 'zh'; z.textContent = t.w; b.appendChild(z);
+      if (t.py) { var p = document.createElement('i'); p.textContent = t.py; b.appendChild(p); }
+      if (m) { var s = document.createElement('span'); s.textContent = m.length > 60 ? m.slice(0, 58) + '…' : m; b.appendChild(s); }
+      if (t.known) b.addEventListener('click', function () { openHz(t.w); hzFrom = 'translator'; });
+      box.appendChild(b);
+    });
+    trBrk.append(h, box);
+  }
+  /* ---- sentence translation through MyMemory (free, no key, about 5000 characters a day) ---- */
+  var MM = { zh: 'zh-CN', en: 'en', ru: 'ru' }, trCache = {};
+  function trChunks(text) {
+    var enc = new TextEncoder(), parts = text.match(/[^。！？!?.\n]+[。！？!?.\n]*/g) || [text], out = [], cur = '';
+    parts.forEach(function (p) {
+      while (enc.encode(p).length > 450) { var cut = Math.floor(p.length / 2); if (cur) { out.push(cur); cur = ''; } out.push(p.slice(0, cut)); p = p.slice(cut); }
+      if (enc.encode(cur + p).length > 450) { out.push(cur); cur = p; } else cur += p;
+    });
+    if (cur) out.push(cur);
+    return out.filter(function (c) { return c.trim(); });
+  }
+  function unEnt(s) { var t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
+  function mmOne(q, from, to) {
+    var key = from + '|' + to + '|' + q;
+    if (trCache[key]) return Promise.resolve(trCache[key]);
+    return fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(q) + '&langpair=' + MM[from] + '|' + MM[to])
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var t = j && j.responseData && j.responseData.translatedText;
+        if (+j.responseStatus === 429 || /MYMEMORY WARNING|USED ALL AVAILABLE FREE/i.test(t || '')) throw new Error('limit');
+        if (+j.responseStatus !== 200 || !t) throw new Error('bad');
+        t = unEnt(t); trCache[key] = t; return t;
+      });
+  }
   function translate() {
     var txt = trIn.value.trim();
-    if (!txt) { showTr('', '', false); return; }
-    var my = ++seq;
+    if (!txt) { showTr('', '', false); showBrk('', dst); return; }
+    var my = ++seq, zhSrc = src === 'zh', mlang = zhSrc ? dst : src;
     var hit = lookup(txt);
-    if (hit) { showTr(hit[0], hit[1], true); return; }
-    showTr(tr('trerr'), '', false);   // not in the built-in dictionary: no live translation on a public site
+    if (hit) { showTr(hit[0], hit[1], true); showBrk(zhSrc && txt.length > 1 && trSeg(txt).length > 1 ? txt : '', mlang); return; }
+    if (zhSrc) showBrk(txt, mlang); else showBrk('', mlang);
+    trPySrc.textContent = zhSrc ? trPyOf(txt) : '';
+    trZh.textContent = tr('trwait'); trZh.classList.add('dim'); trPy.textContent = '';
+    Promise.all(trChunks(txt).map(function (c) { return mmOne(c, src, dst); })).then(function (res) {
+      if (my !== seq) return;
+      var out = res.join(dst === 'zh' ? '' : ' ').trim();
+      showTr(out, dst === 'zh' ? trPyOf(out) : '', true);
+      if (zhSrc) trPySrc.textContent = trPyOf(txt);
+      if (dst === 'zh') showBrk(out, src);
+    }).catch(function (e) {
+      if (my !== seq) return;
+      var hasBrk = zhSrc && !trBrk.hidden;
+      showTr(e && e.message === 'limit' && hasBrk ? tr('trlim') : hasBrk ? tr('trerr') : tr('trerr2'), '', false);
+      if (zhSrc) trPySrc.textContent = trPyOf(txt);
+    });
   }
+  trNote.textContent = tr('trnote');
   document.getElementById('trGo').addEventListener('click', translate);
   trIn.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); translate(); } });
-  document.getElementById('trClear').addEventListener('click', function () { trIn.value = ''; seq++; showTr('', '', false); trIn.focus(); });
+  document.getElementById('trClear').addEventListener('click', function () { trIn.value = ''; seq++; showTr('', '', false); showBrk('', dst); trIn.focus(); });
   function speak(text, code) {
     if (!text) return;
     if (!('speechSynthesis' in window)) { toast(tr('nospeech')); return; }
@@ -7009,7 +7100,7 @@ function lessonSteps(i) {
     exOf(i, S).slice(0, 2).forEach(function (e, j) {
       var a = e.split('|'), toks = a[0].split(' ').map(function (t) { return t.split(':')[0]; }).filter(function (w) { return w !== '，'; }), c = toks.filter(function (w) { return WORDS[w]; });
       if (j === 0 && c.length) st.push({ k: 'fill', toks: toks, ans: c[Math.floor(c.length / 2)], mean: a[2] });
-      if (toks.length >= 3 || j === 1) st.push({ k: 'order', toks: toks, py: a[1], mean: a[2] });
+      if (toks.length >= 2 && (toks.length >= 3 || j === 1)) st.push({ k: 'order', toks: toks, py: a[1], mean: a[2] });
     });
   });
   kw.slice(0, 5).forEach(function (w) { st.push({ k: 'mean', w: w }); });
@@ -11216,7 +11307,7 @@ re2js/build/index.js:
     pv_l4: 'the time you were last active',
     pv_l5: 'a copy of your progress (learned words, passed levels, notes, settings)',
     pv_l6: 'your learning statistics (lessons finished, time spent in the app, words learned, achievements, exam results)',
-    pv_who: 'Only you and the app admins can see this data. It is not sold or shared with anyone else. Google handles the sign-in, and the app never sees your Google password.',
+    pv_who: 'Only you can see your progress copy and notes. The app owner and admins can see the rest of this list (not your notes); only the owner can change your status. It is not sold or shared with anyone else. Google handles the sign-in, and the app never sees your Google password.',
     ad_num: '#', ad_export: 'Export CSV', ad_ann: 'Announcements', ad_ann_new: 'New announcement', ad_ann_title: 'Title', ad_ann_text: 'Message',
     ad_ann_ru: 'Russian version (optional)', ad_ann_save: 'Publish', ad_ann_upd: 'Save changes', ad_ann_edit: 'Edit', ad_ann_del: 'Delete',
     ad_ann_delq: 'Delete this announcement for everyone?', ad_ann_empty: 'No announcements yet.', ad_ann_need: 'Please write a message.', ad_ann_edited: 'edited',
@@ -11269,7 +11360,7 @@ re2js/build/index.js:
     pv_l4: 'время последней активности',
     pv_l5: 'копию вашего прогресса (выученные слова, пройденные уровни, заметки, настройки)',
     pv_l6: 'ваша статистика обучения (пройденные уроки, время в приложении, выученные слова, достижения, результаты экзаменов)',
-    pv_who: 'Эти данные видите только вы и админы приложения. Их не продают и не передают другим. Вход выполняет Google, приложение не видит ваш пароль от Google.',
+    pv_who: 'Копию прогресса и заметки видите только вы. Владелец и админы приложения видят остальные данные из списка (но не ваши заметки); менять ваш статус может только владелец. Их не продают и не передают другим. Вход выполняет Google, приложение не видит ваш пароль от Google.',
     ad_num: '№', ad_export: 'Экспорт CSV', ad_ann: 'Объявления', ad_ann_new: 'Новое объявление', ad_ann_title: 'Заголовок', ad_ann_text: 'Сообщение',
     ad_ann_ru: 'Русская версия (по желанию)', ad_ann_save: 'Опубликовать', ad_ann_upd: 'Сохранить', ad_ann_edit: 'Изменить', ad_ann_del: 'Удалить',
     ad_ann_delq: 'Удалить это объявление для всех?', ad_ann_empty: 'Объявлений пока нет.', ad_ann_need: 'Напишите сообщение.', ad_ann_edited: 'изменено',
