@@ -21,7 +21,8 @@
     goal: ['Daily goal reached', 'Цель на день выполнена', 10], goal7: ['Daily goal 7 days in a row', 'Цель на день 7 дней подряд', 50],
     review: ['Smart review session', 'Сеанс умного повторения', 5], streak: ['Streak of %n% days', 'Серия %n% дней', 0],
     write: ['Character written perfectly', 'Иероглиф написан без ошибок', 2], known: ['%n% words well known', 'Хорошо знаете %n% слов', 30],
-    game: ['New game record', 'Новый рекорд в игре', 5], ach: ['Achievement: %t%', 'Достижение: %t%', 0], signin: ['Signed in with Google', 'Вход через Google', 50]
+    game: ['New game record', 'Новый рекорд в игре', 5], ach: ['Achievement: %t%', 'Достижение: %t%', 0], signin: ['Signed in with Google', 'Вход через Google', 50],
+    bite: ['Bite finished', 'Часть урока пройдена', 10], bperf: ['Perfect bite (no mistakes)', 'Часть без ошибок', 5], bcombo: ['5 correct in a row', '5 верных подряд', 2]
   };
   var STREAK = { 3: 20, 7: 50, 14: 100, 30: 200, 60: 400, 100: 700, 365: 2000 };
   /* achievement difficulty: easy 25, medium 75, hard 150 */
@@ -43,7 +44,7 @@
     var a = key.split(':'), k = a[0], w = WHY[k], ru = lang === 'ru' ? 1 : 0; if (!w) return key;
     if (k === 'streak' || k === 'known') return f(w[ru], { n: a[1] });
     if (k === 'ach') { var D = ((window.__zh || {}).DEFS || []).filter(function (x) { return x.id === a[1]; })[0]; return f(w[ru], { t: D ? D.t[ru] : a[1] }); }
-    if (k === 'lesson' || k === 'perfect' || k === 'test') { var T = (TOPS[+a[1]] || [])[+a[2]]; return w[ru] + (T ? ' · HSK ' + a[1] + ' · ' + T[ru ? 2 : 1] : ''); }
+    if (k === 'lesson' || k === 'perfect' || k === 'test' || k === 'bite' || k === 'bperf' || k === 'bcombo') { var T = (TOPS[+a[1]] || [])[+a[2]]; return w[ru] + (T ? ' · HSK ' + a[1] + ' · ' + T[ru ? 2 : 1] : ''); }
     if (k === 'exam' || k === 'exam100' || k === 'level') return w[ru] + ' · HSK ' + a[1];
     return w[ru];
   }
@@ -96,6 +97,14 @@
     if (list.length) { save(o); announce(list); }
   }
 
+  /* ---- awards from lessons: list of [key, stars]; each key only once (replaying a bite gives nothing). Returns stars given. ---- */
+  window.zhStarAward = function (list) {
+    var o = load(); batch = [];
+    (list || []).forEach(function (x) { if (x) give(o, x[0], x[1]); });
+    var got = batch; batch = null;
+    if (got.length) { save(o); announce(got); }
+    return got.reduce(function (a, x) { return a + x[1]; }, 0);
+  };
   /* ---- awards from events (called by review, writing and games) ---- */
   window.zhStarEvent = function (kind) {
     var w = WHY[kind]; if (!w) return;

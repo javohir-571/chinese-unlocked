@@ -16,7 +16,7 @@ is split across `src/js/main/*.js`), so keep edits inside a part self-consistent
 - `src/js/main/` – the original app (global scope, many "wrap the old function" patches such as `var _x = show; show = function…`).
   Name collisions are a real risk: search before adding a global name.
 - `src/js/gate.js` – sign-in locks (exams, Translator, Settings, stroke animations) and offline limits (pronunciation, strokes).
-- `src/js/features/` – smart review (`review.js`, localStorage `zh-srs`), handwriting (`writing.js`), daily goal + calendar reminder (`goal.js`, `zh-goal`).
+- `src/js/features/` – lessons as bites (`lessons.js`: generated from each lesson's words/examples/explanations, replaces `renderTopic`; progress `PROG[key] = {b, c, d, t}`), smart review (`review.js`, `zh-srs`), handwriting (`writing.js`), daily goal + calendar reminder (`goal.js`, `zh-goal`), stars (`stars.js`, `zh-stars`).
 - `src/js/cloud.js` – Google sign-in, sync (keys in `OBJ_KEYS`), admin panel, Excel export, announcements.
 - `src/vendor/firebase-sdk.html` – minified Firebase SDK. Do not edit.
 - Text: `S2(key, en, ru)` + `t2(key)`. In new code use `%n%` placeholders (the old `tr()` eats `{n}`).

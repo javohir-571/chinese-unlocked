@@ -5,7 +5,8 @@ A free, single-page web app for learning Mandarin Chinese. It works in the brows
 **What's inside**
 
 - HSK 1–6 vocabulary (5,302 words) with pinyin, English and Russian meanings
-- Placement test, lessons, grammar, practice, mock exams and word games
+- **Lessons in short bites** (3–5 minutes, about 4 new words each): listening, meaning, matching pairs, tones, sentence building, fill-in, writing; mistakes come back at the end; a checkpoint test closes each lesson, and "Read more" opens the full explanations
+- Placement test, grammar, practice, final exams and word games
 - Stroke-order animation for characters, with radicals and example sentences
 - **Smart review**: words you have met come back just before you would forget them (spaced repetition)
 - **Handwriting practice**: write characters stroke by stroke; the app checks order and direction
