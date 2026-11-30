@@ -42,6 +42,7 @@ js/features/review.js
 js/features/writing.js
 js/features/goal.js
 js/features/bites.js
+js/features/stars.js
 page/06c-features-close.html
 vendor/firebase-sdk.html
 page/07-firebase-config.html

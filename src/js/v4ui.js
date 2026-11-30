@@ -78,6 +78,7 @@
       var Z = window.__zh || {}, m = Z.metric || function () { return 0; };
       o.secs = m('secs'); o.days = m('days'); o.best = m('streak'); o.pc = m('pc'); o.fl = m('flawless'); o.words = m('words');
       o.ach = Object.keys((Z.AS && Z.AS.got) || {});
+      o.stars = window.zhStarsTotal ? window.zhStarsTotal() : 0;
     } catch (e) { console.warn('stats', e); }
     return o;
   };

@@ -3,7 +3,7 @@
   var CFG = window.FIREBASE_CONFIG, F = window.__fb;
   if (!CFG || !F) return;
 
-  var OBJ_KEYS = ['zh-learned', 'zh-passed', 'zh-prog', 'zh-act', 'zh-ach', 'zh-notes', 'zh-profile', 'zh-tests', 'zh-srs', 'zh-goal'];
+  var OBJ_KEYS = ['zh-learned', 'zh-passed', 'zh-prog', 'zh-act', 'zh-ach', 'zh-notes', 'zh-profile', 'zh-tests', 'zh-srs', 'zh-goal', 'zh-stars'];
   var TXT_KEYS = ['zh-lang', 'zh-theme'];
   var ALL_KEYS = OBJ_KEYS.concat(TXT_KEYS);
 
@@ -21,7 +21,7 @@
     pv_l3: 'your current level and streak',
     pv_l4: 'the time you were last active',
     pv_l5: 'a copy of your progress (learned words, passed levels, notes, settings)',
-    pv_l6: 'your learning statistics (lessons finished, time spent in the app, words learned, achievements, exam results)',
+    pv_l6: 'your learning statistics (lessons finished, time spent in the app, words learned, achievements, stars, exam results)',
     pv_who: 'Only you can see your progress copy and notes. The app owner and admins can see the rest of this list (not your notes); only the owner can change your status. It is not sold or shared with anyone else. Google handles the sign-in, and the app never sees your Google password.',
     ad_num: '#', ad_export: 'Download Excel table', ad_ann: 'Announcements', ad_ann_new: 'New announcement', ad_ann_title: 'Title', ad_ann_text: 'Message',
     ad_ann_ru: 'Russian version (optional)', ad_ann_save: 'Publish', ad_ann_upd: 'Save changes', ad_ann_edit: 'Edit', ad_ann_del: 'Delete',
@@ -42,7 +42,7 @@
     ad_admins: 'Admins',
     ad_week: 'Active, 7 days',
     ad_lvl: 'Level',
-    ad_streak: 'Streak',
+    ad_streak: 'Streak', ad_stars: 'Stars',
     ad_last: 'Last active',
     ad_status: 'Status',
     ad_never: 'never',
@@ -74,7 +74,7 @@
     pv_l3: 'ваш текущий уровень и серию',
     pv_l4: 'время последней активности',
     pv_l5: 'копию вашего прогресса (выученные слова, пройденные уровни, заметки, настройки)',
-    pv_l6: 'ваша статистика обучения (пройденные уроки, время в приложении, выученные слова, достижения, результаты экзаменов)',
+    pv_l6: 'ваша статистика обучения (пройденные уроки, время в приложении, выученные слова, достижения, звёзды, результаты экзаменов)',
     pv_who: 'Копию прогресса и заметки видите только вы. Владелец и админы приложения видят остальные данные из списка (но не ваши заметки); менять ваш статус может только владелец. Их не продают и не передают другим. Вход выполняет Google, приложение не видит ваш пароль от Google.',
     ad_num: '№', ad_export: 'Скачать таблицу Excel', ad_ann: 'Объявления', ad_ann_new: 'Новое объявление', ad_ann_title: 'Заголовок', ad_ann_text: 'Сообщение',
     ad_ann_ru: 'Русская версия (по желанию)', ad_ann_save: 'Опубликовать', ad_ann_upd: 'Сохранить', ad_ann_edit: 'Изменить', ad_ann_del: 'Удалить',
@@ -95,7 +95,7 @@
     ad_admins: 'Админы',
     ad_week: 'Активны за 7 дней',
     ad_lvl: 'Уровень',
-    ad_streak: 'Серия',
+    ad_streak: 'Серия', ad_stars: 'Звёзды',
     ad_last: 'Последняя активность',
     ad_status: 'Статус',
     ad_never: 'никогда',
@@ -394,6 +394,7 @@
     if (!s || !s.L) { var ns = mk('p', 'kv', tr('ad_d_nostats')); ns.style.marginTop = '12px'; m.appendChild(ns); document.body.appendChild(ov); return; }
     var all = mk('div'); all.style.marginTop = '6px';
     all.append(
+      item(tr('ad_stars'), '⭐ ' + (s.stars || 0)),
       item(tr('ad_d_lessons'), s.ld + ' / ' + s.lt), item(tr('ad_d_lp'), s.lp + '%'), item(tr('ad_d_words'), String(s.words || 0)),
       item(tr('ad_d_time'), dur(s.secs)), item(tr('ad_d_days'), String(s.days || 0)), item(tr('ad_d_best'), String(s.best || 0)),
       item(tr('ad_d_pc'), String(s.pc || 0)), item(tr('ad_d_flaw'), String(s.fl || 0)));
@@ -440,14 +441,14 @@
   function exportCsv(rows) {
     var ru = lang === 'ru';
     var head = ru
-      ? ['№', 'Имя', 'Почта', 'Статус', 'Уровень', 'Серия (дней)', 'Последняя активность', 'Регистрация', 'Уроков пройдено', 'Уроков всего', 'Прогресс уроков %', 'Слов выучено', 'Минут в приложении', 'Дней учёбы', 'Лучшая серия', 'Достижения', 'Экзамен HSK1 %', 'Экзамен HSK2 %', 'Экзамен HSK3 %', 'Экзамен HSK4 %', 'Экзамен HSK5 %', 'Экзамен HSK6 %']
-      : ['#', 'Name', 'Email', 'Status', 'Level', 'Streak (days)', 'Last active', 'Joined', 'Lessons done', 'Lessons total', 'Lesson progress %', 'Words learned', 'Minutes in app', 'Days studied', 'Best streak', 'Achievements', 'Exam HSK1 %', 'Exam HSK2 %', 'Exam HSK3 %', 'Exam HSK4 %', 'Exam HSK5 %', 'Exam HSK6 %'];
-    var widths = [5, 22, 30, 10, 8, 12, 19, 19, 10, 10, 12, 10, 12, 10, 10, 11, 11, 11, 11, 11, 11, 11];
+      ? ['№', 'Имя', 'Почта', 'Статус', 'Уровень', 'Серия (дней)', 'Последняя активность', 'Регистрация', 'Уроков пройдено', 'Уроков всего', 'Прогресс уроков %', 'Слов выучено', 'Минут в приложении', 'Дней учёбы', 'Лучшая серия', 'Достижения', 'Звёзды', 'Экзамен HSK1 %', 'Экзамен HSK2 %', 'Экзамен HSK3 %', 'Экзамен HSK4 %', 'Экзамен HSK5 %', 'Экзамен HSK6 %']
+      : ['#', 'Name', 'Email', 'Status', 'Level', 'Streak (days)', 'Last active', 'Joined', 'Lessons done', 'Lessons total', 'Lesson progress %', 'Words learned', 'Minutes in app', 'Days studied', 'Best streak', 'Achievements', 'Stars', 'Exam HSK1 %', 'Exam HSK2 %', 'Exam HSK3 %', 'Exam HSK4 %', 'Exam HSK5 %', 'Exam HSK6 %'];
+    var widths = [5, 22, 30, 10, 8, 12, 19, 19, 10, 10, 12, 10, 12, 10, 10, 11, 9, 11, 11, 11, 11, 11, 11];
     var data = [head];
     rows.forEach(function (r, i) {
       var s = r.stats || null, L = s && s.L ? s.L : {};
       var row = [i + 1, r.name || '', r.email || '', r.status || '', r.level == null ? '' : r.level, r.streak == null ? '' : r.streak, xDate(r.last), xDate(r.created),
-        s ? s.ld : '', s ? s.lt : '', s ? s.lp : '', s ? s.words : '', s ? Math.round((s.secs || 0) / 60) : '', s ? s.days : '', s ? s.best : '', s ? (s.ach || []).length : ''];
+        s ? s.ld : '', s ? s.lt : '', s ? s.lp : '', s ? s.words : '', s ? Math.round((s.secs || 0) / 60) : '', s ? s.days : '', s ? s.best : '', s ? (s.ach || []).length : '', s ? (+s.stars || 0) : ''];
       for (var n = 1; n <= 6; n++) row.push(L[n] && L[n].ex >= 0 ? L[n].ex : '');
       data.push(row);
     });
@@ -580,7 +581,7 @@
     document.body.appendChild(ov);
 
     var rows = [], loadFailed = false, sortKey = 'last', sortDir = -1, shownNow = [];
-    var COLS = [['num', 'ad_num'], ['name', 'ad_name'], ['email', 'ad_email'], ['status', 'ad_status'], ['level', 'ad_lvl'], ['streak', 'ad_streak'], ['last', 'ad_last']];
+    var COLS = [['num', 'ad_num'], ['name', 'ad_name'], ['email', 'ad_email'], ['status', 'ad_status'], ['level', 'ad_lvl'], ['streak', 'ad_streak'], ['stars', 'ad_stars'], ['last', 'ad_last']];
     function render() {
       var term = q.value.trim().toLowerCase();
       list.textContent = '';
@@ -630,6 +631,7 @@
         }
         td(String(r.level), 'text-align:left');
         td(String(r.streak));
+        td('⭐ ' + (r.stars || 0), 'white-space:nowrap');
         var ld = td(ago(r.last), 'white-space:nowrap'); if (r.last) ld.title = new Date(r.last).toLocaleString();
         tbody.appendChild(tr_);
       });
@@ -641,7 +643,7 @@
         '   ·   ' + tr('ad_week') + ': ' + rows.filter(function (r) { return r.last > wk; }).length;
     }
     function toRow(id, x) {
-      return { id: id, name: x.name || '', email: x.email || '', status: (x.status === 'admin' || x.status === 'owner') ? x.status : 'student', level: x.level || 0, streak: x.streak || 0, last: tms(x.lastActive), created: tms(x.createdAt), stats: (x.stats && typeof x.stats === 'object') ? x.stats : null };
+      return { id: id, name: x.name || '', email: x.email || '', status: (x.status === 'admin' || x.status === 'owner') ? x.status : 'student', level: x.level || 0, streak: x.streak || 0, last: tms(x.lastActive), created: tms(x.createdAt), stats: (x.stats && typeof x.stats === 'object') ? x.stats : null, stars: (x.stats && +x.stats.stars) || 0 };
     }
     function load() {
       msg.textContent = tr('ad_load'); list.textContent = '';

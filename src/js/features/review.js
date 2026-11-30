@@ -133,6 +133,7 @@
     paintBadge(); card();
   }
   function finish() {
+    try { if (done && window.zhStarEvent) window.zhStarEvent('review'); } catch (e) {}
     var c = mk('div', 'tcard'); c.append(mk('span', 'tem', '🎉'), mk('h3', 'sec', f(t2('rv_done'), { n: done })));
     var nt = nextText(load(), metWords()); if (nt) c.appendChild(mk('div', 'bub', nt));
     var b = mk('button', 'start', lang === 'ru' ? 'В меню' : 'Back to menu'); b.addEventListener('click', function () { show(null); });

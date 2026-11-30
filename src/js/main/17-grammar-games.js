@@ -198,7 +198,7 @@ function begin(k, L) {
     } else buildEx(host, w, adv, bad);
   }
   function finish() {
-    clearInterval(GT); var tot = el(), best = (PROG.games || {})[k + '_' + L], isNew = best == null || tot < best; PROG.games = PROG.games || {}; if (isNew) PROG.games[k + '_' + L] = tot; sv2(); gamesEl.className = ''; gamesEl.textContent = '';
+    clearInterval(GT); var tot = el(), best = (PROG.games || {})[k + '_' + L], isNew = best == null || tot < best; PROG.games = PROG.games || {}; if (isNew) PROG.games[k + '_' + L] = tot; sv2(); try { if (best != null && tot < best && window.zhStarEvent) window.zhStarEvent('game'); } catch (e) {} gamesEl.className = ''; gamesEl.textContent = '';
     var c = mk('div', 'tcard'); c.append(mk('span', 'tem', isNew ? '🏆' : '⏱️'), mk('h3', 'sec', t2('gtime') + ': ' + fmt(tot)), mk('div', 'bub', t2('gmist') + ': ' + pen + ' (+' + (pen * 3) + ' s)'), mk('div', 'bub', 'HSK ' + L + ' · 🏆 ' + t2('gpr') + ': ' + prOf(k, L)));
     if (isNew) c.appendChild(mk('div', 'bub', t2('gnew')));
     var a = mk('button', 'start', t2('gagain')), b = mk('button', 'start', t2('gback')); b.style.cssText = 'background:transparent;color:var(--ink);border:1px solid var(--line)'; a.addEventListener('click', function () { begin(k, L); window.scrollTo(0, 0); }); b.addEventListener('click', function () { renderGames(); window.scrollTo(0, 0); }); gamesEl.append(c, a, b);

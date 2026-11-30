@@ -10,6 +10,7 @@ A free, single-page web app for learning Mandarin Chinese. It works in the brows
 - **Smart review**: words you have met come back just before you would forget them (spaced repetition)
 - **Handwriting practice**: write characters stroke by stroke; the app checks order and direction
 - **Daily goal** (minutes a day) with a progress ring, and a daily reminder you can add to your phone's calendar
+- **Stars** for lessons, tests, exams, daily goals, streaks, achievements and more (shown in your Profile)
 - Notes, achievements and daily streaks
 - Interface in English and Russian
 
@@ -22,10 +23,10 @@ Lessons, grammar, vocabulary, flashcards, practice and games are free to use wit
 - your name and email
 - your status in the app (student or admin)
 - your current level, streak and the time you were last active
-- your learning statistics (lessons finished, time spent in the app, words learned, achievements unlocked, exam results)
+- your learning statistics (lessons finished, time spent in the app, words learned, achievements unlocked, stars, exam results)
 - a copy of your progress (learned words, passed levels, notes and settings)
 
-Only you can read your own progress copy. The app owner (and any user the owner makes an admin) can see your summary and learning statistics (name, email, status, level, streak, last active, lessons finished, time in the app, words learned, achievements, exam results) in an admin panel inside the app, and can download the user list as an Excel table. Only the owner can change a user's status (student or admin). Admins can only look: they cannot change anyone's status, name, level, streak or statistics. Before signing in, the app shows this privacy information. If you don't sign in, nothing is sent anywhere and the app works as before. Sign-in uses the [Firebase JS SDK](https://github.com/firebase/firebase-js-sdk) (Apache License 2.0).
+Only you can read your own progress copy. The app owner (and any user the owner makes an admin) can see your summary and learning statistics (name, email, status, level, streak, last active, lessons finished, time in the app, words learned, achievements, stars, exam results) in an admin panel inside the app, and can download the user list as an Excel table. Only the owner can change a user's status (student or admin). Admins can only look: they cannot change anyone's status, name, level, streak or statistics. Before signing in, the app shows this privacy information. If you don't sign in, nothing is sent anywhere and the app works as before. Sign-in uses the [Firebase JS SDK](https://github.com/firebase/firebase-js-sdk) (Apache License 2.0).
 
 ### Announcements
 

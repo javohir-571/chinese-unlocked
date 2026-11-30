@@ -145,6 +145,7 @@
         if (k >= N) {
           msg.className = 'wrmsg ok'; msg.textContent = miss ? f(t2('wr_good'), { n: miss }) : t2('wr_perfect');
           if (onDone) { tools.remove(); onDone(miss); return; }
+          try { if (!miss && window.zhStarEvent) window.zhStarEvent('write'); } catch (x) {}
           DONE++;
           try { if (window.zhGoalTick) window.zhGoalTick(); } catch (x) {}
           var nb = mk('button', 'start', POS + 1 < LIST.length ? t2('wr_next') : (lang === 'ru' ? 'Готово' : 'Finish'));
