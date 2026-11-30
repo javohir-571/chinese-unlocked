@@ -12,9 +12,9 @@ A free, single-page web app for learning Mandarin Chinese. It works in the brows
 
 Progress is saved in your own browser (`localStorage`). Clearing your browser data erases it, unless you signed in (see below).
 
-## Optional Google sign-in
+## Google sign-in
 
-You can sign in with Google to keep your progress online and continue on another device. This uses Google Firebase (Authentication and Firestore). If you sign in, the app stores:
+Lessons, grammar, vocabulary, flashcards, practice and games are free to use without an account. Some features need you to sign in with Google: the **final exams**, the **Translator**, **Settings** and the **stroke-order animations**. Signing in also keeps your progress online so you can continue on another device. This uses Google Firebase (Authentication and Firestore). If you sign in, the app stores:
 
 - your name and email
 - your status in the app (student or admin)
@@ -22,7 +22,7 @@ You can sign in with Google to keep your progress online and continue on another
 - your learning statistics (lessons finished, time spent in the app, words learned, achievements unlocked, exam results)
 - a copy of your progress (learned words, passed levels, notes and settings)
 
-Only you can read your own progress copy. The app owner (and any user the owner makes an admin) can see your summary and learning statistics (name, email, status, level, streak, last active, lessons finished, time in the app, words learned, achievements, exam results) in an admin panel inside the app, and can download the user list as a CSV file. Only the owner can change a user's status (student or admin). Admins can only look: they cannot change anyone's status, name, level, streak or statistics. Before signing in, the app shows this privacy information. If you don't sign in, nothing is sent anywhere and the app works as before. Sign-in uses the [Firebase JS SDK](https://github.com/firebase/firebase-js-sdk) (Apache License 2.0).
+Only you can read your own progress copy. The app owner (and any user the owner makes an admin) can see your summary and learning statistics (name, email, status, level, streak, last active, lessons finished, time in the app, words learned, achievements, exam results) in an admin panel inside the app, and can download the user list as an Excel table. Only the owner can change a user's status (student or admin). Admins can only look: they cannot change anyone's status, name, level, streak or statistics. Before signing in, the app shows this privacy information. If you don't sign in, nothing is sent anywhere and the app works as before. Sign-in uses the [Firebase JS SDK](https://github.com/firebase/firebase-js-sdk) (Apache License 2.0).
 
 ### Announcements
 
@@ -34,7 +34,7 @@ The final exam of each level shows no right or wrong answer while you take it. A
 
 ## How to use
 
-Open the website (GitHub Pages). On a phone you can use *Add to Home screen* in the browser menu: the app then opens full-screen with its own icon and works offline after the first visit (words, lessons and stroke data are saved on the device; fonts and Google sign-in still need a connection).
+Open the website (GitHub Pages). On a phone you can use *Add to Home screen* in the browser menu: the app then opens full-screen with its own icon and works offline after the first visit (words and lessons are saved on the device). Without a connection there is no pronunciation, no stroke-order animation, no sentence translation and no Google sign-in. Progress you make offline is saved on the device and, if you are signed in, uploaded the next time you are online.
 
 ## Files
 
