@@ -3,7 +3,7 @@
   var CFG = window.FIREBASE_CONFIG, F = window.__fb;
   if (!CFG || !F) return;
 
-  var OBJ_KEYS = ['zh-learned', 'zh-passed', 'zh-prog', 'zh-act', 'zh-ach', 'zh-notes', 'zh-profile', 'zh-tests'];
+  var OBJ_KEYS = ['zh-learned', 'zh-passed', 'zh-prog', 'zh-act', 'zh-ach', 'zh-notes', 'zh-profile', 'zh-tests', 'zh-srs', 'zh-goal'];
   var TXT_KEYS = ['zh-lang', 'zh-theme'];
   var ALL_KEYS = OBJ_KEYS.concat(TXT_KEYS);
 

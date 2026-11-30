@@ -76,7 +76,7 @@
   function refresh() {
     if (pending && window.__zhAuthKnown && window.__zhAuthKnown()) { var v = pending; pending = null; show(v); return; }
     var cur = typeof current === 'string' ? current : '';
-    if (cur.indexOf('hz:') === 0) { try { show(cur); } catch (e) {} }
+    if (cur.indexOf('hz:') === 0 || cur === 'writing' || cur.indexOf('writing:') === 0) { try { show(cur); } catch (e) {} }
     else if (kindOf(cur) && !zhSignedIn()) { try { show(null); } catch (e) {} }
   }
   window.__zhAuthHook = function () { if (zhSignedIn()) closeW(); refresh(); };

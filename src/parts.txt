@@ -37,6 +37,11 @@ js/v4ui.js
 page/05-sw-and-gate-open.html
 js/gate.js
 page/06-gate-close.html
+page/06b-features-open.html
+js/features/review.js
+js/features/writing.js
+js/features/goal.js
+page/06c-features-close.html
 vendor/firebase-sdk.html
 page/07-firebase-config.html
 js/cloud.js
