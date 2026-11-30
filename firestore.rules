@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function myDoc() { return /databases/$(database)/documents/users/$(request.auth.uid); }
+    function isStaff() { return signedIn() && exists(myDoc()) && get(myDoc()).data.status in ['admin', 'owner']; }
+    function isOwner() { return signedIn() && exists(myDoc()) && get(myDoc()).data.status == 'owner'; }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isStaff());
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.status == 'student'
+        && request.resource.data.keys().hasOnly(['name','email','level','streak','lastActive','status','createdAt','stats']);
+      allow update: if signedIn() && (
+        (request.auth.uid == uid
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['status'])
+          && request.resource.data.keys().hasOnly(['name','email','level','streak','lastActive','status','createdAt','stats']))
+        ||
+        (isOwner()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+          && request.resource.data.status in ['student','admin']
+          && resource.data.status != 'owner'));
+    }
+    match /progress/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+    match /announcements/{id} {
+      allow read: if true;
+      allow create: if isStaff()
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 4000
+        && request.resource.data.get('title','') is string && request.resource.data.get('title','').size() <= 120
+        && request.resource.data.get('textRu','').size() <= 4000 && request.resource.data.get('titleRu','').size() <= 120
+        && request.resource.data.ts is number && request.resource.data.upd is number;
+      allow update: if isStaff()
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 4000
+        && request.resource.data.get('title','').size() <= 120
+        && request.resource.data.get('textRu','').size() <= 4000 && request.resource.data.get('titleRu','').size() <= 120
+        && request.resource.data.upd is number;
+      allow delete: if isStaff();
+    }
+  }
+}

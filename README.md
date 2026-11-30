@@ -7,6 +7,9 @@ A free, single-page web app for learning Mandarin Chinese. It works in the brows
 - HSK 1–6 vocabulary (5,302 words) with pinyin, English and Russian meanings
 - Placement test, lessons, grammar, practice, mock exams and word games
 - Stroke-order animation for characters, with radicals and example sentences
+- **Smart review**: words you have met come back just before you would forget them (spaced repetition)
+- **Handwriting practice**: write characters stroke by stroke; the app checks order and direction
+- **Daily goal** (minutes a day) with a progress ring, and a daily reminder you can add to your phone's calendar
 - Notes, achievements and daily streaks
 - Interface in English and Russian
 
@@ -40,7 +43,9 @@ Open the website (GitHub Pages). On a phone you can use *Add to Home screen* in 
 
 | File or folder | What it is |
 |---|---|
-| `index.html` | the app |
+| `index.html` | the app (built from `src/` with `build.ps1`; do not edit it directly) |
+| `src/` | the readable source of `index.html`, split into parts (`src/parts.txt` gives the order) |
+| `firestore.rules`, `tests/` | the database security rules and their tests (run in the local Firebase emulator) |
 | `data/` | word, stroke, sentence and example data, loaded when needed (this keeps the first load fast) |
 | `audio/` | the built-in pronunciation recordings: one index plus a few large files; the app downloads only the clip you tap |
 | `manifest.webmanifest`, `sw.js`, `icons/` | home-screen install and offline support |

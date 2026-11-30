@@ -1,0 +1,39 @@
+# Learn Chinese – notes for working on this project
+
+Live site: https://javohir-571.github.io/learn-chinese/ (GitHub Pages, branch `main`, repo root is served).
+The owner is not a developer: explain in plain words, free services only, English **and** Russian for every new text,
+test in a real browser before saying something is done, ask before risky changes (data format, Firestore rules, anything
+that could lose progress). The AI tutor "Lao Shi" stays off.
+
+## Build: never edit index.html by hand
+`index.html` is built from the files in `src/` (order in `src/parts.txt`):
+
+    powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1
+
+The build only joins the parts byte-for-byte. Many parts are not stand-alone JavaScript (one big classic script
+is split across `src/js/main/*.js`), so keep edits inside a part self-consistent. Commit `src/` and the built `index.html`.
+
+- `src/js/main/` – the original app (global scope, many "wrap the old function" patches such as `var _x = show; show = function…`).
+  Name collisions are a real risk: search before adding a global name.
+- `src/js/gate.js` – sign-in locks (exams, Translator, Settings, stroke animations) and offline limits (pronunciation, strokes).
+- `src/js/features/` – smart review (`review.js`, localStorage `zh-srs`), handwriting (`writing.js`), daily goal + calendar reminder (`goal.js`, `zh-goal`).
+- `src/js/cloud.js` – Google sign-in, sync (keys in `OBJ_KEYS`), admin panel, Excel export, announcements.
+- `src/vendor/firebase-sdk.html` – minified Firebase SDK. Do not edit.
+- Text: `S2(key, en, ru)` + `t2(key)`. In new code use `%n%` placeholders (the old `tr()` eats `{n}`).
+
+## Data and offline cache
+If anything in `data/` or `audio/` changes, bump `VERSION` in `sw.js` and the `?v=` numbers (sw.js PRECACHE list and
+`src/data/data-files.html`), or returning users keep old files. Files must stay under ~25 MB.
+
+## Firestore rules
+`firestore.rules` is a copy of the published rules (Firebase console, project `learn-chinese-57861`).
+Test them in the local emulator (no account needed):
+
+    $env:PATH = "$PWD\.claude\tools\node;" + (Get-ChildItem "$PWD\.claude\tools\jre")[0].FullName + "\bin;" + $env:PATH
+    npm run test:rules
+
+Publishing rules needs the owner's Google sign-in (`firebase login`) – ask first, explain the change.
+
+## Local testing
+`.claude/serve.ps1` serves the folder on http://localhost:8765 (supports audio Range requests). The service worker does not
+register on this server; test offline behaviour on the live site. Portable Node.js and Java live in `.claude/tools/` (not committed).
