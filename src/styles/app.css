@@ -557,6 +557,9 @@ button.achcard:active{transform:scale(.985)}
 .crfoot{margin:14px 2px 24px;font-size:12px;line-height:1.5;color:var(--muted)}
 
 .profach{display:flex!important;align-items:center;justify-content:center;gap:8px}
+/* profile: "Edit details" sits inside the name/level box; Achievements is a big full-width button */
+.pbox{position:relative}.pbox .info>div:first-child{padding-right:120px;word-break:break-word}.pbox .pedit{position:absolute;top:14px;right:14px;margin:0;padding:7px 12px;font-size:13px}
+#profAch{width:100%;margin:16px 0 0;padding:18px 20px;font-size:18px;font-weight:700;border-radius:18px}
 /* certificate */
 .certwrap{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(10,8,6,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:fbfade .2s both;overflow:auto}
 .certbox{position:relative;width:min(440px,100%);margin:auto}

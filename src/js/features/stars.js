@@ -12,6 +12,7 @@
   S2('st_earned', 'Earned in total: %n% ⭐ · spend them in the Store', 'Всего заработано: %n% ⭐ · тратьте их в магазине');
   S2('st_gift', 'From Chinese Unlocked', 'От Chinese Unlocked');
   S2('st_taken', 'Changed by Chinese Unlocked', 'Изменено Chinese Unlocked');
+  S2('st_more', 'Read more', 'Подробнее');
   S2('st_recent', 'Recently earned', 'Недавно получено');
   S2('st_none', 'No stars yet. Finish a lesson to earn your first ones!', 'Звёзд пока нет. Пройдите урок, чтобы получить первые!');
   S2('st_how', 'How to earn stars', 'Как получать звёзды');
@@ -126,7 +127,7 @@
     '.stc .row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}.stc .row b{white-space:nowrap}' +
     '.stc details{margin-top:12px}.stc summary{cursor:pointer;font-weight:600}.stc .how{font-size:14px}';
   document.head.appendChild(css);
-  var card = mk('div', 'stc'); card.id = 'starsCard';
+  var card = mk('div', 'stc'), cardOpen = false; card.id = 'starsCard';
   function paintProfile() {
     if (typeof current === 'undefined' || current !== 'profile') return;
     var prof = document.getElementById('profile'); if (!prof) return;
@@ -136,6 +137,10 @@
     var have = S ? S.fmt(S.balance()) : t.toLocaleString();
     var big = mk('div', 'big'); big.append(mk('span', '', '⭐'), mk('div', '', f(t2('st_have'), { n: have }))); card.appendChild(big);
     var sub = mk('p', 'kv', f(t2('st_earned'), { n: t.toLocaleString() })); sub.style.cssText = 'margin:4px 0 0;font-size:13px;cursor:pointer'; sub.addEventListener('click', function () { show('shop'); }); card.appendChild(sub);
+    /* the details (recent stars, how to earn) are folded away behind "Read more" */
+    var more = document.createElement('details'), ms = document.createElement('summary'); ms.textContent = t2('st_more'); more.appendChild(ms); more.open = cardOpen;
+    more.addEventListener('toggle', function () { cardOpen = more.open; });
+    var hold = card; card = more;
     card.appendChild(mk('h4', '', t2('st_recent')));
     var rows = o.log.map(function (x) { return [x[0], label(x[1]), x[2]]; });
     if (S && S.grants) S.grants().forEach(function (g) { rows.push([g[0], t2(g[1] > 0 ? 'st_gift' : 'st_taken'), g[1]]); });
@@ -144,14 +149,14 @@
     rows.slice(0, 8).forEach(function (x) {
       var r = mk('div', 'row'), when = new Date(x[0]); r.append(mk('span', '', x[1] + ' · ' + when.toLocaleDateString()), mk('b', '', (x[2] > 0 ? '+' : '−') + Math.abs(x[2]) + ' ⭐')); card.appendChild(r);
     });
-    var dt = document.createElement('details'), sm = document.createElement('summary'); sm.textContent = t2('st_how'); dt.appendChild(sm);
+    card.appendChild(mk('h4', '', t2('st_how'))); var dt = card;
     var how = mk('div', 'how'), ru = lang === 'ru' ? 1 : 0;
     [['lesson'], ['perfect'], ['test'], ['exam'], ['exam100'], ['level'], ['goal'], ['goal7'], ['review'], ['write'], ['known', '50'], ['game'], ['signin']].forEach(function (k) {
       var w = WHY[k[0]], r = mk('div', 'row'); r.append(mk('span', '', f(w[ru], { n: k[1] || '' })), mk('b', '', '+' + w[2] + ' ⭐')); how.appendChild(r);
     });
     var r1 = mk('div', 'row'); r1.append(mk('span', '', ru ? 'Серия 3 / 7 / 14 / 30 / 60 / 100 / 365 дней' : 'Streak of 3 / 7 / 14 / 30 / 60 / 100 / 365 days'), mk('b', '', '20 – 2000 ⭐')); how.appendChild(r1);
     var r2 = mk('div', 'row'); r2.append(mk('span', '', ru ? 'Достижения: лёгкое / среднее / трудное' : 'Achievements: easy / medium / hard'), mk('b', '', '25 / 75 / 150 ⭐')); how.appendChild(r2);
-    dt.appendChild(how); card.appendChild(dt);
+    dt.appendChild(how); card = hold; card.appendChild(more);
   }
 
   var _showSt = show;
