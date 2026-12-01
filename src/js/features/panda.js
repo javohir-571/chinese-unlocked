@@ -44,20 +44,20 @@
       '<radialGradient id="pr' + g + '" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ea5a4a"/><stop offset="1" stop-color="#a3241c"/></radialGradient></defs>';
   }
   function eyes(mood) {
-    if (mood === 'party') return '<path d="M37.5 57.5Q43.5 50 49.5 57.5M70.5 57.5Q76.5 50 82.5 57.5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>';
-    if (mood === 'sleep') return '<path d="M37.5 56Q43.5 61 49.5 56M70.5 56Q76.5 61 82.5 56" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round"/>';
-    var py = mood === 'sad' || mood === 'hungry' ? 58.4 : 56.6;
-    return '<g class="pdblink"><circle cx="43.5" cy="56" r="6.6" fill="#fff"/><circle cx="76.5" cy="56" r="6.6" fill="#fff"/>' +
-      '<circle cx="44.3" cy="' + py + '" r="4.4" fill="#1b1614"/><circle cx="75.7" cy="' + py + '" r="4.4" fill="#1b1614"/>' +
-      '<circle cx="46" cy="' + (py - 2.3) + '" r="1.9" fill="#fff"/><circle cx="77.4" cy="' + (py - 2.3) + '" r="1.9" fill="#fff"/>' +
-      '<circle cx="42.7" cy="' + (py + 1.7) + '" r=".9" fill="#fff"/><circle cx="74.1" cy="' + (py + 1.7) + '" r=".9" fill="#fff"/></g>';
+    if (mood === 'party') return '<path d="M34 58.5Q41.5 49.5 49 58.5M71 58.5Q78.5 49.5 86 58.5" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round"/>';
+    if (mood === 'sleep') return '<path d="M34 57Q41.5 63 49 57M71 57Q78.5 63 86 57" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round"/>';
+    var py = mood === 'sad' || mood === 'hungry' ? 59.6 : 57.8;
+    return '<g class="pdblink"><circle cx="41.5" cy="57" r="8.3" fill="#fff"/><circle cx="78.5" cy="57" r="8.3" fill="#fff"/>' +
+      '<circle cx="42.6" cy="' + py + '" r="5.7" fill="#1b1614"/><circle cx="77.4" cy="' + py + '" r="5.7" fill="#1b1614"/>' +
+      '<circle cx="44.8" cy="' + (py - 2.8) + '" r="2.5" fill="#fff"/><circle cx="79.6" cy="' + (py - 2.8) + '" r="2.5" fill="#fff"/>' +
+      '<circle cx="40.8" cy="' + (py + 2.3) + '" r="1.1" fill="#fff"/><circle cx="75.6" cy="' + (py + 2.3) + '" r="1.1" fill="#fff"/></g>';
   }
   function mouth(mood) {
-    if (mood === 'party') return '<path d="M53.5 73.5Q60 85 66.5 73.5Z" fill="#c94458"/><path d="M56.5 79.5Q60 83 63.5 79.5Q60 77.5 56.5 79.5Z" fill="#f28a9a"/>';
-    if (mood === 'sad' || mood === 'hungry') return '<path d="M55 78.5Q60 73.5 65 78.5" stroke="#2a2522" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
-    if (mood === 'eat') return '<ellipse class="pdchew" cx="60" cy="76.5" rx="3.8" ry="2.8" fill="#c94458"/>';
-    if (mood === 'sleep') return '<ellipse cx="60" cy="76" rx="2.3" ry="1.9" fill="#2a2522"/>';
-    return '<path d="M54.5 74Q57.3 77.8 60 74.5Q62.7 77.8 65.5 74" stroke="#2a2522" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+    if (mood === 'party') return '<path d="M53.5 75.5Q60 87 66.5 75.5Z" fill="#c94458"/><path d="M56.5 81.5Q60 85 63.5 81.5Q60 79.5 56.5 81.5Z" fill="#f28a9a"/>';
+    if (mood === 'sad' || mood === 'hungry') return '<path d="M55 80.5Q60 75.5 65 80.5" stroke="#2a2522" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+    if (mood === 'eat') return '<ellipse class="pdchew" cx="60" cy="78.5" rx="3.8" ry="2.8" fill="#c94458"/>';
+    if (mood === 'sleep') return '<ellipse cx="60" cy="78" rx="2.3" ry="1.9" fill="#2a2522"/>';
+    return '<path d="M54.5 76Q57.3 79.8 60 76.5Q62.7 79.8 65.5 76" stroke="#2a2522" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
   }
   /* o: { mood, wear: {hat, neck, eyes, ear, body}, food }. Big head, small body (chibi). */
   function pandaSvg(o) {
@@ -76,19 +76,19 @@
     if (w.neck === 'scarf') s += '<path d="M37 89Q60 101 83 89L84 97Q60 109 36 97Z" fill="#c8322a"/><path d="M70 99L76 114L66 112Z" fill="#b02a22"/>';
     if (w.neck === 'bell') s += '<path d="M38 92Q60 101 82 92" stroke="#c8322a" stroke-width="4" fill="none"/><circle cx="60" cy="100" r="5" fill="#f2c04b" stroke="#a87b16" stroke-width="1.2"/><circle cx="58.5" cy="98.5" r="1.4" fill="#fff6d0"/>';
     s += '</g><g class="pdhead">';
-    s += '<circle cx="25" cy="20" r="13" fill="' + B + '"/><circle cx="95" cy="20" r="13" fill="' + B + '"/><circle cx="25" cy="21" r="6" fill="#4d433e"/><circle cx="95" cy="21" r="6" fill="#4d433e"/>';
-    s += '<ellipse cx="60" cy="54" rx="44" ry="39" fill="' + W + '"/><ellipse cx="45" cy="31" rx="15" ry="7" transform="rotate(-18 45 31)" fill="#fff" opacity=".55"/>';
-    s += '<ellipse cx="42" cy="57" rx="12" ry="14.5" transform="rotate(-28 42 57)" fill="' + B + '"/><ellipse cx="78" cy="57" rx="12" ry="14.5" transform="rotate(28 78 57)" fill="' + B + '"/>';
+    s += '<circle cx="21" cy="22" r="13.5" fill="' + B + '"/><circle cx="99" cy="22" r="13.5" fill="' + B + '"/><circle cx="21" cy="23" r="6.2" fill="#4d433e"/><circle cx="99" cy="23" r="6.2" fill="#4d433e"/>';
+    s += '<ellipse cx="60" cy="55" rx="51" ry="38" fill="' + W + '"/><ellipse cx="42" cy="32" rx="17" ry="7" transform="rotate(-14 42 32)" fill="#fff" opacity=".55"/>';
+    s += '<ellipse cx="40" cy="58" rx="14" ry="15.5" transform="rotate(-25 40 58)" fill="' + B + '"/><ellipse cx="80" cy="58" rx="14" ry="15.5" transform="rotate(25 80 58)" fill="' + B + '"/>';
     s += eyes(mood);
-    s += '<ellipse cx="29" cy="70" rx="7" ry="4.3" fill="' + PK + '" opacity=".75"/><ellipse cx="91" cy="70" rx="7" ry="4.3" fill="' + PK + '" opacity=".75"/>';
-    s += '<ellipse cx="60" cy="69" rx="5" ry="3.6" fill="' + B + '"/><ellipse cx="58.6" cy="67.9" rx="1.6" ry="1" fill="#8b7f78"/>' + mouth(mood);
-    if (mood === 'sad') s += '<path class="pdtear" d="M33 66q-3.5 5.5 0 8q3.5-2.5 0-8z" fill="#7cc0f0"/>';
-    if (w.eyes === 'glasses') s += '<g fill="rgba(255,255,255,.18)" stroke="#3a2f2a" stroke-width="2.4"><circle cx="43.5" cy="56" r="12.5"/><circle cx="76.5" cy="56" r="12.5"/></g><path d="M56 55Q60 52 64 55" stroke="#3a2f2a" stroke-width="2.4" fill="none"/>';
-    if (w.eyes === 'shades') s += '<g fill="#23232b"><rect x="30" y="49" width="27" height="15" rx="6"/><rect x="63" y="49" width="27" height="15" rx="6"/></g><path d="M57 54h6" stroke="#111" stroke-width="2.6"/><path d="M34 52.5h7M67 52.5h7" stroke="#fff" stroke-width="1.6" opacity=".55" stroke-linecap="round"/>';
-    if (w.ear === 'bow') s += '<g transform="translate(97 16)"><path d="M0 0L-12-8L-12 8ZM0 0L12-8L12 8Z" fill="#e0457b"/><circle r="3.8" fill="#c2185b"/></g>';
-    if (w.ear === 'flower') s += '<g transform="translate(96 14)"><circle cx="0" cy="-6" r="4.8" fill="#f7a8c4"/><circle cx="6" cy="-1" r="4.8" fill="#f7a8c4"/><circle cx="3" cy="6" r="4.8" fill="#f7a8c4"/><circle cx="-4" cy="5" r="4.8" fill="#f7a8c4"/><circle cx="-6" cy="-2" r="4.8" fill="#f7a8c4"/><circle r="3.2" fill="#f2c04b"/></g>';
-    if (w.hat === 'straw') s += '<path d="M14 26L60 1L106 26Q60 35 14 26Z" fill="#d8b46a" stroke="#8a6a2e" stroke-width="2" stroke-linejoin="round"/><path d="M34 19Q60 24 86 19" stroke="#b8322a" stroke-width="3.2" fill="none"/>';
-    if (w.hat === 'lion') s += '<path d="M22 30Q60-10 98 30Z" fill="url(#pr' + g + ')"/><path d="M22 30Q60 20 98 30" stroke="#f2c04b" stroke-width="5" fill="none"/><circle cx="60" cy="6" r="5" fill="#f2c04b"/><circle cx="43" cy="17" r="3" fill="#fff"/><circle cx="77" cy="17" r="3" fill="#fff"/>';
+    s += '<ellipse cx="23" cy="73" rx="7.5" ry="4.5" fill="' + PK + '" opacity=".75"/><ellipse cx="97" cy="73" rx="7.5" ry="4.3" fill="' + PK + '" opacity=".75"/>';
+    s += '<ellipse cx="60" cy="71" rx="5" ry="3.6" fill="' + B + '"/><ellipse cx="58.6" cy="69.9" rx="1.6" ry="1" fill="#8b7f78"/>' + mouth(mood);
+    if (mood === 'sad') s += '<path class="pdtear" d="M29 68q-3.5 5.5 0 8q3.5-2.5 0-8z" fill="#7cc0f0"/>';
+    if (w.eyes === 'glasses') s += '<g fill="rgba(255,255,255,.18)" stroke="#3a2f2a" stroke-width="2.4"><circle cx="41.5" cy="57" r="14"/><circle cx="78.5" cy="57" r="14"/></g><path d="M55.5 56Q60 53 64.5 56" stroke="#3a2f2a" stroke-width="2.4" fill="none"/>';
+    if (w.eyes === 'shades') s += '<g fill="#23232b"><rect x="25" y="49" width="32" height="17" rx="7"/><rect x="63" y="49" width="32" height="17" rx="7"/></g><path d="M57 55h6" stroke="#111" stroke-width="2.6"/><path d="M29 53h8M67 53h8" stroke="#fff" stroke-width="1.6" opacity=".55" stroke-linecap="round"/>';
+    if (w.ear === 'bow') s += '<g transform="translate(100 18)"><path d="M0 0L-12-8L-12 8ZM0 0L12-8L12 8Z" fill="#e0457b"/><circle r="3.8" fill="#c2185b"/></g>';
+    if (w.ear === 'flower') s += '<g transform="translate(99 16)"><circle cx="0" cy="-6" r="4.8" fill="#f7a8c4"/><circle cx="6" cy="-1" r="4.8" fill="#f7a8c4"/><circle cx="3" cy="6" r="4.8" fill="#f7a8c4"/><circle cx="-4" cy="5" r="4.8" fill="#f7a8c4"/><circle cx="-6" cy="-2" r="4.8" fill="#f7a8c4"/><circle r="3.2" fill="#f2c04b"/></g>';
+    if (w.hat === 'straw') s += '<path d="M8 27L60 1L112 27Q60 37 8 27Z" fill="#d8b46a" stroke="#8a6a2e" stroke-width="2" stroke-linejoin="round"/><path d="M30 20Q60 25 90 20" stroke="#b8322a" stroke-width="3.2" fill="none"/>';
+    if (w.hat === 'lion') s += '<path d="M16 31Q60-12 104 31Z" fill="url(#pr' + g + ')"/><path d="M16 31Q60 21 104 31" stroke="#f2c04b" stroke-width="5" fill="none"/><circle cx="60" cy="6" r="5" fill="#f2c04b"/><circle cx="43" cy="17" r="3" fill="#fff"/><circle cx="77" cy="17" r="3" fill="#fff"/>';
     if (w.hat === 'crown') s += '<path d="M40 20L42 3L51 12L60 0L69 12L78 3L80 20Z" fill="#f2c04b" stroke="#a87b16" stroke-width="1.6" stroke-linejoin="round"/><circle cx="60" cy="13" r="2.6" fill="#c8322a"/>';
     s += '</g>';
     if (mood === 'eat' && FOOD[o.food || 'bamboo']) s += '<g transform="translate(86 78) rotate(-20)">' + FOOD[o.food || 'bamboo'] + '</g>';
@@ -122,6 +122,10 @@
     pond: '<g><ellipse cx="190" cy="186" rx="30" ry="8" fill="#7cc0e0" stroke="#5aa3c6" stroke-width="2"/><path class="pdkoi" d="M182 186q4-3 8 0q-4 3-8 0zM190 186l4-3v6z" fill="#f08a24"/><circle cx="203" cy="184" r="3" fill="#6aa84f"/></g>',
     kite: '<g transform="translate(100 -2)"><g class="pdkite"><path d="M150 14L162 30L150 48L138 30Z" fill="#d33a2c" stroke="#8a1f1c" stroke-width="1.5"/><path d="M150 14V48M138 30H162" stroke="#f2c04b" stroke-width="1.5"/><path d="M150 48Q146 60 154 70Q148 80 156 92" stroke="#8a6a2e" stroke-width="1.2" fill="none"/><path d="M151 60l-5 2 5 2zM153 80l-5 2 5 2z" fill="#f2c04b"/></g></g>'
   };
+  /* open meadow (before a house is bought): rocks, grass and little flowers */
+  var MEADOW = '<ellipse cx="292" cy="170" rx="24" ry="9" fill="#b9b0a1"/><ellipse cx="284" cy="166" rx="12" ry="6" fill="#cfc7b8"/><ellipse cx="322" cy="172" rx="12" ry="5" fill="#aaa092"/>' +
+    '<path d="M236 172q2-12 4 0M242 172q3-14 5 0M340 172q2-10 4 0M346 172q3-13 5 0M258 172q2-9 3 0" stroke="#7fae5b" stroke-width="2.5" fill="none" stroke-linecap="round"/>' +
+    '<g fill="#f7b7cc"><circle cx="250" cy="176" r="3"/><circle cx="312" cy="180" r="3"/></g><g fill="#f2c04b"><circle cx="250" cy="176" r="1.2"/><circle cx="312" cy="180" r="1.2"/></g>';
   function sceneSvg(st) {
     var night = st.mood === 'sleep', w = st.wear || {};
     var s = '<svg class="pdscene" viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">';
@@ -132,7 +136,8 @@
     s += '<path d="M0 150Q60 118 120 140T240 132T360 140V200H0Z" fill="' + (night ? '#3d5a4a' : '#d5e6bd') + '"/><path d="M0 168Q90 156 180 166T360 162V200H0Z" fill="' + (night ? '#33503f' : '#c3dba6') + '"/>';
     var dd = st.deco || [];
     dd.forEach(function (d) { if (d !== 'pond' && d !== 'lantern' && DECO[d]) s += DECO[d]; });
-    s += HOUSE[st.house] || HOUSE.hut;
+    if (HOUSE[st.house]) s += HOUSE[st.house];
+    else s += MEADOW + (dd.indexOf('lantern') >= 0 ? '<path d="M216 172V100M332 172V100" stroke="#8a5a32" stroke-width="5"/><path d="M208 104H340" stroke="#a0683a" stroke-width="6" stroke-linecap="round"/>' : '');
     if (dd.indexOf('lantern') >= 0) s += DECO.lantern;
     if (dd.indexOf('pond') >= 0) s += DECO.pond;
     s += '<svg x="62" y="66" width="128" height="132" viewBox="0 0 120 124" class="pdtap pd pd-' + st.mood + '">' + pandaSvg({ mood: st.mood, wear: w, food: st.food }).replace(/^<svg[^>]*>|<\/svg>$/g, '') + '</svg>';
@@ -195,7 +200,7 @@
     if (teaser.parentNode) teaser.remove();
     var mood = tempMood && Date.now() < tempUntil ? tempMood : moodNow();
     card.textContent = '';
-    var box = mk('div'); box.innerHTML = sceneSvg({ mood: mood, wear: wearing(), house: (S().eq || {}).house || 'hut', deco: decos(), food: tempFood });
+    var box = mk('div'); box.innerHTML = sceneSvg({ mood: mood, wear: wearing(), house: (S().eq || {}).house || '', deco: decos(), food: tempFood });
     card.appendChild(box.firstChild);
     var pd = S().pd || {}, full = Math.max(0, Math.min(100, Math.round(100 * ((pd.fu || 0) - Date.now()) / (24 * 3600e3))));
     var mt = mk('div', 'pdmeter'); mt.append(mk('span', '', '🎋'), mk('i'), mk('span', '', full + '%')); mt.querySelector('i').appendChild(mk('b')); mt.querySelector('i b').style.width = full + '%'; card.appendChild(mt);

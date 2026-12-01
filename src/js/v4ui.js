@@ -17,9 +17,13 @@
   var SEEN = 'zh-ann-seen', CACHE = 'zh-ann-cache', ANN = [], panel = null;
   try { ANN = JSON.parse(localStorage.getItem(CACHE)) || []; } catch (e) { ANN = []; }
   var btn = $('bellBtn'), dot = btn ? btn.querySelector('.bdot') : null;
-  function newest() { var m = 0; ANN.forEach(function (a) { m = Math.max(m, a.upd || a.ts || 0); }); return m; }
+  /* personal notifications (for example a gift from a friend), kept on this device: 'zh-inbox' */
+  var INBOX = 'zh-inbox';
+  function inbox() { try { return JSON.parse(localStorage.getItem(INBOX)) || []; } catch (e) { return []; } }
+  function all() { return ANN.concat(inbox()); }
+  function newest() { var m = 0; all().forEach(function (a) { m = Math.max(m, a.upd || a.ts || 0); }); return m; }
   function seen() { try { return +(localStorage.getItem(SEEN) || 0); } catch (e) { return 0; } }
-  function paintDot() { if (dot) dot.hidden = !(ANN.length && newest() > seen()); if (btn) btn.setAttribute('aria-label', tr('bell') + (dot && !dot.hidden ? ' (' + tr('bell_new') + ')' : '')); }
+  function paintDot() { if (dot) dot.hidden = !(all().length && newest() > seen()); if (btn) btn.setAttribute('aria-label', tr('bell') + (dot && !dot.hidden ? ' (' + tr('bell_new') + ')' : '')); }
   function fdate(ms) { try { return new Date(ms).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }); } catch (e) { return ''; } }
   function renderPanel() {
     if (!panel) return;
@@ -28,11 +32,11 @@
     var h = mk('h3', 'sec', tr('bell')); h.style.cssText = 'flex:1;margin:0';
     var x = mk('button', 'start ghost', tr('bell_close')); x.style.cssText = 'width:auto;margin:0;padding:8px 14px;background:transparent;color:var(--ink);border:1px solid var(--line)';
     x.addEventListener('click', closePanel); head.append(h, x); m.appendChild(head);
-    var items = ANN.slice().sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+    var items = all().sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
     if (!items.length) { var e = mk('p', 'kv', tr('bell_none')); e.style.marginTop = '14px'; m.appendChild(e); return; }
     var ru = lang === 'ru';
     items.forEach(function (a) {
-      var c = mk('div', 'bub'); c.style.cssText = 'margin-top:12px;padding:14px 16px';
+      var c = mk('div', 'bub'); c.style.cssText = 'margin-top:12px;padding:14px 16px' + (a.mine ? ';border-left-color:#3c9a5f' : '');
       var t = (ru && a.titleRu) || a.title;
       if (t) { var tt = mk('div', '', t); tt.style.cssText = 'font-weight:800;font-size:16px;margin-bottom:2px'; c.appendChild(tt); }
       var dd = mk('div', '', fdate(a.ts)); dd.style.cssText = 'font-size:12px;opacity:.65;margin-bottom:8px'; c.appendChild(dd);
@@ -52,6 +56,12 @@
   window.__annSet = function (list) {
     ANN = (list || []).slice(); try { localStorage.setItem(CACHE, JSON.stringify(ANN)); } catch (e) {}
     paintDot(); if (panel) { renderPanel(); try { localStorage.setItem(SEEN, String(newest())); } catch (e) {} paintDot(); }
+  };
+  window.__zhNotify = function (n) {
+    var list = inbox(); if (list.some(function (x) { return x.id === n.id; })) return;
+    n.mine = 1; n.ts = n.ts || Date.now(); n.upd = n.ts; list.unshift(n);
+    try { localStorage.setItem(INBOX, JSON.stringify(list.slice(0, 30))); } catch (e) {}
+    paintDot(); if (panel) renderPanel();
   };
   window.__annSeenNow = function () { try { localStorage.setItem(SEEN, String(newest())); } catch (e) {} paintDot(); };
   var _al4 = applyLang; applyLang = function () { _al4.apply(this, arguments); paintDot(); if (panel) renderPanel(); };

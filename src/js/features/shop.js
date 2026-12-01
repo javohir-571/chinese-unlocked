@@ -58,7 +58,7 @@
     repair: { p: 400, g: 'streak', ic: '🔧', n: ['Streak repair', 'Ремонт серии'], d: ['Brings back a streak you lost in the last 2 days.', 'Возвращает серию, потерянную за последние 2 дня.'] },
     hint: { p: 20, g: 'lessons', ic: '💡', n: ['Hint', 'Подсказка'], d: ['One hint for a lesson bite.', 'Одна подсказка для части урока.'] },
     hint5: { p: 80, g: 'lessons', ic: '💡', gives: 'hint', q: 5, n: ['5 hints', '5 подсказок'], d: ['Five hints, a little cheaper.', 'Пять подсказок, немного дешевле.'] },
-    panda: { p: 500, g: 'panda', max: 1, ic: '🐼', n: ['Panda friend', 'Друг-панда'], d: ['A panda that lives on your home screen, cheers when you study and gets sad when you skip a day. Comes with a bamboo hut and a full tummy.', 'Панда живёт на главном экране, радуется вашим занятиям и грустит, когда вы пропускаете день. С бамбуковой хижиной и сытым животиком.'] },
+    panda: { p: 500, g: 'panda', max: 1, ic: '🐼', n: ['Panda friend', 'Друг-панда'], d: ['A panda that lives on your home screen, cheers when you study and gets sad when you skip a day. It starts on an open meadow with a full tummy; build it a house in the Store.', 'Панда живёт на главном экране, радуется вашим занятиям и грустит, когда вы пропускаете день. Сначала живёт на лугу с сытым животиком; домик можно купить в магазине.'] },
     bamboo: { p: 15, g: 'food', h: 8, n: ['Bamboo', 'Бамбук'], d: ['Keeps your panda full for 8 hours.', 'Панда сыта 8 часов.'] },
     tangerine: { p: 20, g: 'food', h: 10, n: ['Tangerine', 'Мандарин'], d: ['A lucky fruit. Full for 10 hours.', 'Фрукт удачи. Сыта 10 часов.'] },
     baozi: { p: 30, g: 'food', h: 14, n: ['Baozi bun', 'Булочка баоцзы'], d: ['A steamed bun. Full for 14 hours.', 'Паровая булочка. Сыта 14 часов.'] },
@@ -73,7 +73,7 @@
     bow: { p: 100, g: 'wear', slot: 'ear', n: ['Pink bow', 'Розовый бант'] },
     flower: { p: 100, g: 'wear', slot: 'ear', n: ['Peach flower', 'Цветок персика'] },
     jacket: { p: 250, g: 'wear', slot: 'body', n: ['Tang jacket', 'Танский жакет'] },
-    hut: { p: 0, g: 'house', n: ['Bamboo hut', 'Бамбуковая хижина'] },
+    hut: { p: 150, g: 'house', n: ['Bamboo hut', 'Бамбуковая хижина'] },
     tea: { p: 400, g: 'house', n: ['Tea house', 'Чайный домик'] },
     pagoda: { p: 700, g: 'house', n: ['Red pagoda', 'Красная пагода'] },
     palace: { p: 1200, g: 'house', n: ['Jade palace', 'Нефритовый дворец'] },
@@ -127,7 +127,7 @@
     if (balance() < it.p) { say2(f(t2('sh_need'), { n: it.p - balance() })); return false; }
     if (ask !== false && !confirm(f(t2('sh_buy_q'), { t: nm(id), n: it.p }))) return false;
     record(o, item, it.q || 1, it.p);
-    if (id === 'panda') { record(o, 'hut', 1, 0); o.eq.house = 'hut'; o.pd.fu = Math.max(o.pd.fu || 0, Date.now() + 24 * 3600e3); }
+    if (id === 'panda') { o.eq.house = ''; o.pd.fu = Math.max(o.pd.fu || 0, Date.now() + 24 * 3600e3); }
     if (it.g === 'wear') o.eq[it.slot] = id;
     if (it.g === 'house') o.eq.house = id;
     save(o); say2(f(t2('sh_bought'), { t: nm(id) })); refresh();
@@ -182,9 +182,16 @@
     }, function () { say2(t2('sh_gift_fail')); }).then(function () { if (btn) btn.disabled = false; });
   }
   /* a gift arrived: id is the gift's id in the database, so it is never counted twice */
+  var S0 = {   /* the bell notification, in both languages (it is shown in the language chosen when opened) */
+    en: { t: 'A streak freeze from %t%!', x: 'Your friend %t% sent you a streak freeze 🧊. If you miss a day, it keeps your streak alive automatically. Say thanks by sending one back from the Friends page!' },
+    ru: { t: 'Заморозка серии от %t%!', x: 'Ваш друг %t% подарил вам заморозку серии 🧊. Если вы пропустите день, она сама сохранит вашу серию. Скажите спасибо — подарите заморозку в ответ на странице «Друзья»!' }
+  };
   function receive(id, item, from) {
     var o = load(), k = 'g' + id; if (o.b[k] || item !== 'freeze') return;
     o.b[k] = [Date.now(), 'freeze', 1, 0]; save(o); say2(f(t2('sh_gift_got'), { t: from || '?' })); refresh();
+    try {
+      if (window.__zhNotify) __zhNotify({ id: k, title: '🎁 ' + f(S0.en.t, { t: from || '?' }), titleRu: '🎁 ' + f(S0.ru.t, { t: from || '?' }), text: f(S0.en.x, { t: from || '?' }), textRu: f(S0.ru.x, { t: from || '?' }) });
+    } catch (e) {}
   }
 
   /* ---------- buying hints from inside a lesson ---------- */
@@ -221,7 +228,7 @@
     var it = ITEMS[id], P = window.zhPanda, box = mk('div', 'pv'); if (!P) return box;
     if (it.g === 'wear') { var w = {}; w[it.slot] = id; box.innerHTML = P.svg({ mood: 'happy', wear: w }); }
     else if (it.g === 'food') box.innerHTML = '<svg viewBox="-24 -24 48 48">' + P.food[id] + '</svg>';
-    else if (it.g === 'house' || it.g === 'deco') { box.innerHTML = P.scene({ mood: 'happy', house: it.g === 'house' ? id : 'hut', deco: it.g === 'deco' ? [it.id || id] : [] }); box.firstChild.style.cssText = 'width:100%;height:auto;border-radius:12px'; }
+    else if (it.g === 'house' || it.g === 'deco') { box.innerHTML = P.scene({ mood: 'happy', house: it.g === 'house' ? id : '', deco: it.g === 'deco' ? [it.id || id] : [] }); box.firstChild.style.cssText = 'width:100%;height:auto;border-radius:12px'; }
     else if (id === 'panda') box.innerHTML = P.svg({ mood: 'party' });
     return box;
   }
@@ -235,7 +242,7 @@
     if ((it.g === 'wear' || it.g === 'house' || it.g === 'deco' || id === 'panda') && have) {
       var eq = o.eq || {};
       if (it.g === 'wear') { var on = eq[it.slot] === id; b.textContent = on ? t2('sh_wear_on') : t2('sh_put_on'); b.className = 'shbuy alt'; b.addEventListener('click', function () { var x = load(); x.eq[it.slot] = on ? '' : id; save(x); refresh(); }); }
-      else if (it.g === 'house') { var here = (eq.house || 'hut') === id; b.textContent = here ? t2('sh_live') : t2('sh_move'); b.className = 'shbuy alt'; b.disabled = here; b.addEventListener('click', function () { var x = load(); x.eq.house = id; save(x); refresh(); }); }
+      else if (it.g === 'house') { var here = eq.house === id; b.textContent = here ? t2('sh_live') : t2('sh_move'); b.className = 'shbuy alt'; b.disabled = here; b.addEventListener('click', function () { var x = load(); x.eq.house = id; save(x); refresh(); }); }
       else { b.textContent = t2('sh_owned') + ' ✓'; b.disabled = true; }
     } else {
       b.textContent = it.p ? it.p + ' ⭐' : t2('sh_free');
