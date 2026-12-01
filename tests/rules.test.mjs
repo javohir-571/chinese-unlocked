@@ -132,7 +132,7 @@ async function seedFriends() {
   await env.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
     await setDoc(doc(db, 'friends', STU, 'list', STU2), { name: 'B', since: 1 });
-    await setDoc(doc(db, 'friends', STU2, 'list', STU), { name: 'A', since: 1, code: CODE });
+    await setDoc(doc(db, 'friends', STU2, 'list', STU), { name: 'A', since: 1 });
     await setDoc(doc(db, 'pub', STU), { name: 'A', level: 2, streak: 5, day: '2026-12-01', code: CODE });
   });
 }
@@ -149,17 +149,59 @@ test('a code can be looked up by anyone signed in who knows it, but codes cannot
   await assertFails(getDocs(collection(as(STU2), 'codes')));
   await assertFails(setDoc(doc(as(STU2), 'codes', CODE), { uid: STU2, name: 'B' }));
 });
-test('opening an invite: the friend adds both sides of the friendship with the inviter’s code', async () => {
+const req = (extra = {}) => ({ name: 'B', code: CODE, t: 1, ...extra });
+const reqDoc = (who, to, from) => doc(as(who), 'requests', to, 'in', from);
+async function seedRequest() { await seedCode(); await env.withSecurityRulesDisabled(async (ctx) => { await setDoc(doc(ctx.firestore(), 'requests', STU, 'in', STU2), req()); }); }
+test('typing a friend code sends a request (with that person’s code), not a friendship', async () => {
   await seedCode();
-  await assertSucceeds(setDoc(frDoc(STU2, STU2, STU), { name: 'A', since: 1 }));
-  await assertSucceeds(setDoc(frDoc(STU2, STU, STU2), { name: 'B', since: 1, code: CODE }));
-});
-test('nobody can add themselves to someone’s list without that person’s code, or in someone else’s name', async () => {
-  await seedCode();
+  await assertSucceeds(setDoc(reqDoc(STU2, STU, STU2), req()));
   await assertFails(setDoc(frDoc(STU2, STU, STU2), { name: 'B', since: 1 }));
-  await assertFails(setDoc(frDoc(STU2, STU, STU2), { name: 'B', since: 1, code: 'WRONG123' }));
-  await assertFails(setDoc(frDoc(STU2, OWNER, STU2), { name: 'B', since: 1, code: CODE }));
-  await assertFails(setDoc(frDoc(STU2, STU, ADMIN), { name: 'C', since: 1, code: CODE }));
+  await assertFails(setDoc(frDoc(STU2, STU, STU2), { name: 'B', since: 1, code: CODE }));
+});
+test('requests need the right code and the sender’s own name on it; extra fields are refused', async () => {
+  await seedCode();
+  await assertFails(setDoc(reqDoc(STU2, STU, STU2), req({ code: 'WRONG123' })));
+  await assertFails(setDoc(reqDoc(STU2, OWNER, STU2), req()));
+  await assertFails(setDoc(reqDoc(STU2, STU, ADMIN), req()));
+  await assertFails(setDoc(reqDoc(STU2, STU, STU2), req({ email: 'b@x.com' })));
+  await assertFails(setDoc(reqDoc(STU, STU, STU), req({ code: CODE })));
+});
+test('only the person asked can read requests; they or the sender can remove one', async () => {
+  await seedRequest();
+  await assertSucceeds(getDocs(collection(as(STU), 'requests', STU, 'in')));
+  await assertFails(getDocs(collection(as(STU2), 'requests', STU, 'in')));
+  await assertFails(getDocs(collection(as(OWNER), 'requests', STU, 'in')));
+  await assertFails(deleteDoc(reqDoc(ADMIN, STU, STU2)));
+  await assertSucceeds(deleteDoc(reqDoc(STU2, STU, STU2)));
+});
+test('accepting: the person asked adds both sides; without a request they cannot add themselves to anyone’s list', async () => {
+  await seedRequest();
+  await assertSucceeds(setDoc(frDoc(STU, STU2, STU), { name: 'A', since: 1 }));
+  await assertSucceeds(setDoc(frDoc(STU, STU, STU2), { name: 'B', since: 1 }));
+  await assertSucceeds(deleteDoc(reqDoc(STU, STU, STU2)));
+  await assertFails(setDoc(frDoc(STU, OWNER, STU), { name: 'A', since: 1 }));
+  await assertFails(setDoc(frDoc(STU2, STU, STU2), { name: 'B', since: 1 }));
+});
+test('declining: the person asked deletes the request and nothing else changes', async () => {
+  await seedRequest();
+  await assertSucceeds(deleteDoc(reqDoc(STU, STU, STU2)));
+  await assertFails(setDoc(frDoc(STU, STU2, STU), { name: 'A', since: 1 }));
+});
+test('only the owner can give or take away stars; admins and students cannot', async () => {
+  await assertSucceeds(setDoc(doc(as(OWNER), 'grants', STU, 'in', 'x1'), { n: 100, t: 1 }));
+  await assertSucceeds(setDoc(doc(as(OWNER), 'grants', STU, 'in', 'x2'), { n: -50, t: 1 }));
+  await assertFails(setDoc(doc(as(ADMIN), 'grants', STU, 'in', 'x3'), { n: 100, t: 1 }));
+  await assertFails(setDoc(doc(as(STU), 'grants', STU, 'in', 'x4'), { n: 100, t: 1 }));
+  await assertFails(setDoc(doc(as(OWNER), 'grants', STU, 'in', 'x5'), { n: 5000000, t: 1 }));
+  await assertFails(setDoc(doc(as(OWNER), 'grants', STU, 'in', 'x6'), { n: 10, t: 1, note: 'x' }));
+});
+test('only the learner reads and removes their star changes; nobody can edit one', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => { await setDoc(doc(ctx.firestore(), 'grants', STU, 'in', 'x1'), { n: 100, t: 1 }); });
+  await assertSucceeds(getDocs(collection(as(STU), 'grants', STU, 'in')));
+  await assertFails(getDocs(collection(as(ADMIN), 'grants', STU, 'in')));
+  await assertFails(setDoc(doc(as(OWNER), 'grants', STU, 'in', 'x1'), { n: 999, t: 2 }));
+  await assertFails(deleteDoc(doc(as(STU2), 'grants', STU, 'in', 'x1')));
+  await assertSucceeds(deleteDoc(doc(as(STU), 'grants', STU, 'in', 'x1')));
 });
 test('friends lists are private: only the owner reads them; either friend can remove the friendship', async () => {
   await seedFriends();

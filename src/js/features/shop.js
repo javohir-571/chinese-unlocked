@@ -208,6 +208,25 @@
     } catch (e) {}
   }
 
+  /* stars given (+n) or taken away (-n) by the owner in the admin panel (friends.js collects them).
+     Kept in the real Store data as a purchase with a negative cost, under the grant's id, so it never counts twice.
+     Never takes away more than the learner has. */
+  var S1 = { en: 'You received %n% stars!', ru: 'Вам начислено звёзд: %n%!', xen: 'A gift of %n% stars from Chinese Unlocked. Spend them in the Store!', xru: 'Подарок от Chinese Unlocked: %n% звёзд. Потратьте их в магазине!' };
+  function receiveGrant(id, n) {
+    n = Math.round(+n || 0); if (!n) return;
+    var o = null; try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+    o = o && typeof o === 'object' ? o : {}; o.b = o.b || {}; o.u = o.u || {}; o.eq = o.eq || {}; o.pd = o.pd || {};
+    var k = 'a' + id; if (o.b[k]) return;
+    if (n < 0) n = Math.max(n, -realBalance());
+    o.b[k] = [Date.now(), 'stars', 0, -n];
+    try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
+    refresh();
+    if (n > 0) {
+      say2(f(S1[lang === 'ru' ? 'ru' : 'en'], { n: n }));
+      try { if (window.__zhNotify) __zhNotify({ id: k, go: 'shop', title: '⭐ ' + f(S1.en, { n: n }), titleRu: '⭐ ' + f(S1.ru, { n: n }), text: f(S1.xen, { n: n }), textRu: f(S1.xru, { n: n }) }); } catch (e) {}
+    }
+  }
+
   /* ---------- buying hints from inside a lesson ---------- */
   function offerHints(after) {
     var sh = mk('div', 'pdsheet'), inn = mk('div', 'in'); sh.appendChild(inn);
@@ -331,7 +350,7 @@
   }
   window.zhShop = {
     ITEMS: ITEMS, name: nm, count: function (i) { return count(i); }, ownedOf: ownedOf, buy: buy, use: use, feed: feed, balance: balance, spent: function () { return spent(load()); },
-    state: load, offerHints: offerHints, realBalance: realBalance, testOn: testOn, receive: receive, giftTo: giftTo, repairable: repairable, autoFreeze: autoFreeze, petName: petName, setPetName: setPetName
+    state: load, offerHints: offerHints, realBalance: realBalance, testOn: testOn, receive: receive, giftTo: giftTo, repairable: repairable, autoFreeze: autoFreeze, petName: petName, setPetName: setPetName, receiveGrant: receiveGrant
   };
   paintBadge();
   setInterval(paintBadge, 15000);

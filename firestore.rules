@@ -43,18 +43,30 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['name','level','streak','day','code'])
         && request.resource.data.name is string && request.resource.data.name.size() <= 60;
     }
-    /* friends lists: you manage your own list; you may add yourself to someone's list only with their friend code
-       (that is what an invite does); either friend may remove the friendship */
+    /* friend requests: fid asks uid, proving they know uid's friend code; uid reads them and accepts or declines;
+       the sender may cancel. Asking again just refreshes the request. */
+    match /requests/{uid}/in/{fid} {
+      allow create, update: if signedIn() && request.auth.uid == fid && fid != uid
+        && request.resource.data.keys().hasOnly(['name','code','t'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60
+        && request.resource.data.t is number
+        && request.resource.data.code is string && request.resource.data.code.size() == 8
+        && get(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.uid == uid
+        && !exists(/databases/$(database)/documents/friends/$(uid)/list/$(fid));
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow delete: if signedIn() && (request.auth.uid == uid || request.auth.uid == fid);
+    }
+    /* friends lists: you manage your own list; you may add yourself to someone's list only when they sent you
+       a friend request (that is what accepting does); either friend may remove the friendship */
     match /friends/{uid}/list/{fid} {
       allow read: if signedIn() && request.auth.uid == uid;
       allow create: if signedIn() && fid != uid
+        && request.resource.data.keys().hasOnly(['name','since'])
         && request.resource.data.name is string && request.resource.data.name.size() <= 60 && request.resource.data.since is number
         && (
-          (request.auth.uid == uid && request.resource.data.keys().hasOnly(['name','since']))
+          request.auth.uid == uid
           ||
-          (request.auth.uid == fid && request.resource.data.keys().hasOnly(['name','since','code'])
-            && request.resource.data.code is string && request.resource.data.code.size() == 8
-            && get(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.uid == uid)
+          (request.auth.uid == fid && exists(/databases/$(database)/documents/requests/$(fid)/in/$(uid)))
         );
       allow delete: if signedIn() && (request.auth.uid == uid || request.auth.uid == fid);
     }
@@ -67,6 +79,15 @@ service cloud.firestore {
         && request.resource.data.fromName is string && request.resource.data.fromName.size() <= 60
         && request.resource.data.t is number
         && exists(/databases/$(database)/documents/friends/$(uid)/list/$(request.auth.uid));
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+    }
+    /* stars given or taken away by the owner (admin panel); only the learner reads and removes them once added */
+    match /grants/{uid}/in/{id} {
+      allow create: if isOwner()
+        && request.resource.data.keys().hasOnly(['n','t'])
+        && request.resource.data.n is int && request.resource.data.n != 0
+        && request.resource.data.n >= -100000 && request.resource.data.n <= 100000
+        && request.resource.data.t is number;
       allow read, delete: if signedIn() && request.auth.uid == uid;
     }
     match /announcements/{id} {

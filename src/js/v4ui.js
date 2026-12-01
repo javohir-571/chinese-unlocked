@@ -41,6 +41,7 @@
       if (t) { var tt = mk('div', '', t); tt.style.cssText = 'font-weight:800;font-size:16px;margin-bottom:2px'; c.appendChild(tt); }
       var dd = mk('div', '', fdate(a.ts)); dd.style.cssText = 'font-size:12px;opacity:.65;margin-bottom:8px'; c.appendChild(dd);
       var tx = mk('div', '', (ru && a.textRu) || a.text || ''); tx.style.cssText = 'white-space:pre-wrap;word-break:break-word;line-height:1.5'; c.appendChild(tx);
+      if (a.go) { c.style.cursor = 'pointer'; c.setAttribute('role', 'button'); c.tabIndex = 0; c.addEventListener('click', function () { closePanel(); show(a.go); }); }   /* e.g. a friend request opens the Friends page */
       m.appendChild(c);
     });
   }

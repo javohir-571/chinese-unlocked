@@ -372,6 +372,40 @@
     return id;
   }
 
+  /* ----- owner only: give or take away stars. Written to grants/{uid}/in/{id}; the learner's app adds it to the Store
+     data the next time it is open (friends.js collects it), so syncing never counts it twice ----- */
+  S2('ad_st_t', '⭐ Change stars (owner only)', '⭐ Изменить звёзды (только владелец)');
+  S2('ad_st_d', 'Type a number of stars. The change reaches the learner the next time they open the app.', 'Введите число звёзд. Изменение дойдёт до ученика, когда он в следующий раз откроет приложение.');
+  S2('ad_st_give', '+ Give', '+ Дать');
+  S2('ad_st_take', '− Take away', '− Забрать');
+  S2('ad_st_q_give', 'Give %n% ⭐ to %t%?', 'Дать %n% ⭐ ученику %t%?');
+  S2('ad_st_q_take', 'Take away %n% ⭐ from %t%?', 'Забрать %n% ⭐ у ученика %t%?');
+  S2('ad_st_bad', 'Type a whole number from 1 to 100000.', 'Введите целое число от 1 до 100000.');
+  S2('ad_st_ok', 'Done. %t% will get the change the next time they open the app.', 'Готово. %t% получит изменение, когда откроет приложение.');
+  S2('ad_st_fail', 'Could not save. Check your connection.', 'Не удалось сохранить. Проверьте соединение.');
+  function starEditor(r) {
+    var box = mk('div', 'bub'); box.style.cssText = 'margin-top:12px;padding:12px 14px';
+    var h = mk('div', '', t2('ad_st_t')); h.style.cssText = 'font-weight:800;margin-bottom:4px';
+    var d = mk('div', '', t2('ad_st_d')); d.style.cssText = 'font-size:13px;opacity:.75;margin-bottom:8px';
+    var row = mk('div'); row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
+    var inp = document.createElement('input'); inp.type = 'number'; inp.min = '1'; inp.max = '100000'; inp.step = '1'; inp.placeholder = '100';
+    inp.style.cssText = 'flex:1;min-width:90px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit';
+    var give = mk('button', 'start', t2('ad_st_give')), take = mk('button', 'start ghost', t2('ad_st_take'));
+    give.style.cssText = 'width:auto;margin:0;padding:10px 14px'; take.style.cssText = btnCss();
+    function go(sign) {
+      var n = Math.round(+inp.value);
+      if (!(n >= 1 && n <= 100000) || String(inp.value).indexOf('.') >= 0) { say2(t2('ad_st_bad')); return; }
+      var who = r.name || r.email || '?';
+      if (!confirm(t2(sign > 0 ? 'ad_st_q_give' : 'ad_st_q_take').replace('%n%', n).replace('%t%', who))) return;
+      give.disabled = take.disabled = true;
+      F.setDoc(F.doc(F.collection(db, 'grants', r.id, 'in')), { n: sign * n, t: Date.now() })
+        .then(function () { inp.value = ''; say2(t2('ad_st_ok').replace('%t%', who)); }, function (e) { console.warn('grant', e); say2(t2('ad_st_fail')); })
+        .then(function () { give.disabled = take.disabled = false; });
+    }
+    give.addEventListener('click', function () { go(1); }); take.addEventListener('click', function () { go(-1); });
+    row.append(inp, give, take); box.append(h, d, row); return box;
+  }
+
   /* ----- one student's details ----- */
   function openDetail(r) {
     var ov = mk('div', 'ov'), m = mk('div', 'mdl'); ov.appendChild(m);
@@ -391,6 +425,7 @@
     var card = mk('div'); card.style.marginTop = '10px';
     card.append(item(tr('ad_level_now'), 'HSK ' + (r.level || 1)), item(tr('ad_d_joined'), dstr(r.created)), item(tr('ad_last'), ago(r.last)));
     m.appendChild(card);
+    if (CLOUD_ROLE === 'owner') m.appendChild(starEditor(r));   /* only the owner (the database rules check this too) */
     if (!s || !s.L) { var ns = mk('p', 'kv', tr('ad_d_nostats')); ns.style.marginTop = '12px'; m.appendChild(ns); document.body.appendChild(ov); return; }
     var all = mk('div'); all.style.marginTop = '6px';
     all.append(
