@@ -14,7 +14,7 @@ A free, single-page web app for learning Mandarin Chinese. It works in the brows
 - **Stars** for lessons, tests, exams, daily goals, streaks, achievements and more (shown in your Profile)
 - **Store**: spend stars on streak freezes (used automatically when you miss a day), streak repair and hints for lessons
 - **Friends** (with Google sign-in): add friends with an invite link or a friend code, see their streaks, send them streak freezes
-- **Panda friend** (from the Store): lives on the home screen, is happy when you study and sad when you skip a day; feed it, dress it up, give it a new house and decorations
+- **Panda friend** (from the Store): a pet you can name. A small panda sits on the home screen; tap it to open its world, where it walks, rolls, naps and eats on its own, reacts when you tap it, and can be picked up, dragged and dropped (it falls and bounces). Happy when you study, sad when you skip a day; food is an optional treat that makes it extra happy. Dress it up, give it a house and decorations
 - Little decorations along each lesson path light up as you go
 - Notes, achievements and daily streaks
 - Interface in English and Russian

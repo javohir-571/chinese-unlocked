@@ -5,7 +5,7 @@
      { b: { "<id>": [time, item, quantity, stars paid] },   purchases and received gifts
        u: { "<id>": [time, item] },                         items used (hints, freezes, food)
        eq: { hat, neck, eyes, ear, body, house },           what the panda wears / where it lives
-       pd: { fu: fed until (ms) } }
+       pd: { lf: last fed (ms), nm: { time: the panda's name } } }
    Balance = stars earned (stars.js) - stars paid. */
 (function () {
   var KEY = 'zh-shop';
@@ -44,6 +44,7 @@
   S2('sh_gift_fail', 'The gift could not be sent. Check your connection and try again. No stars were taken.', 'Не удалось отправить подарок. Проверьте соединение и попробуйте снова. Звёзды не списаны.');
   S2('sh_gift_got', '🎁 %t% sent you a streak freeze!', '🎁 %t% прислал(а) вам заморозку серии!');
   S2('sh_close', 'Close', 'Закрыть');
+  S2('sh_pd_new', '🐼 New: adopt your own pet panda!', '🐼 Новинка: заведите свою панду!');
   S2('sh_menu', 'Store', 'Магазин');
   S2('sh_test', '🧪 Test mode (owner only)', '🧪 Тестовый режим (только владелец)');
   S2('sh_test_d', 'Infinite stars in the Store to try everything. When you turn it off, your real stars come back and everything bought in test mode disappears.', 'Бесконечные звёзды в магазине, чтобы всё попробовать. Когда выключите, ваши настоящие звёзды вернутся, а всё купленное в тестовом режиме исчезнет.');
@@ -58,11 +59,11 @@
     repair: { p: 400, g: 'streak', ic: '🔧', n: ['Streak repair', 'Ремонт серии'], d: ['Brings back a streak you lost in the last 2 days.', 'Возвращает серию, потерянную за последние 2 дня.'] },
     hint: { p: 20, g: 'lessons', ic: '💡', n: ['Hint', 'Подсказка'], d: ['One hint for a lesson bite.', 'Одна подсказка для части урока.'] },
     hint5: { p: 80, g: 'lessons', ic: '💡', gives: 'hint', q: 5, n: ['5 hints', '5 подсказок'], d: ['Five hints, a little cheaper.', 'Пять подсказок, немного дешевле.'] },
-    panda: { p: 500, g: 'panda', max: 1, ic: '🐼', n: ['Panda friend', 'Друг-панда'], d: ['A panda that lives on your home screen, cheers when you study and gets sad when you skip a day. It starts on an open meadow with a full tummy; build it a house in the Store.', 'Панда живёт на главном экране, радуется вашим занятиям и грустит, когда вы пропускаете день. Сначала живёт на лугу с сытым животиком; домик можно купить в магазине.'] },
-    bamboo: { p: 15, g: 'food', h: 8, n: ['Bamboo', 'Бамбук'], d: ['Keeps your panda full for 8 hours.', 'Панда сыта 8 часов.'] },
-    tangerine: { p: 20, g: 'food', h: 10, n: ['Tangerine', 'Мандарин'], d: ['A lucky fruit. Full for 10 hours.', 'Фрукт удачи. Сыта 10 часов.'] },
-    baozi: { p: 30, g: 'food', h: 14, n: ['Baozi bun', 'Булочка баоцзы'], d: ['A steamed bun. Full for 14 hours.', 'Паровая булочка. Сыта 14 часов.'] },
-    mooncake: { p: 50, g: 'food', h: 24, n: ['Mooncake', 'Лунный пряник'], d: ['A festival treat. Full for a whole day.', 'Праздничное лакомство. Сыта целый день.'] },
+    panda: { p: 500, g: 'panda', max: 1, ic: '🐼', n: ['Panda friend', 'Друг-панда'], d: ['A pet panda of your own. It lives on your home screen, walks, plays and naps by itself, cheers when you study and gets sad when you skip a day. Give it a name, dress it up and build it a house.', 'Своя панда-питомец. Живёт на главном экране, сама гуляет, играет и спит, радуется, когда вы учитесь, и грустит, когда пропускаете день. Дайте ей имя, наряжайте и постройте ей домик.'] },
+    bamboo: { p: 15, g: 'food', n: ['Bamboo', 'Бамбук'], d: ['Crunchy and fresh: your panda’s favourite snack.', 'Хрустящий и свежий: любимая еда панды.'] },
+    tangerine: { p: 20, g: 'food', n: ['Tangerine', 'Мандарин'], d: ['A lucky fruit. Makes your panda extra happy.', 'Фрукт удачи. Панда будет особенно рада.'] },
+    baozi: { p: 30, g: 'food', n: ['Baozi bun', 'Булочка баоцзы'], d: ['A warm steamed bun. Yum!', 'Тёплая паровая булочка. Вкуснятина!'] },
+    mooncake: { p: 50, g: 'food', n: ['Mooncake', 'Лунный пряник'], d: ['A festival treat for special days.', 'Праздничное лакомство для особых дней.'] },
     scarf: { p: 120, g: 'wear', slot: 'neck', n: ['Red scarf', 'Красный шарф'] },
     bell: { p: 100, g: 'wear', slot: 'neck', n: ['Lucky bell', 'Колокольчик удачи'] },
     straw: { p: 150, g: 'wear', slot: 'hat', n: ['Bamboo hat', 'Бамбуковая шляпа'] },
@@ -127,16 +128,29 @@
     if (balance() < it.p) { say2(f(t2('sh_need'), { n: it.p - balance() })); return false; }
     if (ask !== false && !confirm(f(t2('sh_buy_q'), { t: nm(id), n: it.p }))) return false;
     record(o, item, it.q || 1, it.p);
-    if (id === 'panda') { o.eq.house = ''; o.pd.fu = Math.max(o.pd.fu || 0, Date.now() + 24 * 3600e3); }
+    if (id === 'panda') o.eq.house = '';
     if (it.g === 'wear') o.eq[it.slot] = id;
     if (it.g === 'house') o.eq.house = id;
     save(o); say2(f(t2('sh_bought'), { t: nm(id) })); refresh();
     return true;
   }
+  /* food is optional: it only makes the panda extra happy for a few hours (pd.lf = last fed) */
   function feed(item) {
     var it = ITEMS[item]; if (!it || !use(item)) return false;
-    var o = load(); o.pd.fu = Math.min(Date.now() + 48 * 3600e3, Math.max(Date.now(), o.pd.fu || 0) + it.h * 3600e3); save(o);
+    var o = load(); o.pd.lf = Date.now(); save(o);
     return true;
+  }
+  /* the panda's name: always kept in the real Store data (also in test mode), as {time: name} so syncing keeps the newest */
+  function petName() {
+    var o = null; try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+    var m = (o && o.pd && o.pd.nm) || {}, ks = Object.keys(m).sort(function (a, b) { return b - a; });
+    return ks.length ? String(m[ks[0]]).slice(0, 16) : '';
+  }
+  function setPetName(n) {
+    var o = null; try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+    o = o && typeof o === 'object' ? o : {}; o.b = o.b || {}; o.u = o.u || {}; o.eq = o.eq || {}; o.pd = o.pd || {};
+    o.pd.nm = {}; o.pd.nm[Date.now()] = String(n).slice(0, 16);
+    try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
   }
 
   /* ---------- streak freeze and repair ---------- */
@@ -220,6 +234,8 @@
     '.shit .tx b,.shit .tx small{display:block}.shit .tx small{margin-top:4px}.shit b{font-size:15px}.shit small{color:var(--muted);font-size:13px;line-height:1.35}.shit .have{font-size:12px;color:var(--muted)}' +
     '.shbuy{margin-top:auto;padding:10px;border-radius:12px;border:0;background:var(--seal);color:#fff;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 3px 0 color-mix(in srgb,var(--seal) 60%,black)}' +
     '.shbuy.alt{background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:none}.shbuy:disabled{background:var(--line);color:var(--muted);box-shadow:none;cursor:default}' +
+    '.shpin{margin-top:14px}.shpin .shit{position:relative;border:2px solid var(--seal);background:linear-gradient(135deg,var(--surface),color-mix(in srgb,var(--seal) 8%,var(--surface)))}.shpin .shit{flex-wrap:wrap}.shpin .pv svg{width:84px;height:88px}.shpin .tx{flex:1 1 160px}.shpin .shbuy{flex-basis:100%;margin-top:4px}' +
+    '.shnew{flex-basis:100%;font-weight:800;color:var(--seal);font-size:15px}' +
     '.shgift{display:grid;gap:10px}.shgift input{padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit}';
   document.head.appendChild(css);
 
@@ -257,6 +273,8 @@
   function home() {
     var y = window.scrollY; el.textContent = '';
     var top = mk('div', 'tcard shbal'); top.append(mk('span', 'tem', '⭐'), mk('div', 'big', fmt(balance())), mk('div', 'bub', t2(testOn() ? 'sh_test_bar' : 'sh_earn'))); el.appendChild(top);
+    /* no panda yet: the adoption offer is pinned at the very top */
+    if (count('panda') < 1) { var pin = mk('div', 'shgrid shpin'); pin.appendChild(itemCard('panda', true)); pin.firstChild.insertBefore(mk('div', 'shnew', t2('sh_pd_new')), pin.firstChild.firstChild); el.appendChild(pin); }
     /* streak */
     el.appendChild(mk('h3', 'shh', t2('sh_streak')));
     var sg = mk('div', 'shgrid'); sg.appendChild(itemCard('freeze'));
@@ -268,9 +286,8 @@
     /* lessons */
     el.appendChild(mk('h3', 'shh', t2('sh_lessons'))); el.appendChild(grid(['hint', 'hint5']));
     /* panda */
-    el.appendChild(mk('h3', 'shh', t2('sh_panda')));
-    if (count('panda') < 1) { var pg = mk('div', 'shgrid'); pg.appendChild(itemCard('panda', true)); el.appendChild(pg); }
-    else {
+    if (count('panda') > 0) {
+      el.appendChild(mk('h3', 'shh', t2('sh_panda')));
       el.appendChild(mk('h4', 'shh4', t2('sh_food'))); el.appendChild(grid(['bamboo', 'tangerine', 'baozi', 'mooncake']));
       var hw = mk('h4', 'shh4', t2('sh_wear')); hw.id = 'shWear'; el.appendChild(hw); el.appendChild(grid(['scarf', 'bell', 'straw', 'lion', 'crown', 'glasses', 'shades', 'bow', 'flower', 'jacket']));
       el.appendChild(mk('h4', 'shh4', t2('sh_house'))); el.appendChild(grid(['hut', 'tea', 'pagoda', 'palace']));
@@ -314,7 +331,7 @@
   }
   window.zhShop = {
     ITEMS: ITEMS, name: nm, count: function (i) { return count(i); }, ownedOf: ownedOf, buy: buy, use: use, feed: feed, balance: balance, spent: function () { return spent(load()); },
-    state: load, offerHints: offerHints, realBalance: realBalance, testOn: testOn, receive: receive, giftTo: giftTo, repairable: repairable, autoFreeze: autoFreeze
+    state: load, offerHints: offerHints, realBalance: realBalance, testOn: testOn, receive: receive, giftTo: giftTo, repairable: repairable, autoFreeze: autoFreeze, petName: petName, setPetName: setPetName
   };
   paintBadge();
   setInterval(paintBadge, 15000);

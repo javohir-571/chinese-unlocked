@@ -1,33 +1,56 @@
 /* ===== Panda friend 🐼 =====
-   Bought in the Store (shop.js). Lives in a little house on the home screen.
-   Mood: happy when the learner studied today, sad when today's streak is not reached yet, hungry when not fed,
-   asleep at night, celebrating right after a lesson / review / game. Tap it to play, feed it, dress it, decorate its home.
-   Food, clothes, houses and decorations come from the Store; what it wears and where it lives is in 'zh-shop' (eq),
-   when it is fed until is pd.fu (synced). The last celebration time is only kept on this device ('zh-pd-ch'). */
+   Bought in the Store (shop.js; until then the Store shows an "adopt" card at the top).
+   Home screen: a small panda (no frame) next to the greeting; tap it to open the panda's own page.
+   Panda page: its meadow or house, where it lives on its own: walks, rolls, crawls, sits, naps, eats bamboo, waves,
+   dances, hops, chases a butterfly. Tap it for a reaction; hold and drag it, let go and it falls (gravity) and bounces.
+   Mood: celebrating right after a lesson / review / game, very happy (hearts) for a few hours after being fed,
+   asleep at night, happy when the learner studied today, sad when not. Food is optional: there is no hunger.
+   Name: kept in 'zh-shop' pd.nm as {time: name} so syncing keeps the newest one (zhShop.petName / setPetName).
+   What it wears and where it lives is in 'zh-shop' eq; when it was last fed is pd.lf.
+   The last celebration time is only kept on this device ('zh-pd-ch'). */
 (function () {
-  var K = '#2a2522', WH = '#fffdf8', PK = '#f4a3ad';
+  var PK = '#f4a3ad';
   S2('pd_feed', 'Feed', 'Покормить');
   S2('pd_dress', 'Dress up', 'Одеть');
   S2('pd_shop', 'Store', 'Магазин');
-  S2('pd_nofood', 'No food left. Buy some in the Store!', 'Еда закончилась. Купите в магазине!');
-  S2('pd_full', 'Your panda is full!', 'Панда наелась!');
-  S2('pd_adopt', 'Adopt a panda friend', 'Заведите друга-панду');
-  S2('pd_adopt_d', 'It lives on your home screen, cheers when you study and gets sad when you skip a day.', 'Панда живёт на главном экране, радуется, когда вы учитесь, и грустит, когда вы пропускаете день.');
+  S2('pd_nofood', 'No food yet. Food is a treat: buy some in the Store and your panda will be extra happy!', 'Еды пока нет. Еда — это угощение: купите её в магазине, и панда будет особенно счастлива!');
   S2('pd_leave_t', 'Leaving already?', 'Уже уходите?');
-  S2('pd_leave_d', 'Your panda will miss you… Just a few more questions?', 'Панда будет скучать… Ещё несколько вопросов?');
+  S2('pd_leave_d', '%t% will miss you… Just a few more questions?', '%t% будет скучать… Ещё несколько вопросов?');
   S2('pd_stay', 'Keep learning', 'Продолжить');
   S2('pd_go', 'Leave', 'Выйти');
   S2('pd_lost', 'Leave this bite? Your progress in it will be lost.', 'Прогресс в этой части будет потерян.');
+  S2('pd_title', 'My panda', 'Моя панда');
+  S2('pd_open', 'Open your panda', 'Открыть панду');
+  S2('pd_defname', 'Bao Bao', 'Бао Бао');
+  S2('pd_rename', 'Rename', 'Переименовать');
+  S2('pd_name_t', 'Your panda’s name', 'Имя вашей панды');
+  S2('pd_name_save', 'Save', 'Сохранить');
+  S2('pd_name_cancel', 'Cancel', 'Отмена');
+  S2('pd_tip', 'Tap your panda, or hold it and drag it around. Let go and watch it fall!', 'Нажмите на панду или возьмите её и потаскайте. Отпустите — и она упадёт!');
+  S2('pd_st_happy', 'Happy: you studied today 🎋', 'Доволен: вы сегодня занимались 🎋');
+  S2('pd_st_love', 'Full and very happy 💕', 'Сыт и очень счастлив 💕');
+  S2('pd_st_party', 'Celebrating your progress 🎉', 'Празднует ваши успехи 🎉');
+  S2('pd_st_sad', 'A little sad: no lesson yet today', 'Немного грустит: сегодня ещё не было урока');
+  S2('pd_st_sleep', 'Sleeping: it’s night time 🌙', 'Спит: сейчас ночь 🌙');
   var SAY = {
     happy: [['I’m so happy you studied today! 🎋', 'Я так рад, что ты сегодня позанимался! 🎋'], ['You’re doing great!', 'У тебя отлично получается!'], ['加油! That means “keep going”!', '加油! Это значит «так держать»!'], ['Learning with you is fun!', 'Учиться с тобой весело!']],
+    love: [['That was yummy! I love you! 💕', 'Было вкусно! Я тебя люблю! 💕'], ['My tummy is so happy! 😋', 'Мой животик так счастлив! 😋'], ['谢谢! Best friend ever!', '谢谢! Ты лучший друг!']],
     party: [['Yay! Well done! 🎉', 'Ура! Молодец! 🎉'], ['Wow, you’re amazing!', 'Ух ты, ты супер!'], ['Another step forward! 🐾', 'Ещё один шаг вперёд! 🐾']],
     sad: [['I miss you… shall we study a little today?', 'Я скучаю… Позанимаемся сегодня немного?'], ['Your streak is waiting! Just one bite? 🥺', 'Серия ждёт! Хотя бы одну часть? 🥺'], ['I’m a little sad. Let’s learn together?', 'Мне немного грустно. Поучимся вместе?']],
-    hungry: [['My tummy is rumbling… 🎋', 'У меня урчит в животе… 🎋'], ['Could I have something to eat, please?', 'Можно мне что-нибудь поесть?']],
     sleep: [['Zzz… 😴', 'Хр-р… 😴']],
-    eat: [['Yum! 谢谢! 😋', 'Вкусно! 谢谢! 😋'], ['Delicious, thank you!', 'Очень вкусно, спасибо!']],
-    tap: [['Hehe, that tickles!', 'Хи-хи, щекотно!'], ['你好! 👋', '你好! 👋'], ['Let’s learn a new word!', 'Давай выучим новое слово!'], ['Pat pat! 🐼', 'Глажу-глажу! 🐼']]
+    eat: [['Yum! 谢谢! 😋', 'Вкусно! 谢谢! 😋'], ['Delicious, thank you!', 'Очень вкусно, спасибо!'], ['Nom nom nom…', 'Ням-ням-ням…']],
+    tap: [['Hehe, that tickles!', 'Хи-хи, щекотно!'], ['你好! 👋', '你好! 👋'], ['Let’s learn a new word!', 'Давай выучим новое слово!'], ['Pat pat! 🐼', 'Глажу-глажу! 🐼'], ['Again! Again!', 'Ещё! Ещё!']],
+    held: [['Wheee! 🎈', 'Уи-и-и! 🎈'], ['I can fly! ✨', 'Я умею летать! ✨'], ['Hey, put me down! 😆', 'Эй, поставь меня! 😆']],
+    dizzy: [['Everything is spinning… 😵', 'Всё кружится… 😵'], ['Oof! Again? 😵‍💫', 'Ох! Ещё раз? 😵‍💫']],
+    land: [['Ta-da! 🐾', 'Та-да! 🐾'], ['Safe landing!', 'Мягкая посадка!']],
+    wave: [['你好! 👋', '你好! 👋'], ['Hi there! 👋', 'Привет! 👋']],
+    eatself: [['A little bamboo snack 🎋', 'Немного бамбука на перекус 🎋'], ['Crunch crunch 🎋', 'Хрум-хрум 🎋']],
+    yawn: [['*yawn* 🥱', '*зевает* 🥱']],
+    fly: [['A butterfly! 🦋', 'Бабочка! 🦋'], ['Come back, butterfly!', 'Бабочка, вернись!']]
   };
   function pick(m) { var a = SAY[m] || SAY.happy, x = a[Math.floor(Math.random() * a.length)]; return x[lang === 'ru' ? 1 : 0]; }
+  function f(s, o) { return s.replace(/%(\w+)%/g, function (_, k) { return o[k] != null ? o[k] : ''; }); }
+  function rnd(a, b) { return a + Math.random() * (b - a); }
 
   /* ---------- drawing ---------- */
   var FOOD = {
@@ -44,35 +67,39 @@
       '<radialGradient id="pr' + g + '" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ea5a4a"/><stop offset="1" stop-color="#a3241c"/></radialGradient></defs>';
   }
   function eyes(mood) {
-    if (mood === 'party') return '<path d="M34 58.5Q41.5 49.5 49 58.5M71 58.5Q78.5 49.5 86 58.5" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round"/>';
+    if (mood === 'party' || mood === 'joy') return '<path d="M34 58.5Q41.5 49.5 49 58.5M71 58.5Q78.5 49.5 86 58.5" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round"/>';
     if (mood === 'sleep') return '<path d="M34 57Q41.5 63 49 57M71 57Q78.5 63 86 57" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round"/>';
-    var py = mood === 'sad' || mood === 'hungry' ? 59.6 : 57.8;
+    if (mood === 'dizzy') return '<g class="pdspin"><path d="M41.5 57m-5 0a5 5 0 1 1 5 5a3 3 0 1 1 -3 -3" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></g><g class="pdspin"><path d="M78.5 57m-5 0a5 5 0 1 1 5 5a3 3 0 1 1 -3 -3" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>';
+    var py = mood === 'sad' ? 59.6 : mood === 'held' ? 56.6 : 57.8;
     return '<g class="pdblink"><circle cx="41.5" cy="57" r="8.3" fill="#fff"/><circle cx="78.5" cy="57" r="8.3" fill="#fff"/>' +
       '<circle cx="42.6" cy="' + py + '" r="5.7" fill="#1b1614"/><circle cx="77.4" cy="' + py + '" r="5.7" fill="#1b1614"/>' +
       '<circle cx="44.8" cy="' + (py - 2.8) + '" r="2.5" fill="#fff"/><circle cx="79.6" cy="' + (py - 2.8) + '" r="2.5" fill="#fff"/>' +
       '<circle cx="40.8" cy="' + (py + 2.3) + '" r="1.1" fill="#fff"/><circle cx="75.6" cy="' + (py + 2.3) + '" r="1.1" fill="#fff"/></g>';
   }
   function mouth(mood) {
-    if (mood === 'party') return '<path d="M53.5 75.5Q60 87 66.5 75.5Z" fill="#c94458"/><path d="M56.5 81.5Q60 85 63.5 81.5Q60 79.5 56.5 81.5Z" fill="#f28a9a"/>';
-    if (mood === 'sad' || mood === 'hungry') return '<path d="M55 80.5Q60 75.5 65 80.5" stroke="#2a2522" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+    if (mood === 'party' || mood === 'joy') return '<path d="M53.5 75.5Q60 87 66.5 75.5Z" fill="#c94458"/><path d="M56.5 81.5Q60 85 63.5 81.5Q60 79.5 56.5 81.5Z" fill="#f28a9a"/>';
+    if (mood === 'sad') return '<path d="M55 80.5Q60 75.5 65 80.5" stroke="#2a2522" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
     if (mood === 'eat') return '<ellipse class="pdchew" cx="60" cy="78.5" rx="3.8" ry="2.8" fill="#c94458"/>';
     if (mood === 'sleep') return '<ellipse cx="60" cy="78" rx="2.3" ry="1.9" fill="#2a2522"/>';
+    if (mood === 'held') return '<ellipse cx="60" cy="79.5" rx="3.6" ry="4.4" fill="#c94458"/>';
+    if (mood === 'dizzy') return '<path d="M52 79q4-3.5 8 0t8 0" stroke="#2a2522" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
     return '<path d="M54.5 76Q57.3 79.8 60 76.5Q62.7 79.8 65.5 76" stroke="#2a2522" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
   }
-  /* o: { mood, wear: {hat, neck, eyes, ear, body}, food }. Big head, small body (chibi). */
+  /* o: { mood, wear: {hat, neck, eyes, ear, body}, food, noshadow }. Big head, small body (chibi).
+     Moods: happy, love, party, sad, sleep, eat, joy (eyes shut with a big smile), held (surprised "o"), dizzy. */
   function pandaSvg(o) {
     o = o || {}; var mood = o.mood || 'happy', w = o.wear || {}, g = ++GID, W = 'url(#pw' + g + ')', B = 'url(#pk' + g + ')';
     var s = '<svg class="pd pd-' + mood + '" viewBox="0 0 120 124" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + defs(g);
-    s += '<ellipse cx="60" cy="120" rx="30" ry="4" fill="rgba(0,0,0,.14)"/>';
+    if (!o.noshadow) s += '<ellipse cx="60" cy="120" rx="30" ry="4" fill="rgba(0,0,0,.14)"/>';
     s += '<g class="pdbody">';
-    s += '<ellipse cx="47" cy="114.5" rx="9.5" ry="6.5" fill="' + B + '"/><ellipse cx="73" cy="114.5" rx="9.5" ry="6.5" fill="' + B + '"/>';
-    s += '<ellipse cx="47" cy="116" rx="4.5" ry="3" fill="#6a5e57"/><ellipse cx="73" cy="116" rx="4.5" ry="3" fill="#6a5e57"/>';
+    s += '<g class="pdfl"><ellipse cx="47" cy="114.5" rx="9.5" ry="6.5" fill="' + B + '"/><ellipse cx="47" cy="116" rx="4.5" ry="3" fill="#6a5e57"/></g>';
+    s += '<g class="pdfr"><ellipse cx="73" cy="114.5" rx="9.5" ry="6.5" fill="' + B + '"/><ellipse cx="73" cy="116" rx="4.5" ry="3" fill="#6a5e57"/></g>';
     s += '<ellipse cx="60" cy="101" rx="25" ry="17" fill="' + (w.body === 'jacket' ? 'url(#pr' + g + ')' : W) + '"/>';
     if (w.body === 'jacket') s += '<path d="M60 88v30" stroke="#f2c04b" stroke-width="2"/><circle cx="60" cy="99" r="2" fill="#f2c04b"/><circle cx="60" cy="107" r="2" fill="#f2c04b"/>';
     else s += '<ellipse cx="60" cy="104" rx="14" ry="10" fill="#fbf8f2" opacity=".8"/>';
-    if (mood === 'party') s += '<ellipse cx="33" cy="88" rx="7.5" ry="11" transform="rotate(-38 33 88)" fill="' + B + '"/><ellipse cx="87" cy="88" rx="7.5" ry="11" transform="rotate(38 87 88)" fill="' + B + '"/>';
+    if (mood === 'party' || mood === 'held') s += '<ellipse cx="33" cy="88" rx="7.5" ry="11" transform="rotate(-38 33 88)" fill="' + B + '"/><ellipse cx="87" cy="88" rx="7.5" ry="11" transform="rotate(38 87 88)" fill="' + B + '"/>';
     else if (mood === 'eat') s += '<ellipse cx="37" cy="101" rx="7.5" ry="10.5" transform="rotate(25 37 101)" fill="' + B + '"/><ellipse cx="81" cy="91" rx="7.5" ry="10.5" transform="rotate(-40 81 91)" fill="' + B + '"/>';
-    else s += '<ellipse cx="37" cy="101" rx="7.5" ry="10.5" transform="rotate(25 37 101)" fill="' + B + '"/><ellipse cx="83" cy="101" rx="7.5" ry="10.5" transform="rotate(-25 83 101)" fill="' + B + '"/>';
+    else s += '<g class="pdal"><ellipse cx="37" cy="101" rx="7.5" ry="10.5" transform="rotate(25 37 101)" fill="' + B + '"/></g><g class="pdar"><ellipse cx="83" cy="101" rx="7.5" ry="10.5" transform="rotate(-25 83 101)" fill="' + B + '"/></g>';
     if (w.neck === 'scarf') s += '<path d="M37 89Q60 101 83 89L84 97Q60 109 36 97Z" fill="#c8322a"/><path d="M70 99L76 114L66 112Z" fill="#b02a22"/>';
     if (w.neck === 'bell') s += '<path d="M38 92Q60 101 82 92" stroke="#c8322a" stroke-width="4" fill="none"/><circle cx="60" cy="100" r="5" fill="#f2c04b" stroke="#a87b16" stroke-width="1.2"/><circle cx="58.5" cy="98.5" r="1.4" fill="#fff6d0"/>';
     s += '</g><g class="pdhead">';
@@ -80,7 +107,8 @@
     s += '<ellipse cx="60" cy="55" rx="51" ry="38" fill="' + W + '"/><ellipse cx="42" cy="32" rx="17" ry="7" transform="rotate(-14 42 32)" fill="#fff" opacity=".55"/>';
     s += '<ellipse cx="40" cy="58" rx="14" ry="15.5" transform="rotate(-25 40 58)" fill="' + B + '"/><ellipse cx="80" cy="58" rx="14" ry="15.5" transform="rotate(25 80 58)" fill="' + B + '"/>';
     s += eyes(mood);
-    s += '<ellipse cx="23" cy="73" rx="7.5" ry="4.5" fill="' + PK + '" opacity=".75"/><ellipse cx="97" cy="73" rx="7.5" ry="4.3" fill="' + PK + '" opacity=".75"/>';
+    var blush = mood === 'joy' || mood === 'love' ? '1' : '.75';
+    s += '<ellipse cx="23" cy="73" rx="7.5" ry="4.5" fill="' + PK + '" opacity="' + blush + '"/><ellipse cx="97" cy="73" rx="7.5" ry="4.3" fill="' + PK + '" opacity="' + blush + '"/>';
     s += '<ellipse cx="60" cy="71" rx="5" ry="3.6" fill="' + B + '"/><ellipse cx="58.6" cy="69.9" rx="1.6" ry="1" fill="#8b7f78"/>' + mouth(mood);
     if (mood === 'sad') s += '<path class="pdtear" d="M29 68q-3.5 5.5 0 8q3.5-2.5 0-8z" fill="#7cc0f0"/>';
     if (w.eyes === 'glasses') s += '<g fill="rgba(255,255,255,.18)" stroke="#3a2f2a" stroke-width="2.4"><circle cx="41.5" cy="57" r="14"/><circle cx="78.5" cy="57" r="14"/></g><path d="M55.5 56Q60 53 64.5 56" stroke="#3a2f2a" stroke-width="2.4" fill="none"/>';
@@ -93,7 +121,8 @@
     s += '</g>';
     if (mood === 'eat' && FOOD[o.food || 'bamboo']) s += '<g transform="translate(86 78) rotate(-20)">' + FOOD[o.food || 'bamboo'] + '</g>';
     if (mood === 'sleep') s += '<text class="pdz" x="96" y="18" font-size="14" font-weight="700" fill="#8d8aa8">z</text><text class="pdz z2" x="105" y="8" font-size="10" font-weight="700" fill="#8d8aa8">z</text>';
-    if (mood === 'party') s += '<path class="pdheart" d="M10 36c-4-4-10 1-4 6l4 4 4-4c6-5 0-10-4-6z" fill="#e8546a"/><path class="pdheart h2" d="M110 42c-3-3-8 1-3 5l3 3 3-3c5-4 0-8-3-5z" fill="#e8546a"/>';
+    if (mood === 'party' || mood === 'love' || mood === 'joy') s += '<path class="pdheart" d="M10 36c-4-4-10 1-4 6l4 4 4-4c6-5 0-10-4-6z" fill="#e8546a"/><path class="pdheart h2" d="M110 42c-3-3-8 1-3 5l3 3 3-3c5-4 0-8-3-5z" fill="#e8546a"/>';
+    if (mood === 'dizzy') s += '<g class="pdstars"><path d="M30 6l2 5 5 .5-4 3 1.5 5-4.5-3-4.5 3 1.5-5-4-3 5-.5z" fill="#f2c04b"/><path d="M90 4l1.6 4 4 .4-3.2 2.4 1.2 4-3.6-2.4-3.6 2.4 1.2-4-3.2-2.4 4-.4z" fill="#f2c04b"/></g>';
     return s + '</svg>';
   }
 
@@ -126,13 +155,19 @@
   var MEADOW = '<ellipse cx="292" cy="170" rx="24" ry="9" fill="#b9b0a1"/><ellipse cx="284" cy="166" rx="12" ry="6" fill="#cfc7b8"/><ellipse cx="322" cy="172" rx="12" ry="5" fill="#aaa092"/>' +
     '<path d="M236 172q2-12 4 0M242 172q3-14 5 0M340 172q2-10 4 0M346 172q3-13 5 0M258 172q2-9 3 0" stroke="#7fae5b" stroke-width="2.5" fill="none" stroke-linecap="round"/>' +
     '<g fill="#f7b7cc"><circle cx="250" cy="176" r="3"/><circle cx="312" cy="180" r="3"/></g><g fill="#f2c04b"><circle cx="250" cy="176" r="1.2"/><circle cx="312" cy="180" r="1.2"/></g>';
+  var TOP = 110;
+  /* the panda's world, 360 x 200. st.nopanda: without the panda (the panda page draws a live one on top) */
   function sceneSvg(st) {
     var night = st.mood === 'sleep', w = st.wear || {};
-    var s = '<svg class="pdscene" viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">';
-    s += '<defs><linearGradient id="pdsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + (night ? '#2d3352' : '#fbe7cc') + '"/><stop offset="1" stop-color="' + (night ? '#4c5277' : '#f6eedf') + '"/></linearGradient></defs>';
-    s += '<rect width="360" height="200" fill="url(#pdsky)"/>';
+    var T = st.tall ? TOP : 0;   /* the panda page shows more sky above the usual 360 x 200 picture */
+    var s = '<svg class="pdscene" viewBox="0 ' + (-T) + ' 360 ' + (200 + T) + '" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">';
+    var sk = 'pdsky' + (++GID);   /* its own id: several scenes can be on the page at once (the Store previews) */
+    s += '<defs><linearGradient id="' + sk + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + (night ? '#2d3352' : '#fbe7cc') + '"/><stop offset="1" stop-color="' + (night ? '#4c5277' : '#f6eedf') + '"/></linearGradient></defs>';
+    s += '<rect y="' + (-T) + '" width="360" height="' + (200 + T) + '" fill="url(#' + sk + ')"/>';
+    if (T && !night) s += '<g class="pdcloud" fill="#fff" opacity=".7"><ellipse cx="230" cy="-60" rx="26" ry="9"/><ellipse cx="246" cy="-67" rx="15" ry="9"/></g><g class="pdcloud c2" fill="#fff" opacity=".6"><ellipse cx="30" cy="-20" rx="20" ry="7"/></g>';
+    if (T && night) s += '<g fill="#fff"><circle cx="40" cy="-70" r="1.3"/><circle cx="150" cy="-40" r="1.1"/><circle cx="330" cy="-80" r="1.4"/><circle cx="260" cy="-20" r="1"/><circle cx="90" cy="-90" r="1"/></g>';
     s += night ? '<circle cx="300" cy="34" r="14" fill="#f6efc8"/><circle cx="294" cy="30" r="13" fill="#2d3352"/><g fill="#fff"><circle cx="60" cy="24" r="1.4"/><circle cx="120" cy="40" r="1"/><circle cx="210" cy="18" r="1.3"/><circle cx="250" cy="50" r="1"/></g>'
-      : '<circle cx="300" cy="36" r="16" fill="#f7c66b" opacity=".9"/>';
+      : '<circle cx="300" cy="36" r="16" fill="#f7c66b" opacity=".9"/><g class="pdcloud" fill="#fff" opacity=".8"><ellipse cx="80" cy="34" rx="22" ry="8"/><ellipse cx="94" cy="28" rx="14" ry="8"/></g>';
     s += '<path d="M0 150Q60 118 120 140T240 132T360 140V200H0Z" fill="' + (night ? '#3d5a4a' : '#d5e6bd') + '"/><path d="M0 168Q90 156 180 166T360 162V200H0Z" fill="' + (night ? '#33503f' : '#c3dba6') + '"/>';
     var dd = st.deco || [];
     dd.forEach(function (d) { if (d !== 'pond' && d !== 'lantern' && DECO[d]) s += DECO[d]; });
@@ -140,7 +175,7 @@
     else s += MEADOW + (dd.indexOf('lantern') >= 0 ? '<path d="M216 172V100M332 172V100" stroke="#8a5a32" stroke-width="5"/><path d="M208 104H340" stroke="#a0683a" stroke-width="6" stroke-linecap="round"/>' : '');
     if (dd.indexOf('lantern') >= 0) s += DECO.lantern;
     if (dd.indexOf('pond') >= 0) s += DECO.pond;
-    s += '<svg x="62" y="66" width="128" height="132" viewBox="0 0 120 124" class="pdtap pd pd-' + st.mood + '">' + pandaSvg({ mood: st.mood, wear: w, food: st.food }).replace(/^<svg[^>]*>|<\/svg>$/g, '') + '</svg>';
+    if (!st.nopanda) s += '<svg x="62" y="66" width="128" height="132" viewBox="0 0 120 124" class="pd pd-' + st.mood + '">' + pandaSvg({ mood: st.mood, wear: w, food: st.food }).replace(/^<svg[^>]*>|<\/svg>$/g, '') + '</svg>';
     return s + '</svg>';
   }
 
@@ -149,120 +184,360 @@
   function owned() { return !!(window.zhShop && zhShop.count('panda') > 0); }
   function wearing() { var e = S().eq || {}; return { hat: e.hat || '', neck: e.neck || '', eyes: e.eyes || '', ear: e.ear || '', body: e.body || '' }; }
   function decos() { return window.zhShop ? zhShop.ownedOf('deco') : []; }
+  function name() { var n = window.zhShop && zhShop.petName ? zhShop.petName() : ''; return n || t2('pd_defname'); }
   function cheered() { var t = +localStorage.getItem('zh-pd-ch') || 0; return Date.now() - t < 10 * 60e3; }
-  function hungry() { var pd = S().pd || {}; return (pd.fu || 0) < Date.now(); }
+  function fedRecently() { var pd = S().pd || {}; return Date.now() - (pd.lf || 0) < 4 * 3600e3; }
   function studied() { try { return window.__zh.streakNow().reached; } catch (e) { return false; } }
+  function night() { var h = new Date().getHours(); return h >= 23 || h < 6; }
+  /* the mood of the day (no hunger: food only makes it happier) */
   function moodNow() {
-    var h = new Date().getHours();
     if (cheered()) return 'party';
-    if (h >= 23 || h < 6) return 'sleep';
-    if (hungry()) return 'hungry';
+    if (fedRecently()) return 'love';
+    if (night()) return 'sleep';
     return studied() ? 'happy' : 'sad';
   }
-  var tempMood = null, tempUntil = 0, tempFood = null;
 
-  /* ---------- the home card ---------- */
   var css = document.createElement('style');
   css.textContent =
-    '.pdcard{position:relative;margin:0 0 14px;padding:0!important;border-radius:24px;overflow:hidden;border:1px solid var(--line);background:var(--surface);box-shadow:0 14px 28px -20px rgba(43,32,28,.45)}' +
-    '.pdcard .pdscene{display:block;width:100%;height:auto;aspect-ratio:360/200}.pdcard .pdtap{cursor:pointer}' +
-    '.pdbub{position:absolute;left:12px;top:12px;max-width:56%;padding:9px 12px;border-radius:16px;border-bottom-left-radius:4px;background:#fff;color:#2b201c;font-size:14px;line-height:1.35;box-shadow:0 6px 16px -8px rgba(0,0,0,.35);animation:pdpop .35s cubic-bezier(.3,1.6,.5,1)}' +
-    '.pdrow{display:flex;gap:8px;padding:10px 12px 12px;flex-wrap:wrap}.pdrow button{flex:1;min-width:0;padding:10px 6px;font:inherit;font-size:14px;font-weight:600;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}' +
-    '.pdmeter{display:flex;align-items:center;gap:8px;padding:0 14px;font-size:12px;color:var(--muted)}.pdmeter i{flex:1;height:7px;border-radius:4px;background:var(--line);overflow:hidden}.pdmeter i b{display:block;height:100%;background:#6aa84f;border-radius:4px}' +
-    '.pdteaser{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 14px;border-radius:22px;border:1px dashed var(--seal);background:var(--surface);cursor:pointer;width:100%;font:inherit;color:var(--ink);text-align:left}.pdteaser svg{width:64px;height:66px;flex:none}.pdteaser b{display:block;font-size:16px}.pdteaser small{color:var(--muted);font-size:13px;line-height:1.35}' +
-    '.pd .pdbody,.pd .pdhead{transform-box:fill-box;transform-origin:50% 100%}.pd-happy .pdhead{animation:pdnod 3.2s ease-in-out infinite}.pd-happy .pdbody,.pd-hungry .pdbody{animation:pdbreath 3.2s ease-in-out infinite}' +
+    /* small panda on the home screen */
+    '.pzmini{float:right;width:84px;height:88px;margin:-6px -2px 0 8px;padding:0;border:0;background:none;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent}' +
+    '.pzmini .pzm{position:absolute;inset:0;transform-origin:50% 100%}.pzmini svg{width:100%;height:100%;display:block;overflow:visible}' +
+    '.pzmini.walk .pzm{animation:pzwalkm 4s ease-in-out}.pzmini.walk .pdfl{animation:pdstep .4s ease-in-out infinite}.pzmini.walk .pdfr{animation:pdstep .4s ease-in-out .2s infinite}' +
+    '.pzmini.hop .pzm{animation:pzhop .9s ease-out}.pzmini.spin .pzm{animation:pzspin .9s ease-in-out}.pzmini.wave .pdar{animation:pdwave .35s ease-in-out 6 alternate}' +
+    '.pzmini.look .pdhead{animation:pdlook 2.4s ease-in-out}.pzmini:active .pzm{transform:scale(.92)}' +
+    '@keyframes pzwalkm{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}50%{transform:translateX(0) scaleX(-1)}75%{transform:translateX(6px) scaleX(-1)}}' +
+    '@keyframes pzhop{0%,100%{transform:translateY(0) scale(1)}15%{transform:translateY(0) scale(1.1,.88)}45%{transform:translateY(-16px) scale(.95,1.06)}80%{transform:translateY(0) scale(1.08,.92)}}' +
+    '@keyframes pzspin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}' +
+    /* the panda page */
+    '.pzhead{display:flex;align-items:center;gap:10px;margin:4px 2px 12px}.pzhead h2{flex:1;margin:0;font-size:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '.pzhead button{flex:none;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}' +
+    '.pzstage{position:relative;width:100%;aspect-ratio:360/310;border-radius:24px;overflow:hidden;border:1px solid var(--line);box-shadow:0 14px 28px -20px rgba(43,32,28,.45);touch-action:pan-y;user-select:none;-webkit-user-select:none}' +
+    '.pzstage>svg.pdscene{position:absolute;inset:0;width:100%;height:100%;display:block}' +
+    '.pzact{position:absolute;left:0;top:0;touch-action:none;cursor:grab;will-change:transform}.pzact.held{cursor:grabbing}.pzflip,.pztilt,.pzin{width:100%;height:100%;transform-origin:50% 92%}' +
+    '.pzact svg{width:100%;height:100%;display:block;overflow:visible}' +
+    '.pzshadow{position:absolute;left:0;top:0;height:8px;border-radius:50%;background:rgba(0,0,0,.16);pointer-events:none}' +
+    '.pzfly{position:absolute;left:0;top:0;width:22px;height:18px;pointer-events:none}.pzfly svg{width:100%;height:100%;animation:pzflap .22s ease-in-out infinite alternate;transform-origin:50% 50%}' +
+    '.pzstage .pdbub{position:absolute;left:0;top:0;transform:translate(-50%,-100%);max-width:62%;padding:8px 12px;border-radius:16px;background:#fff;color:#2b201c;font-size:14px;line-height:1.35;box-shadow:0 6px 16px -8px rgba(0,0,0,.35);pointer-events:none;white-space:normal;text-align:center}' +
+    '.pzstage .pdbub i{display:block;animation:pdpop .35s cubic-bezier(.3,1.6,.5,1)}' +
+    '.pzstat{margin:10px 4px 0;color:var(--muted);font-size:14px;text-align:center}.pztip{margin:6px 4px 0;color:var(--muted);font-size:13px;text-align:center;opacity:.85}' +
+    '.pzrow{display:flex;gap:8px;margin-top:14px}.pzrow button{flex:1;min-width:0;padding:12px 6px;font:inherit;font-size:15px;font-weight:600;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap}' +
+    '.pzname input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:18px;text-align:center;margin-bottom:12px}' +
+    /* body-part movement (the feet, arms and head are separate groups in the drawing) */
+    '.pd .pdbody,.pd .pdhead{transform-box:fill-box;transform-origin:50% 100%}' +
+    '.pd .pdfl{transform-box:view-box;transform-origin:47px 109px}.pd .pdfr{transform-box:view-box;transform-origin:73px 109px}' +
+    '.pd .pdar{transform-box:view-box;transform-origin:79px 93px}.pd .pdal{transform-box:view-box;transform-origin:41px 93px}' +
+    '.pd-happy .pdhead,.pd-love .pdhead{animation:pdnod 3.2s ease-in-out infinite}.pd-happy .pdbody,.pd-love .pdbody{animation:pdbreath 3.2s ease-in-out infinite}' +
     '.pd-party{animation:pdjump .7s ease-in-out infinite}.pd-sad .pdhead{animation:pdsad 4s ease-in-out infinite}.pd-sleep .pdbody,.pd-sleep .pdhead{animation:pdbreath 4.5s ease-in-out infinite}' +
+    '.pd-joy .pdhead{animation:pdgiggle .3s ease-in-out infinite}.pd-held .pdfl,.pd-held .pdfr{animation:pddangle .45s ease-in-out infinite alternate}.pd-held .pdfr{animation-delay:.22s}' +
+    '.pdspin{transform-box:fill-box;transform-origin:50% 50%;animation:pzspin .8s linear infinite}.pdstars{transform-box:fill-box;transform-origin:50% 50%;animation:pdstars 1.2s linear infinite}' +
     '.pdblink{transform-box:fill-box;transform-origin:50% 50%;animation:pdblink 4.6s infinite}.pdchew{transform-box:fill-box;transform-origin:50% 50%;animation:pdchew .45s ease-in-out infinite}' +
     '.pdtear{animation:pdtear 2.4s ease-in infinite}.pdz{animation:pdz 2.4s ease-in-out infinite}.pdz.z2{animation-delay:1.2s}.pdheart{transform-box:fill-box;transform-origin:50% 50%;animation:pdheart 1.4s ease-in-out infinite}.pdheart.h2{animation-delay:.7s}' +
-    '.pdsway{transform-box:fill-box;transform-origin:50% 0;animation:pdsway 3.5s ease-in-out infinite}.pdkite{animation:pdkite 4s ease-in-out infinite}.pdwiggle{animation:pdwiggle .6s ease-in-out}' +
+    '.pdsway{transform-box:fill-box;transform-origin:50% 0;animation:pdsway 3.5s ease-in-out infinite}.pdkite{animation:pdkite 4s ease-in-out infinite}.pdcloud{animation:pdcloud 30s linear infinite alternate}.pdcloud.c2{animation-duration:45s;animation-direction:alternate-reverse}' +
+    /* actions on the panda page */
+    '.pzact.walk .pdfl,.pzact.crawl .pdfl{animation:pdstep .42s ease-in-out infinite}.pzact.walk .pdfr,.pzact.crawl .pdfr{animation:pdstep .42s ease-in-out .21s infinite}' +
+    '.pzact.walk .pzin{animation:pdbob .21s ease-in-out infinite alternate}.pzact.walk .pdal{animation:pdswing .42s ease-in-out infinite alternate}.pzact.walk .pdar{animation:pdswing .42s ease-in-out .21s infinite alternate}' +
+    '.pzact.crawl .pzin{transform:scale(1.08,.8)}.pzact.crawl .pdfl,.pzact.crawl .pdfr{animation-duration:.3s}' +
+    '.pzact.sit .pzin{transform:scale(1.06,.9)}.pzact.nap .pzin{transform:scale(1.1,.86)}' +
+    '.pzact.wave .pdar{animation:pdwave .35s ease-in-out infinite alternate}.pzact.dance .pzin{animation:pddance .55s ease-in-out infinite}' +
+    '.pzact.look .pdhead{animation:pdlook 2.4s ease-in-out infinite}.pzact.land .pzin{animation:pdsquash .4s ease-out}.pzact.stretch .pzin{animation:pdstretch 1.6s ease-in-out}' +
+    '.pzact.yawn .pzin{animation:pdstretch 2s ease-in-out}' +
+    '.pzact.roll .pztilt{transform-origin:50% 62%}.pzact.roll .pzin{transform:scale(.94)}' +
     '@keyframes pdnod{0%,100%{transform:rotate(0)}50%{transform:rotate(-3deg)}}@keyframes pdbreath{0%,100%{transform:scale(1)}50%{transform:scale(1.025,.975)}}@keyframes pdjump{0%,100%{transform:translateY(0)}45%{transform:translateY(-9px)}}' +
     '@keyframes pdsad{0%,100%{transform:rotate(2deg) translateY(1px)}50%{transform:rotate(-2deg) translateY(2px)}}@keyframes pdblink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}@keyframes pdchew{50%{transform:scaleY(.4)}}' +
     '@keyframes pdtear{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(10px)}}@keyframes pdz{0%{opacity:0;transform:translate(0,4px)}50%{opacity:1}100%{opacity:0;transform:translate(4px,-6px)}}' +
     '@keyframes pdheart{0%,100%{transform:scale(.8);opacity:.7}50%{transform:scale(1.15);opacity:1}}@keyframes pdsway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}@keyframes pdkite{0%,100%{transform:translate(0,0)}50%{transform:translate(6px,-5px)}}' +
+    '@keyframes pdcloud{from{transform:translateX(-30px)}to{transform:translateX(120px)}}' +
+    '@keyframes pdstep{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-8deg)}}@keyframes pdbob{from{transform:translateY(0)}to{transform:translateY(-3%)}}' +
+    '@keyframes pdswing{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}@keyframes pdwave{from{transform:rotate(-95deg)}to{transform:rotate(-140deg)}}' +
+    '@keyframes pddangle{from{transform:rotate(-14deg) translateY(2px)}to{transform:rotate(14deg) translateY(2px)}}@keyframes pdgiggle{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}' +
+    '@keyframes pdlook{0%,100%{transform:rotate(0)}30%,45%{transform:rotate(-9deg) translateY(-2px)}65%,80%{transform:rotate(7deg)}}' +
+    '@keyframes pddance{0%,100%{transform:rotate(-9deg) translateY(0)}25%{transform:rotate(0) translateY(-6%)}50%{transform:rotate(9deg) translateY(0)}75%{transform:rotate(0) translateY(-6%)}}' +
+    '@keyframes pdsquash{0%{transform:scale(1.25,.72)}55%{transform:scale(.92,1.08)}100%{transform:scale(1)}}@keyframes pdstretch{0%,100%{transform:scale(1)}40%,60%{transform:scale(.92,1.12)}}' +
+    '@keyframes pdstars{from{transform:rotate(0)}to{transform:rotate(360deg)}}@keyframes pzflap{from{transform:scaleX(1)}to{transform:scaleX(.25)}}' +
     '@keyframes pdwiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}@keyframes pdpop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}' +
     '.pdsheet{position:fixed;inset:0;z-index:9800;background:rgba(20,14,10,.45);display:flex;align-items:flex-end;justify-content:center}.pdsheet .in{width:100%;max-width:520px;background:var(--bg);border-radius:24px 24px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom,0px) + 18px);text-align:center;animation:pdup .25s ease-out}' +
     '.pdsheet svg.pd{width:120px;height:124px}.pdsheet h3{margin:6px 0}.pdsheet p{color:var(--muted);margin:0 0 14px}.pdsheet .btns{display:grid;gap:10px}.pdsheet .ghost{background:transparent!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none!important}' +
     '.pdfoods{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}.pdfoods button{padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--surface);font:inherit;color:var(--ink);cursor:pointer}.pdfoods button:disabled{opacity:.45}.pdfoods svg{width:44px;height:44px;display:block;margin:0 auto 4px}' +
     '@keyframes pdup{from{transform:translateY(40px);opacity:0}}' +
-    '@media (prefers-reduced-motion:reduce){.pd *,.pd,.pdsway,.pdkite{animation:none!important}}';
+    '@media (prefers-reduced-motion:reduce){.pd *,.pd,.pdsway,.pdkite,.pdcloud,.pzmini .pzm,.pzin,.pzfly svg{animation:none!important}}';
   document.head.appendChild(css);
 
-  var card = mk('div', 'pdcard'), teaser = mk('button', 'pdteaser'), bubT = null;
-  function place(el) { var m = document.getElementById('menu'), g = m && m.querySelector('.greet'); if (g && el.parentNode !== m) g.parentNode.insertBefore(el, g.nextSibling); }
-  function paint(say) {
+  /* ---------- the small panda on the home screen ---------- */
+  var mini = mk('button', 'pzmini'), miniKey = '', miniT = null;
+  mini.addEventListener('click', function () { show('panda'); });
+  function paintMini() {
     var m = document.getElementById('menu'); if (!m) return;
-    if (!owned()) {
-      if (card.parentNode) card.remove();
-      teaser.innerHTML = pandaSvg({ mood: 'happy' }) + '<div><b></b><small></small></div>';
-      teaser.querySelector('b').textContent = '🐼 ' + t2('pd_adopt') + ' · 500 ⭐'; teaser.querySelector('small').textContent = t2('pd_adopt_d');
-      place(teaser); return;
-    }
-    if (teaser.parentNode) teaser.remove();
-    var mood = tempMood && Date.now() < tempUntil ? tempMood : moodNow();
-    card.textContent = '';
-    var box = mk('div'); box.innerHTML = sceneSvg({ mood: mood, wear: wearing(), house: (S().eq || {}).house || '', deco: decos(), food: tempFood });
-    card.appendChild(box.firstChild);
-    var pd = S().pd || {}, full = Math.max(0, Math.min(100, Math.round(100 * ((pd.fu || 0) - Date.now()) / (24 * 3600e3))));
-    var mt = mk('div', 'pdmeter'); mt.append(mk('span', '', '🎋'), mk('i'), mk('span', '', full + '%')); mt.querySelector('i').appendChild(mk('b')); mt.querySelector('i b').style.width = full + '%'; card.appendChild(mt);
-    var row = mk('div', 'pdrow'), fb = mk('button', '', '🍽 ' + t2('pd_feed')), db = mk('button', '', '👕 ' + t2('pd_dress')), sb = mk('button', '', '🏪 ' + t2('pd_shop'));
-    fb.addEventListener('click', feedSheet); db.addEventListener('click', function () { show('shop'); setTimeout(function () { var x = document.getElementById('shWear'); if (x) x.scrollIntoView({ block: 'start' }); }, 80); });
-    sb.addEventListener('click', function () { show('shop'); });
-    row.append(fb, db, sb); card.appendChild(row);
-    var tap = card.querySelector('.pdtap'); if (tap) tap.addEventListener('click', function () { var p = card.querySelector('.pdtap .pdhead, .pdtap'); bubble(pick(mood === 'sleep' ? 'tap' : 'tap')); card.querySelector('.pdtap').classList.add('pdwiggle'); });
-    if (say !== false) bubble(say || pick(mood));
-    place(card);
+    if (!owned()) { if (mini.parentNode) mini.remove(); return; }
+    var mood = moodNow(), w = wearing(), key = mood + JSON.stringify(w);
+    if (key !== miniKey) { miniKey = key; mini.innerHTML = '<div class="pzm">' + pandaSvg({ mood: mood, wear: w }) + '</div>'; }
+    mini.setAttribute('aria-label', t2('pd_open') + ': ' + name()); mini.title = name();
+    var g = m.querySelector('.greet');
+    if (g && mini.nextSibling !== g) g.parentNode.insertBefore(mini, g);
   }
-  function bubble(text) {
-    var old = card.querySelector('.pdbub'); if (old) old.remove();
-    var b = mk('div', 'pdbub', text); card.appendChild(b); clearTimeout(bubT); bubT = setTimeout(function () { b.remove(); }, 6000);
+  /* every few seconds the small panda does something on its own */
+  function miniTick() {
+    clearTimeout(miniT); miniT = setTimeout(miniTick, rnd(4500, 8000));
+    if (!mini.parentNode || document.hidden || (typeof current !== 'undefined' && current)) return;
+    var mood = moodNow(); if (mood === 'sleep') return;
+    var acts = mood === 'sad' ? ['look', 'look', 'walk'] : ['walk', 'hop', 'wave', 'look', 'spin', 'walk', 'hop'];
+    var a = acts[Math.floor(Math.random() * acts.length)];
+    mini.classList.remove('walk', 'hop', 'wave', 'look', 'spin'); void mini.offsetWidth; mini.classList.add(a);
+    setTimeout(function () { mini.classList.remove(a); }, a === 'walk' ? 4000 : 2400);
   }
-  teaser.addEventListener('click', function () { show('shop'); });
+  miniTick();
 
-  /* feeding */
-  function feedSheet() {
-    var sh = mk('div', 'pdsheet'), inn = mk('div', 'in'); sh.appendChild(inn);
+  /* ---------- the panda page: a little world where the panda lives on its own ---------- */
+  var pg = mk('div'); pg.hidden = true; document.getElementById('page').appendChild(pg);
+  var GY = 190, PW = 92, PH = PW * 124 / 120, FOOT = 121 / 124, G = 900;   /* scene units (360 x 200), ground line, panda size, gravity */
+  var XMIN = PW / 2 - 4, XMAX = 360 - PW / 2 + 4, YMAX = GY + TOP - PH * FOOT;
+  var stage = null, act = null, flip = null, tilt = null, inn = null, shadow = null, fly = null, bub = null, bubT = null, statEl = null, raf = 0, last = 0;
+  var A = { x: 110, y: 0, vx: 0, vy: 0, face: 1, st: 'idle', until: 0, tx: 0, show: '', food: null, rot: 0, peak: 0, held: false, air: false, key: '' };
+  var grab = null;
+
+  function sc() { return stage ? stage.clientWidth / 360 : 1; }
+  function base() { return moodNow(); }
+  function bubble(text) {
+    if (!stage) return;
+    if (!bub) { bub = mk('div', 'pdbub'); stage.appendChild(bub); }
+    bub.textContent = ''; bub.appendChild(mk('i', '', text)); bub.hidden = false;
+    clearTimeout(bubT); bubT = setTimeout(function () { if (bub) bub.hidden = true; }, 3800);
+  }
+  /* which face to draw for the current action */
+  function faceMood() {
+    var b = base();
+    if (A.held) return 'held';
+    if (A.st === 'eat' || A.st === 'feed') return 'eat';
+    if (A.st === 'nap') return 'sleep';
+    if (A.st === 'joy' || A.st === 'dance') return A.st === 'dance' ? 'party' : 'joy';
+    if (A.st === 'dizzy') return 'dizzy';
+    if (A.air) return 'joy';
+    if (b === 'sleep') return A.st === 'idle' || A.st === 'sit' ? 'sleep' : 'happy';
+    return b;
+  }
+  function draw() {
+    var m = faceMood(), w = wearing(), food = A.st === 'feed' ? A.food : 'bamboo', key = m + food + JSON.stringify(w);
+    if (key !== A.key) { A.key = key; inn.innerHTML = pandaSvg({ mood: m, wear: w, food: food, noshadow: true }); }
+    var cls = 'pzact' + (A.held ? ' held' : '') + (A.st === 'walk' || A.st === 'chase' ? ' walk' : '') + (['crawl', 'sit', 'nap', 'wave', 'dance', 'look', 'land', 'stretch', 'yawn', 'roll'].indexOf(A.st) >= 0 ? ' ' + A.st : '');
+    if (act.className !== cls) act.className = cls;
+  }
+  function place() {
+    var s = sc(), left = (A.x - PW / 2) * s, top = (GY + TOP - A.y - PH * FOOT) * s;
+    act.style.width = PW * s + 'px'; act.style.height = PH * s + 'px';
+    act.style.transform = 'translate(' + left + 'px,' + top + 'px)';
+    flip.style.transform = 'scaleX(' + A.face + ')'; tilt.style.transform = 'rotate(' + A.rot + 'deg)';
+    var k = Math.max(.35, 1 - A.y / 160), sw = PW * .62 * k * s;
+    shadow.style.width = sw + 'px'; shadow.style.opacity = k; shadow.style.transform = 'translate(' + (A.x * s - sw / 2) + 'px,' + ((GY + TOP) * s - 5) + 'px)';
+    if (bub && !bub.hidden) {
+      var bw = bub.offsetWidth / 2, W = stage.clientWidth, cx = Math.max(bw + 6, Math.min(W - bw - 6, A.x * s));
+      bub.style.transform = 'translate(' + (cx - bw) + 'px,' + Math.max(bub.offsetHeight + 4, top + 4 * s) + 'px) translateY(-100%)';
+    }
+  }
+  /* the butterfly (daytime only) */
+  var BF = '<svg viewBox="-11 -9 22 18"><path d="M0 0C-4-9-12-8-10-2C-9 2-4 2 0 0C-4 2-8 7-5 8C-2 9 0 4 0 0ZM0 0C4-9 12-8 10-2C9 2 4 2 0 0C4 2 8 7 5 8C2 9 0 4 0 0Z" fill="#f2a43c" stroke="#b3651b" stroke-width=".8"/><path d="M0-4V5" stroke="#3a2f2a" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  function flyPos(t) { return { x: 180 + 140 * Math.sin(t * .00021) + 20 * Math.sin(t * .0013), y: 55 + 65 * Math.sin(t * .00047) + 10 * Math.sin(t * .0021) }; }
+
+  /* pick the next thing to do, depending on the mood of the day */
+  function next() {
+    var b = base(), now = performance.now(), W;
+    if (b === 'sleep') W = { nap: 10, sit: 1.5, idle: 1, walk: .6, yawn: 1 };
+    else if (b === 'sad') W = { idle: 3, walk: 2, sit: 4, look: 2, nap: 1, crawl: 1, eat: .6, yawn: .6 };
+    else W = { idle: 2.5, walk: 4, roll: 1.4, crawl: 1, sit: 1.6, eat: 1.4, wave: 1.1, dance: b === 'party' ? 4 : 1.2, hop: 1.4, look: 1.2, chase: fly && !fly.hidden ? 1.6 : 0, nap: .5, stretch: .8 };
+    var tot = 0, k; for (k in W) tot += W[k];
+    var r = Math.random() * tot, st = 'idle'; for (k in W) { r -= W[k]; if (r <= 0) { st = k; break; } }
+    start(st, now);
+  }
+  function start(st, now) {
+    now = now || performance.now(); A.st = st; A.rot = 0;
+    var slow = base() === 'sad' || base() === 'sleep';
+    if (st === 'walk' || st === 'crawl') { A.tx = rnd(XMIN, XMAX); if (Math.abs(A.tx - A.x) < 40) A.tx = A.x > 180 ? A.x - rnd(60, 140) : A.x + rnd(60, 140); A.tx = Math.max(XMIN, Math.min(XMAX, A.tx)); A.face = A.tx > A.x ? 1 : -1; A.until = now + 15000; }
+    else if (st === 'roll') { A.face = A.x > 180 ? -1 : 1; A.tx = Math.max(XMIN, Math.min(XMAX, A.x + A.face * 110)); A.until = now + 6000; }
+    else if (st === 'chase') { A.until = now + rnd(4000, 7000); if (Math.random() < .5) bubble(pick('fly')); }
+    else if (st === 'hop') { A.air = true; A.vy = rnd(220, 300); A.vx = rnd(-40, 40); A.peak = 0; A.until = now + 3000; }
+    else if (st === 'nap') A.until = now + (base() === 'sleep' ? rnd(10000, 20000) : rnd(5000, 9000));
+    else if (st === 'eat') { A.until = now + rnd(3500, 5000); if (Math.random() < .5) bubble(pick('eatself')); }
+    else if (st === 'wave') { A.until = now + 2000; bubble(pick('wave')); }
+    else if (st === 'yawn') { A.until = now + 2000; bubble(pick('yawn')); }
+    else if (st === 'dance') A.until = now + rnd(2500, 4000);
+    else if (st === 'sit') A.until = now + rnd(3000, 6000);
+    else if (st === 'look' || st === 'stretch') A.until = now + 2400;
+    else A.until = now + (slow ? rnd(3000, 6000) : rnd(1500, 3500));
+    if (Math.random() < .12 && (st === 'idle' || st === 'sit')) bubble(pick(base() === 'sleep' ? 'sleep' : base()));
+  }
+  function land(now) {
+    var big = A.peak > 70; A.air = false; A.y = 0; A.vx = 0; A.vy = 0; A.rot = 0;
+    if (big) { start('dizzy', now); A.until = now + 2000; bubble(pick('dizzy')); }
+    else { start('land', now); A.until = now + 450; if (A.peak > 30 && Math.random() < .4) bubble(pick('land')); }
+  }
+  function frame(t) {
+    raf = 0; if (!stage || pg.hidden) return;
+    var dt = Math.min(.05, (t - (last || t)) / 1000); last = t;
+    if (fly && !fly.hidden) { var p = flyPos(Date.now()), s = sc(); fly.style.transform = 'translate(' + (p.x * s - 11) + 'px,' + ((p.y + TOP) * s - 9) + 'px)'; }
+    if (A.held) {
+      A.rot += ((-A.vx * .06) - A.rot) * Math.min(1, dt * 8); A.rot = Math.max(-35, Math.min(35, A.rot));
+    } else if (A.air) {
+      A.vy -= G * dt; A.x += A.vx * dt; A.y += A.vy * dt; A.peak = Math.max(A.peak, A.y);
+      A.rot += (A.vx * .04 - A.rot) * Math.min(1, dt * 4);
+      if (A.x < XMIN) { A.x = XMIN; A.vx = Math.abs(A.vx) * .5; } if (A.x > XMAX) { A.x = XMAX; A.vx = -Math.abs(A.vx) * .5; }
+      if (A.y > YMAX) { A.y = YMAX; A.vy = -Math.abs(A.vy) * .3; }
+      if (A.y <= 0) {
+        if (A.vy < -170) { A.y = 0; A.vy = -A.vy * .38; A.vx *= .65; act.classList.remove('land'); void act.offsetWidth; }
+        else land(t);
+      }
+    } else {
+      var spd = base() === 'sad' || base() === 'sleep' ? 22 : 34;
+      if (A.st === 'walk' || A.st === 'crawl' || A.st === 'roll') {
+        var v = A.st === 'roll' ? 70 : A.st === 'crawl' ? spd * .6 : spd, d = A.tx - A.x;
+        A.x += Math.sign(d) * Math.min(Math.abs(d), v * dt);
+        if (A.st === 'roll') A.rot = (A.rot + A.face * 360 * dt * 70 / (Math.PI * PH * .8)) % 360;
+        if (Math.abs(A.tx - A.x) < .5) { A.rot = 0; if (A.st === 'roll') { start('dizzy', t); A.until = t + 1400; } else next(); }
+      } else if (A.st === 'chase' && fly && !fly.hidden) {
+        var fx = Math.max(XMIN, Math.min(XMAX, flyPos(Date.now()).x)), dd = fx - A.x;
+        if (Math.abs(dd) > 4) { A.face = dd > 0 ? 1 : -1; A.x += Math.sign(dd) * Math.min(Math.abs(dd), 52 * dt); }
+        if (t > A.until) next();
+      } else if (t > A.until) next();
+    }
+    draw(); place();
+    raf = requestAnimationFrame(frame);
+  }
+  function run() { if (!raf && stage && !pg.hidden) { last = 0; raf = requestAnimationFrame(frame); } }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) run(); });
+
+  /* tap: a happy reaction; hold and drag: carry it; let go: it falls */
+  function pt(e) { var r = stage.getBoundingClientRect(), s = sc(); return { x: (e.clientX - r.left) / s, y: GY + TOP - (e.clientY - r.top) / s, t: performance.now() }; }
+  function onDown(e) {
+    if (e.button > 0) return; e.preventDefault();
+    var p = pt(e); grab = { sx: e.clientX, sy: e.clientY, ox: A.x - p.x, oy: A.y - p.y, last: p, moved: false, t0: p.t };
+    try { act.setPointerCapture(e.pointerId); } catch (x) {}
+  }
+  function onMove(e) {
+    if (!grab) return;
+    if (!grab.moved && Math.hypot(e.clientX - grab.sx, e.clientY - grab.sy) < 7) return;
+    if (!grab.moved) { grab.moved = true; A.held = true; A.air = false; A.vx = A.vy = 0; A.st = 'held'; if (Math.random() < .6) bubble(pick('held')); }
+    var p = pt(e), dt = Math.max(.008, (p.t - grab.last.t) / 1000);
+    var nx = Math.max(XMIN, Math.min(XMAX, p.x + grab.ox)), ny = Math.max(0, Math.min(YMAX, p.y + grab.oy));
+    A.vx = A.vx * .5 + .5 * (nx - A.x) / dt; A.vy = A.vy * .5 + .5 * (ny - A.y) / dt;
+    A.x = nx; A.y = ny; grab.last = p;
+  }
+  function onUp(e) {
+    if (!grab) return; var g = grab; grab = null;
+    if (!g.moved) { tapped(); return; }
+    A.held = false; A.air = true; A.peak = A.y;
+    if (performance.now() - g.last.t > 90) { A.vx = 0; A.vy = 0; }   /* held still before letting go: just drop */
+    A.vx = Math.max(-700, Math.min(700, A.vx)); A.vy = Math.max(-700, Math.min(700, A.vy));
+    if (A.y < 2 && A.vy <= 0) land(performance.now());
+  }
+  function tapped() {
+    var now = performance.now(), r = Math.random(); if (A.air) return;
+    if (r < .4) { start('joy'); A.st = 'joy'; A.until = now + 1600; bubble(pick('tap')); }
+    else if (r < .65) { A.air = true; A.vy = 330; A.vx = 0; A.peak = 0; A.st = 'joy'; bubble(pick('tap')); }
+    else if (r < .85) { start('wave', now); }
+    else { start('dance', now); A.until = now + 2200; bubble(pick('tap')); }
+    if (navigator.vibrate) try { navigator.vibrate(15); } catch (x) {}
+  }
+
+  function renderPage(say) {
+    pg.textContent = '';
+    var mood = base(), w = wearing();
+    var hd = mk('div', 'pzhead'), h2 = mk('h2', '', '🐼 ' + name()), rn = mk('button', '', '✏️ ' + t2('pd_rename'));
+    rn.addEventListener('click', renameSheet); hd.append(h2, rn); pg.appendChild(hd);
+    stage = mk('div', 'pzstage');
+    var box = mk('div'); box.innerHTML = sceneSvg({ mood: mood, wear: w, house: (S().eq || {}).house || '', deco: decos(), nopanda: true, tall: true });
+    stage.appendChild(box.firstChild);
+    fly = mk('div', 'pzfly'); fly.innerHTML = BF; fly.hidden = mood === 'sleep'; stage.appendChild(fly);
+    shadow = mk('div', 'pzshadow'); stage.appendChild(shadow);
+    act = mk('div', 'pzact'); flip = mk('div', 'pzflip'); tilt = mk('div', 'pztilt'); inn = mk('div', 'pzin');
+    tilt.appendChild(inn); flip.appendChild(tilt); act.appendChild(flip); stage.appendChild(act);
+    act.addEventListener('pointerdown', onDown); act.addEventListener('pointermove', onMove);
+    act.addEventListener('pointerup', onUp); act.addEventListener('pointercancel', onUp);
+    act.addEventListener('lostpointercapture', function (e) { if (grab) onUp(e); });
+    bub = null; A.key = ''; A.held = false; grab = null;
+    pg.appendChild(stage);
+    statEl = mk('div', 'pzstat', t2('pd_st_' + mood)); pg.appendChild(statEl);
+    var row = mk('div', 'pzrow'), fb = mk('button', '', '🍽 ' + t2('pd_feed')), db = mk('button', '', '👕 ' + t2('pd_dress')), sb = mk('button', '', '🏪 ' + t2('pd_shop'));
+    fb.addEventListener('click', feedSheet);
+    db.addEventListener('click', function () { show('shop'); setTimeout(function () { var x = document.getElementById('shWear'); if (x) x.scrollIntoView({ block: 'start' }); }, 80); });
+    sb.addEventListener('click', function () { show('shop'); });
+    row.append(fb, db, sb); pg.appendChild(row);
+    pg.appendChild(mk('div', 'pztip', t2('pd_tip')));
+    if (A.st === 'held' || !A.st) A.st = 'idle';
+    A.air = A.y > 0; draw(); place();
+    if (say !== false) bubble(say || pick(mood));
+    run();
+  }
+
+  function renameSheet() {
+    var sh = mk('div', 'pdsheet'), inn2 = mk('div', 'in pzname'); sh.appendChild(inn2);
     sh.addEventListener('click', function (e) { if (e.target === sh) sh.remove(); });
-    inn.appendChild(mk('h3', '', '🍽 ' + t2('pd_feed')));
+    var b = mk('div'); b.innerHTML = pandaSvg({ mood: 'joy', wear: wearing() }); inn2.appendChild(b.firstChild);
+    inn2.appendChild(mk('h3', '', t2('pd_name_t')));
+    var inp = mk('input'); inp.maxLength = 16; inp.value = name(); inp.setAttribute('aria-label', t2('pd_name_t')); inn2.appendChild(inp);
+    var ok = mk('button', 'start', t2('pd_name_save')), no = mk('button', 'start ghost', t2('pd_name_cancel'));
+    function save() { var v = inp.value.replace(/\s+/g, ' ').trim().slice(0, 16); if (v && window.zhShop) zhShop.setPetName(v); sh.remove(); miniKey = ''; paintMini(); if (current === 'panda') { renderPage(false); bubble('🐼 ' + name() + '!'); A.st = 'joy'; A.until = performance.now() + 1600; } }
+    ok.addEventListener('click', save); inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') save(); });
+    no.addEventListener('click', function () { sh.remove(); });
+    var btns = mk('div', 'btns'); btns.append(ok, no); inn2.appendChild(btns);
+    document.body.appendChild(sh); setTimeout(function () { inp.focus(); inp.select(); }, 50);
+  }
+
+  /* feeding (optional: food is a treat that makes the panda extra happy for a few hours) */
+  function feedSheet() {
+    var sh = mk('div', 'pdsheet'), inn2 = mk('div', 'in'); sh.appendChild(inn2);
+    sh.addEventListener('click', function (e) { if (e.target === sh) sh.remove(); });
+    inn2.appendChild(mk('h3', '', '🍽 ' + t2('pd_feed')));
     var g = mk('div', 'pdfoods'), any = false;
     ['bamboo', 'baozi', 'tangerine', 'mooncake'].forEach(function (id) {
       var n = zhShop.count(id), b = mk('button'); b.innerHTML = '<svg viewBox="-22 -22 44 44">' + FOOD[id] + '</svg>';
       b.appendChild(mk('div', '', zhShop.name(id) + ' × ' + n)); b.disabled = !n; if (n) any = true;
       b.addEventListener('click', function () { sh.remove(); feed(id); }); g.appendChild(b);
     });
-    inn.appendChild(g);
-    if (!any) inn.appendChild(mk('p', '', t2('pd_nofood')));
+    inn2.appendChild(g);
+    if (!any) inn2.appendChild(mk('p', '', t2('pd_nofood')));
     var go = mk('button', 'start', '🏪 ' + t2('pd_shop')); go.addEventListener('click', function () { sh.remove(); show('shop'); });
     var x = mk('button', 'start ghost', '×'); x.addEventListener('click', function () { sh.remove(); });
-    var btns = mk('div', 'btns'); btns.append(go, x); inn.appendChild(btns);
+    var btns = mk('div', 'btns'); btns.append(go, x); inn2.appendChild(btns);
     document.body.appendChild(sh);
   }
   function feed(id) {
-    var pd = S().pd || {};
-    if ((pd.fu || 0) - Date.now() > 40 * 3600e3) { say2(t2('pd_full')); return; }
     if (!zhShop.feed(id)) return;
-    tempMood = 'eat'; tempFood = id; tempUntil = Date.now() + 3500; paint(pick('eat'));
-    setTimeout(function () { tempMood = null; tempFood = null; paint(false); }, 3600);
+    miniKey = '';
+    if (current === 'panda' && stage) {
+      A.held = false; A.air = false; A.y = 0; A.st = 'feed'; A.food = id; A.until = performance.now() + 3500; bubble(pick('eat'));
+      setTimeout(function () { if (current === 'panda') { statEl.textContent = t2('pd_st_' + base()); A.st = 'joy'; A.until = performance.now() + 1500; bubble(pick('love')); } }, 3600);
+    }
   }
 
   /* leaving a lesson: the panda asks you to stay */
   function askLeave(onLeave) {
     if (!owned()) { if (confirm(t2('pd_lost'))) onLeave(); return; }
-    var sh = mk('div', 'pdsheet'), inn = mk('div', 'in'), box = mk('div'); box.innerHTML = pandaSvg({ mood: 'sad', wear: wearing() });
-    inn.append(box.firstChild, mk('h3', '', t2('pd_leave_t')), mk('p', '', t2('pd_leave_d') + ' ' + t2('pd_lost')));
+    var sh = mk('div', 'pdsheet'), inn2 = mk('div', 'in'), box = mk('div'); box.innerHTML = pandaSvg({ mood: 'sad', wear: wearing() });
+    inn2.append(box.firstChild, mk('h3', '', t2('pd_leave_t')), mk('p', '', f(t2('pd_leave_d'), { t: name() }) + ' ' + t2('pd_lost')));
     var stay = mk('button', 'start', t2('pd_stay')), go = mk('button', 'start ghost', t2('pd_go'));
     stay.addEventListener('click', function () { sh.remove(); }); go.addEventListener('click', function () { sh.remove(); onLeave(); });
-    var btns = mk('div', 'btns'); btns.append(stay, go); inn.appendChild(btns); sh.appendChild(inn); document.body.appendChild(sh);
+    var btns = mk('div', 'btns'); btns.append(stay, go); inn2.appendChild(btns); sh.appendChild(inn2); document.body.appendChild(sh);
+  }
+
+  function paint(say) {
+    paintMini();
+    if (typeof current !== 'undefined' && current === 'panda') { if (!owned()) { show(null); return; } renderPage(say === undefined ? false : say); }
   }
 
   window.zhPanda = {
-    svg: pandaSvg, scene: sceneSvg, food: FOOD, owned: owned, wearing: wearing, askLeave: askLeave, paint: paint,
+    svg: pandaSvg, scene: sceneSvg, food: FOOD, owned: owned, wearing: wearing, askLeave: askLeave, paint: paint, name: name,
     /* after a lesson, review or game: the panda celebrates */
-    cheer: function () { try { localStorage.setItem('zh-pd-ch', String(Date.now())); } catch (e) {} },
+    cheer: function () { try { localStorage.setItem('zh-pd-ch', String(Date.now())); } catch (e) {} miniKey = ''; },
     /* a small celebrating panda (for the end of a bite) */
     mini: function () { if (!owned()) return null; var d = mk('div'); d.innerHTML = pandaSvg({ mood: 'party', wear: wearing() }); var s = d.firstChild; s.style.cssText = 'width:110px;height:114px;display:block;margin:0 auto'; return s; }
   };
   var _showPd = show;
-  show = function (v) { _showPd(v); if (!v) setTimeout(function () { paint(); }, 0); };
-  setInterval(function () { if (typeof current !== 'undefined' && !current && !document.hidden) paint(false); }, 60000);
-  setTimeout(function () { paint(); }, 300);
+  show = function (v) {
+    var on = v === 'panda' && owned();
+    if (v === 'panda' && !on) v = 'shop';
+    _showPd(v); pg.hidden = !on;
+    if (on) { document.getElementById('title').textContent = t2('pd_title'); back.textContent = lang === 'ru' ? 'Назад' : 'Back'; window.scrollTo(0, 0); renderPage(); }
+    else { if (raf) cancelAnimationFrame(raf); raf = 0; stage = null; }
+    if (!v) setTimeout(paintMini, 0);
+  };
+  document.addEventListener('click', function (e) { if (e.target === back && current === 'panda') { e.stopImmediatePropagation(); show(null); window.scrollTo(0, 0); } }, true);
+  setInterval(function () { if (typeof current !== 'undefined' && !current && !document.hidden) paintMini(); }, 60000);
+  setTimeout(paintMini, 300);
 })();
