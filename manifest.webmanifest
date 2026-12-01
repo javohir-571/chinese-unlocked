@@ -4,8 +4,7 @@
   "description": "Learn Mandarin Chinese: HSK 1-6 words, lessons, tests and stroke order.",
   "start_url": "./",
   "scope": "./",
-  "display": "fullscreen",
-  "display_override": ["fullscreen", "standalone"],
+  "display": "standalone",
   "background_color": "#F3EADB",
   "theme_color": "#F3EADB",
   "icons": [
