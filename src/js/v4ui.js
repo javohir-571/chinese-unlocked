@@ -79,7 +79,7 @@
       o.secs = m('secs'); o.days = m('days'); o.best = m('streak'); o.pc = m('pc'); o.fl = m('flawless'); o.words = m('words');
       o.ach = Object.keys((Z.AS && Z.AS.got) || {});
       o.stars = window.zhStarsTotal ? window.zhStarsTotal() : 0;   /* earned in total */
-      o.starsNow = window.zhShop ? window.zhShop.balance() : o.stars;   /* left after the Store */
+      o.starsNow = window.zhShop ? window.zhShop.realBalance() : o.stars;   /* left after the Store */
     } catch (e) { console.warn('stats', e); }
     return o;
   };

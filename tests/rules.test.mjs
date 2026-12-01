@@ -124,32 +124,76 @@ test('announcements must have text and stay within the size limits', async () =>
 });
 
 /* ---- anything else is closed ---- */
-/* ---- gifts ---- */
-const asMail = (uid, email) => env.authenticatedContext(uid, { email }).firestore();
-const gift = (extra = {}) => ({ from: STU, fromName: 'A', item: 'freeze', t: Date.now(), ...extra });
-test('a signed-in learner can send a streak freeze to a friend’s email', async () => {
-  await assertSucceeds(setDoc(doc(asMail(STU, 'a@example.com'), 'gifts', 'friend@gmail.com', 'in', 'g1'), gift()));
+/* ---- friends, codes and gifts ---- */
+const CODE = 'K7M2QP9X';
+const frDoc = (who, owner, fid) => doc(as(who), 'friends', owner, 'list', fid);
+async function seedCode() { await env.withSecurityRulesDisabled(async (ctx) => { await setDoc(doc(ctx.firestore(), 'codes', CODE), { uid: STU, name: 'A' }); }); }
+async function seedFriends() {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    await setDoc(doc(db, 'friends', STU, 'list', STU2), { name: 'B', since: 1 });
+    await setDoc(doc(db, 'friends', STU2, 'list', STU), { name: 'A', since: 1, code: CODE });
+    await setDoc(doc(db, 'pub', STU), { name: 'A', level: 2, streak: 5, day: '2026-12-01', code: CODE });
+  });
+}
+const gift = (extra = {}) => ({ from: STU2, fromName: 'B', item: 'freeze', t: Date.now(), ...extra });
+test('a learner can create their own friend code, but not one in someone else’s name or with extra fields', async () => {
+  await assertSucceeds(setDoc(doc(as(STU), 'codes', CODE), { uid: STU, name: 'A' }));
+  await assertFails(setDoc(doc(as(STU2), 'codes', 'ZZZZ2222'), { uid: STU, name: 'A' }));
+  await assertFails(setDoc(doc(as(STU2), 'codes', 'ZZZZ3333'), { uid: STU2, name: 'B', email: 'b@x.com' }));
 });
-test('gifts cannot be sent signed out, in someone else’s name, with unknown items or extra fields, or to yourself', async () => {
-  await assertFails(setDoc(doc(anon(), 'gifts', 'friend@gmail.com', 'in', 'g1'), gift()));
-  await assertFails(setDoc(doc(asMail(STU, 'a@example.com'), 'gifts', 'friend@gmail.com', 'in', 'g1'), gift({ from: STU2 })));
-  await assertFails(setDoc(doc(asMail(STU, 'a@example.com'), 'gifts', 'friend@gmail.com', 'in', 'g1'), gift({ item: 'stars' })));
-  await assertFails(setDoc(doc(asMail(STU, 'a@example.com'), 'gifts', 'friend@gmail.com', 'in', 'g1'), gift({ amount: 1000 })));
-  await assertFails(setDoc(doc(asMail(STU, 'a@example.com'), 'gifts', 'a@example.com', 'in', 'g1'), gift()));
-  await assertFails(setDoc(doc(asMail(STU, 'a@example.com'), 'gifts', 'Friend@Gmail.com', 'in', 'g1'), gift()));
+test('a code can be looked up by anyone signed in who knows it, but codes cannot be listed or taken over', async () => {
+  await seedCode();
+  await assertSucceeds(getDoc(doc(as(STU2), 'codes', CODE)));
+  await assertFails(getDoc(doc(anon(), 'codes', CODE)));
+  await assertFails(getDocs(collection(as(STU2), 'codes')));
+  await assertFails(setDoc(doc(as(STU2), 'codes', CODE), { uid: STU2, name: 'B' }));
 });
-test('only the recipient can read and delete their gifts; the sender, admins and the owner cannot', async () => {
-  await env.withSecurityRulesDisabled(async (ctx) => { await setDoc(doc(ctx.firestore(), 'gifts', 'friend@gmail.com', 'in', 'g1'), gift()); });
-  await assertSucceeds(getDocs(collection(asMail(STU2, 'friend@gmail.com'), 'gifts', 'friend@gmail.com', 'in')));
-  await assertFails(getDocs(collection(asMail(STU, 'a@example.com'), 'gifts', 'friend@gmail.com', 'in')));
-  await assertFails(getDocs(collection(asMail(OWNER, 'owner@example.com'), 'gifts', 'friend@gmail.com', 'in')));
-  await assertFails(deleteDoc(doc(asMail(STU, 'a@example.com'), 'gifts', 'friend@gmail.com', 'in', 'g1')));
-  await assertSucceeds(deleteDoc(doc(asMail(STU2, 'friend@gmail.com'), 'gifts', 'friend@gmail.com', 'in', 'g1')));
+test('opening an invite: the friend adds both sides of the friendship with the inviter’s code', async () => {
+  await seedCode();
+  await assertSucceeds(setDoc(frDoc(STU2, STU2, STU), { name: 'A', since: 1 }));
+  await assertSucceeds(setDoc(frDoc(STU2, STU, STU2), { name: 'B', since: 1, code: CODE }));
 });
-test('a gift cannot be changed after it is sent', async () => {
-  await env.withSecurityRulesDisabled(async (ctx) => { await setDoc(doc(ctx.firestore(), 'gifts', 'friend@gmail.com', 'in', 'g1'), gift()); });
-  await assertFails(setDoc(doc(asMail(STU, 'a@example.com'), 'gifts', 'friend@gmail.com', 'in', 'g1'), gift({ fromName: 'B' })));
-  await assertFails(updateDoc(doc(asMail(STU2, 'friend@gmail.com'), 'gifts', 'friend@gmail.com', 'in', 'g1'), { item: 'freeze', t: 1 }));
+test('nobody can add themselves to someone’s list without that person’s code, or in someone else’s name', async () => {
+  await seedCode();
+  await assertFails(setDoc(frDoc(STU2, STU, STU2), { name: 'B', since: 1 }));
+  await assertFails(setDoc(frDoc(STU2, STU, STU2), { name: 'B', since: 1, code: 'WRONG123' }));
+  await assertFails(setDoc(frDoc(STU2, OWNER, STU2), { name: 'B', since: 1, code: CODE }));
+  await assertFails(setDoc(frDoc(STU2, STU, ADMIN), { name: 'C', since: 1, code: CODE }));
+});
+test('friends lists are private: only the owner reads them; either friend can remove the friendship', async () => {
+  await seedFriends();
+  await assertSucceeds(getDocs(collection(as(STU), 'friends', STU, 'list')));
+  await assertFails(getDocs(collection(as(STU2), 'friends', STU, 'list')));
+  await assertFails(getDocs(collection(as(OWNER), 'friends', STU, 'list')));
+  await assertSucceeds(deleteDoc(frDoc(STU2, STU, STU2)));
+  await assertFails(deleteDoc(frDoc(ADMIN, STU2, STU)));
+});
+test('only friends can see a learner’s public card (name, level, streak); nobody else can write it', async () => {
+  await seedFriends();
+  await assertSucceeds(getDoc(doc(as(STU2), 'pub', STU)));
+  await assertSucceeds(getDoc(doc(as(STU), 'pub', STU)));
+  await assertFails(getDoc(doc(as(ADMIN), 'pub', STU)));
+  await assertFails(setDoc(doc(as(STU2), 'pub', STU), { name: 'X', level: 1, streak: 0, day: '', code: CODE }));
+  await assertFails(setDoc(doc(as(STU), 'pub', STU), { name: 'A', level: 1, streak: 0, day: '', code: CODE, email: 'a@x.com' }));
+});
+test('a friend can send a streak freeze; strangers, fake senders and unknown items cannot', async () => {
+  await seedFriends();
+  await assertSucceeds(setDoc(doc(as(STU2), 'gifts', STU, 'in', 'g1'), gift()));
+  await assertFails(setDoc(doc(as(ADMIN), 'gifts', STU, 'in', 'g2'), gift({ from: ADMIN })));
+  await assertFails(setDoc(doc(as(STU2), 'gifts', STU, 'in', 'g3'), gift({ from: ADMIN })));
+  await assertFails(setDoc(doc(as(STU2), 'gifts', STU, 'in', 'g4'), gift({ item: 'stars' })));
+  await assertFails(setDoc(doc(as(STU2), 'gifts', STU, 'in', 'g5'), gift({ amount: 1000 })));
+});
+test('only the recipient can read and delete their gifts, and gifts cannot be changed', async () => {
+  await seedFriends();
+  await env.withSecurityRulesDisabled(async (ctx) => { await setDoc(doc(ctx.firestore(), 'gifts', STU, 'in', 'g1'), gift()); });
+  await assertSucceeds(getDocs(collection(as(STU), 'gifts', STU, 'in')));
+  await assertFails(getDocs(collection(as(STU2), 'gifts', STU, 'in')));
+  await assertFails(getDocs(collection(as(OWNER), 'gifts', STU, 'in')));
+  await assertFails(setDoc(doc(as(STU2), 'gifts', STU, 'in', 'g1'), gift({ fromName: 'C' })));
+  await assertFails(deleteDoc(doc(as(STU2), 'gifts', STU, 'in', 'g1')));
+  await assertSucceeds(deleteDoc(doc(as(STU), 'gifts', STU, 'in', 'g1')));
 });
 test('other collections are closed', async () => {
   await assertFails(setDoc(doc(as(OWNER), 'secrets', 'x'), { a: 1 }));

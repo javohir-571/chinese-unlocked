@@ -37,17 +37,20 @@
   S2('sh_froze', '🧊 A streak freeze saved your %n%-day streak!', '🧊 Заморозка сохранила вашу серию из %n% дн.!');
   S2('sh_hints_out', 'You have no hints left', 'Подсказки закончились');
   S2('sh_hints_d', 'A hint removes a wrong answer or shows the next word. Hints don’t work in checkpoints.', 'Подсказка убирает неверный ответ или показывает следующее слово. В проверках подсказки не работают.');
-  S2('sh_gift_d', 'Send a streak freeze to a friend who uses this app. Type the email they signed in with.', 'Отправьте заморозку серии другу, который пользуется приложением. Введите почту, с которой он вошёл.');
-  S2('sh_gift_ph', 'friend@gmail.com', 'drug@gmail.com');
-  S2('sh_gift_send', 'Send a streak freeze · 150 ⭐', 'Отправить заморозку · 150 ⭐');
+  S2('sh_gift_d', 'Send a streak freeze (150 ⭐) to a friend. Add friends on the Friends page, then tap 🎁 next to their name.', 'Отправьте заморозку серии (150 ⭐) другу. Добавьте друзей на странице «Друзья» и нажмите 🎁 рядом с именем.');
+  S2('sh_gift_go', 'Friends', 'Друзья');
   S2('sh_gift_sign', 'Sign in with Google to send and receive gifts.', 'Войдите через Google, чтобы отправлять и получать подарки.');
-  S2('sh_gift_bad', 'Please type a valid email address.', 'Введите правильный адрес почты.');
-  S2('sh_gift_self', 'You can’t send a gift to yourself.', 'Нельзя отправить подарок самому себе.');
-  S2('sh_gift_ok', 'Gift sent! If this email has an account, your friend gets it the next time they open the app.', 'Подарок отправлен! Если с этой почты есть аккаунт, друг получит его, когда в следующий раз откроет приложение.');
+  S2('sh_gift_ok', 'Gift sent! Your friend gets it the next time they open the app.', 'Подарок отправлен! Друг получит его, когда в следующий раз откроет приложение.');
   S2('sh_gift_fail', 'The gift could not be sent. Check your connection and try again. No stars were taken.', 'Не удалось отправить подарок. Проверьте соединение и попробуйте снова. Звёзды не списаны.');
   S2('sh_gift_got', '🎁 %t% sent you a streak freeze!', '🎁 %t% прислал(а) вам заморозку серии!');
   S2('sh_close', 'Close', 'Закрыть');
   S2('sh_menu', 'Store', 'Магазин');
+  S2('sh_test', '🧪 Test mode (owner only)', '🧪 Тестовый режим (только владелец)');
+  S2('sh_test_d', 'Infinite stars in the Store to try everything. When you turn it off, your real stars come back and everything bought in test mode disappears.', 'Бесконечные звёзды в магазине, чтобы всё попробовать. Когда выключите, ваши настоящие звёзды вернутся, а всё купленное в тестовом режиме исчезнет.');
+  S2('sh_test_on', '🧪 Test mode is on: infinite stars.', '🧪 Тестовый режим включён: бесконечные звёзды.');
+  S2('sh_test_off', 'Test mode is off. Your real stars and items are back.', 'Тестовый режим выключен. Ваши настоящие звёзды и покупки вернулись.');
+  S2('sh_test_bar', '🧪 Test mode: infinite stars. Turn it off in Settings to get everything back as it was.', '🧪 Тестовый режим: бесконечные звёзды. Выключите его в настройках, чтобы всё вернулось как было.');
+  S2('sh_test_gift', 'Gifts are off in test mode.', 'В тестовом режиме подарки отключены.');
 
   /* catalogue: price, group, names, descriptions */
   var ITEMS = {
@@ -85,10 +88,28 @@
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
   /* ---------- data ---------- */
-  function load() { var o = null; try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} o = o && typeof o === 'object' ? o : {}; o.b = o.b || {}; o.u = o.u || {}; o.eq = o.eq || {}; o.pd = o.pd || {}; return o; }
-  function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+  /* owner test mode: infinite stars; purchases go to a separate copy ('zh-shop-test', never synced) that is thrown away
+     when test mode is turned off, together with any streak days a test repair marked. Real stars and items stay untouched. */
+  var TKEY = 'zh-shop-test', TDAYS = 'zh-test-fdays', INF = 999999;
+  function isOwner() { return typeof CLOUD_ROLE !== 'undefined' && CLOUD_ROLE === 'owner'; }
+  function testOn() { try { return isOwner() && localStorage.getItem('zh-testmode') === '1'; } catch (e) { return false; } }
+  function setTest(on) {
+    try {
+      if (on) { localStorage.setItem(TKEY, localStorage.getItem(KEY) || '{}'); localStorage.setItem(TDAYS, '[]'); localStorage.setItem('zh-testmode', '1'); }
+      else {
+        var Z = window.__zh, days = JSON.parse(localStorage.getItem(TDAYS) || '[]');
+        if (Z && days.length) { days.forEach(function (k) { if (Z.ACT.d[k]) delete Z.ACT.d[k].f; }); Z.saveAct(); try { Z.paintStreak(); } catch (e) {} }
+        localStorage.removeItem(TKEY); localStorage.removeItem(TDAYS); localStorage.removeItem('zh-testmode');
+      }
+    } catch (e) {}
+    say2(t2(on ? 'sh_test_on' : 'sh_test_off')); refresh(); paintTest();
+  }
+  function load() { var o = null; try { o = JSON.parse(localStorage.getItem(testOn() ? TKEY : KEY)); } catch (e) {} o = o && typeof o === 'object' ? o : {}; o.b = o.b || {}; o.u = o.u || {}; o.eq = o.eq || {}; o.pd = o.pd || {}; return o; }
+  function save(o) { try { localStorage.setItem(testOn() ? TKEY : KEY, JSON.stringify(o)); } catch (e) {} }
   function spent(o) { var t = 0; Object.keys(o.b).forEach(function (k) { t += +o.b[k][3] || 0; }); return t; }
-  function balance() { return Math.max(0, (window.zhStarsTotal ? zhStarsTotal() : 0) - spent(load())); }
+  function realBalance() { var o = null; try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} o = o || {}; o.b = o.b || {}; return Math.max(0, (window.zhStarsTotal ? zhStarsTotal() : 0) - spent(o)); }
+  function balance() { return testOn() ? INF : realBalance(); }
+  function fmt(n) { return n >= INF ? '∞' : n.toLocaleString(); }
   function count(item, o) {
     o = o || load(); var n = 0;
     Object.keys(o.b).forEach(function (k) { if (o.b[k][1] === item) n += +o.b[k][2] || 0; });
@@ -128,8 +149,12 @@
     var len = 0, x = d; while (Z.kept(Z.dkey(x)) && len < 4000) { len++; x = Z.addD(x, -1); }
     return { miss: miss, len: len };
   }
-  function keepDays(days) { var Z = window.__zh; days.forEach(function (k) { var r = Z.ACT.d[k] || (Z.ACT.d[k] = { a: 0, s: 0 }); r.f = 1; }); Z.saveAct(); try { Z.paintStreak(); } catch (e) {} }
+  function keepDays(days) {
+    var Z = window.__zh, T = []; try { T = JSON.parse(localStorage.getItem(TDAYS) || '[]'); } catch (e) {}
+    days.forEach(function (k) { var r = Z.ACT.d[k] || (Z.ACT.d[k] = { a: 0, s: 0 }); if (testOn() && !r.f) T.push(k); r.f = 1; });
+    if (testOn()) try { localStorage.setItem(TDAYS, JSON.stringify(T)); } catch (e) {} Z.saveAct(); try { Z.paintStreak(); } catch (e) {} }
   function autoFreeze() {
+    if (testOn()) return;   /* real freezes are not used up while testing */
     var g = gap(); if (!g) return;
     var o = load(), have = count('freeze', o); if (!have || g.miss.length > have) return;   /* not enough freezes: keep them (a repair may help) */
     g.miss.forEach(function () { o.u[uid()] = [Date.now(), 'freeze']; }); save(o);
@@ -145,16 +170,16 @@
   }
 
   /* ---------- gifts (cloud.js sends and collects them) ---------- */
-  function sendGift(email, btn) {
-    email = String(email || '').trim().toLowerCase();
-    if (!window.__zhGift || !window.zhSignedIn || !zhSignedIn()) { say2(t2('sh_gift_sign')); return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120) { say2(t2('sh_gift_bad')); return; }
-    if (email === __zhGift.me()) { say2(t2('sh_gift_self')); return; }
+  /* send a streak freeze to a friend (friends.js shows the button); stars are taken only when it arrived in the database */
+  function giftTo(uid, btn) {
+    if (testOn()) { say2(t2('sh_test_gift')); return; }
+    if (!window.__zhGift) { say2(t2('sh_gift_sign')); return; }
     if (balance() < ITEMS.freeze.p) { say2(f(t2('sh_need'), { n: ITEMS.freeze.p - balance() })); return; }
-    btn.disabled = true;
-    __zhGift.send(email, 'freeze').then(function () {
+    if (!confirm(f(t2('sh_buy_q'), { t: nm('freeze') + ' 🎁', n: ITEMS.freeze.p }))) return;
+    if (btn) btn.disabled = true;
+    __zhGift.send(uid, 'freeze').then(function () {
       var o = load(); record(o, 'gift:freeze', 0, ITEMS.freeze.p); save(o); say2(t2('sh_gift_ok')); refresh();
-    }, function () { say2(t2('sh_gift_fail')); }).then(function () { btn.disabled = false; });
+    }, function () { say2(t2('sh_gift_fail')); }).then(function () { if (btn) btn.disabled = false; });
   }
   /* a gift arrived: id is the gift's id in the database, so it is never counted twice */
   function receive(id, item, from) {
@@ -165,7 +190,7 @@
   /* ---------- buying hints from inside a lesson ---------- */
   function offerHints(after) {
     var sh = mk('div', 'pdsheet'), inn = mk('div', 'in'); sh.appendChild(inn);
-    inn.append(mk('div', '', '💡'), mk('h3', '', t2('sh_hints_out')), mk('p', '', t2('sh_hints_d')), mk('p', '', f(t2('sh_bal'), { n: balance().toLocaleString() })));
+    inn.append(mk('div', '', '💡'), mk('h3', '', t2('sh_hints_out')), mk('p', '', t2('sh_hints_d')), mk('p', '', f(t2('sh_bal'), { n: fmt(balance()) })));
     inn.firstChild.style.fontSize = '44px';
     var btns = mk('div', 'btns');
     ['hint', 'hint5'].forEach(function (id) {
@@ -224,7 +249,7 @@
   function grid(ids) { var g = mk('div', 'shgrid'); ids.forEach(function (id) { g.appendChild(itemCard(id)); }); return g; }
   function home() {
     var y = window.scrollY; el.textContent = '';
-    var top = mk('div', 'tcard shbal'); top.append(mk('span', 'tem', '⭐'), mk('div', 'big', balance().toLocaleString()), mk('div', 'bub', t2('sh_earn'))); el.appendChild(top);
+    var top = mk('div', 'tcard shbal'); top.append(mk('span', 'tem', '⭐'), mk('div', 'big', fmt(balance())), mk('div', 'bub', t2(testOn() ? 'sh_test_bar' : 'sh_earn'))); el.appendChild(top);
     /* streak */
     el.appendChild(mk('h3', 'shh', t2('sh_streak')));
     var sg = mk('div', 'shgrid'); sg.appendChild(itemCard('freeze'));
@@ -247,11 +272,7 @@
     /* gifts */
     el.appendChild(mk('h3', 'shh', t2('sh_gift')));
     var gc = mk('div', 'shit shgift'); gc.appendChild(mk('small', '', t2('sh_gift_d')));
-    if (window.zhSignedIn && zhSignedIn()) {
-      var inp = document.createElement('input'); inp.type = 'email'; inp.placeholder = t2('sh_gift_ph'); inp.autocomplete = 'off';
-      var sb = mk('button', 'shbuy', t2('sh_gift_send')); sb.addEventListener('click', function () { sendGift(inp.value, sb); });
-      gc.append(inp, sb);
-    } else gc.appendChild(mk('b', '', t2('sh_gift_sign')));
+    var fb = mk('button', 'shbuy', '👥 ' + t2('sh_gift_go')); fb.addEventListener('click', function () { show('friends'); }); gc.appendChild(fb);
     el.appendChild(gc);
     window.scrollTo(0, y);
   }
@@ -262,7 +283,7 @@
   mb.innerHTML = '<span class="name"></span><span class="shbadge"></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
   var rv = document.getElementById('rvBtn'); if (rv) rv.parentNode.insertBefore(mb, rv.nextSibling);
   mb.addEventListener('click', function () { show('shop'); });
-  function paintBadge() { mb.querySelector('.name').textContent = t2('sh_menu'); mb.querySelector('.shbadge').textContent = '⭐ ' + balance().toLocaleString(); }
+  function paintBadge() { mb.querySelector('.name').textContent = t2('sh_menu'); mb.querySelector('.shbadge').textContent = '⭐ ' + fmt(balance()); }
 
   var _showSh = show;
   show = function (v) {
@@ -270,12 +291,23 @@
     _showSh(v); el.hidden = !on;
     if (on) { document.getElementById('title').textContent = t2('sh'); back.textContent = lang === 'ru' ? 'Назад' : 'Back'; window.scrollTo(0, 0); home(); }
     if (!v) paintBadge();
+    if (v === 'settings') paintTest();
   };
   document.addEventListener('click', function (e) { if (e.target === back && current === 'shop') { e.stopImmediatePropagation(); show(null); window.scrollTo(0, 0); } }, true);
 
+  /* settings row, shown only to the owner */
+  var trow = mk('div', 'set'), tl = mk('span', 'setl'), tsw = mk('button', 'switch'), td = mk('p', 'kv'); tl.id = 'testLbl';
+  tsw.setAttribute('role', 'switch'); tsw.setAttribute('aria-labelledby', 'testLbl'); trow.append(tl, tsw); td.style.cssText = 'font-size:13px;margin:-4px 0 14px';
+  tsw.addEventListener('click', function () { if (isOwner()) setTest(!testOn()); });
+  function paintTest() {
+    var tr0 = document.getElementById('trialRow'); if (!tr0) return;
+    if (trow.parentNode !== tr0.parentNode) { tr0.parentNode.insertBefore(trow, tr0.nextSibling); trow.parentNode.insertBefore(td, trow.nextSibling); }
+    var ok = isOwner(); trow.style.display = ok ? '' : 'none'; td.style.display = ok ? '' : 'none';
+    tl.textContent = t2('sh_test'); td.textContent = t2('sh_test_d'); tsw.setAttribute('aria-checked', String(testOn()));
+  }
   window.zhShop = {
     ITEMS: ITEMS, name: nm, count: function (i) { return count(i); }, ownedOf: ownedOf, buy: buy, use: use, feed: feed, balance: balance, spent: function () { return spent(load()); },
-    state: load, offerHints: offerHints, receive: receive, repairable: repairable, autoFreeze: autoFreeze
+    state: load, offerHints: offerHints, realBalance: realBalance, testOn: testOn, receive: receive, giftTo: giftTo, repairable: repairable, autoFreeze: autoFreeze
   };
   paintBadge();
   setInterval(paintBadge, 15000);

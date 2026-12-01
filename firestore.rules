@@ -24,18 +24,50 @@ service cloud.firestore {
     match /progress/{uid} {
       allow read, write: if signedIn() && request.auth.uid == uid;
     }
-    /* gifts between friends (Store): waits in gifts/{recipient email, lower case}/in/{id} until the recipient collects it.
-       Anyone signed in may send one (only as themselves, only known items); only the recipient can read or delete it. */
-    match /gifts/{email}/in/{id} {
+    /* ---- friends (friends.js) ---- */
+    /* friend codes: anyone signed in can look up a code they know (no listing); only the owner of a code writes it */
+    match /codes/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() && code.size() == 8
+        && request.resource.data.keys().hasOnly(['uid','name']) && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60;
+      allow update: if signedIn() && resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid','name']) && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+    /* what friends see: name, level, streak, last day studied, own code. Readable by you and by people who have you as a friend */
+    match /pub/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || exists(/databases/$(database)/documents/friends/$(uid)/list/$(request.auth.uid)));
+      allow write: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name','level','streak','day','code'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60;
+    }
+    /* friends lists: you manage your own list; you may add yourself to someone's list only with their friend code
+       (that is what an invite does); either friend may remove the friendship */
+    match /friends/{uid}/list/{fid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && fid != uid
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60 && request.resource.data.since is number
+        && (
+          (request.auth.uid == uid && request.resource.data.keys().hasOnly(['name','since']))
+          ||
+          (request.auth.uid == fid && request.resource.data.keys().hasOnly(['name','since','code'])
+            && request.resource.data.code is string && request.resource.data.code.size() == 8
+            && get(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.uid == uid)
+        );
+      allow delete: if signedIn() && (request.auth.uid == uid || request.auth.uid == fid);
+    }
+    /* gifts: only someone in your friends list can leave you a streak freeze; only you read / delete it */
+    match /gifts/{uid}/in/{id} {
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['from','fromName','item','t'])
         && request.resource.data.from == request.auth.uid
         && request.resource.data.item in ['freeze']
         && request.resource.data.fromName is string && request.resource.data.fromName.size() <= 60
         && request.resource.data.t is number
-        && email.size() <= 120 && email == email.lower()
-        && email != request.auth.token.get('email', '').lower();
-      allow read, delete: if signedIn() && request.auth.token.get('email', '') != '' && request.auth.token.get('email', '').lower() == email;
+        && exists(/databases/$(database)/documents/friends/$(uid)/list/$(request.auth.uid));
+      allow read, delete: if signedIn() && request.auth.uid == uid;
     }
     match /announcements/{id} {
       allow read: if true;

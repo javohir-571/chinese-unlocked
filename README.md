@@ -12,7 +12,8 @@ A free, single-page web app for learning Mandarin Chinese. It works in the brows
 - **Handwriting practice**: write characters stroke by stroke; the app checks order and direction
 - **Daily goal** (minutes a day) with a progress ring, and a daily reminder you can add to your phone's calendar
 - **Stars** for lessons, tests, exams, daily goals, streaks, achievements and more (shown in your Profile)
-- **Store**: spend stars on streak freezes (used automatically when you miss a day), streak repair, hints for lessons, and gifts for friends
+- **Store**: spend stars on streak freezes (used automatically when you miss a day), streak repair and hints for lessons
+- **Friends** (with Google sign-in): add friends with an invite link or a friend code, see their streaks, send them streak freezes
 - **Panda friend** (from the Store): lives on the home screen, is happy when you study and sad when you skip a day; feed it, dress it up, give it a new house and decorations
 - Little decorations along each lesson path light up as you go
 - Notes, achievements and daily streaks
@@ -30,7 +31,7 @@ Lessons, grammar, vocabulary, flashcards, practice and games are free to use wit
 - your learning statistics (lessons finished, time spent in the app, words learned, achievements unlocked, stars, exam results)
 - a copy of your progress (learned words, passed levels, notes and settings)
 
-If you send a gift from the Store, the gift (your name and your friend's email) waits in the database until your friend opens the app, and is then deleted. Only you can read your own progress copy. The app owner (and any user the owner makes an admin) can see your summary and learning statistics (name, email, status, level, streak, last active, lessons finished, time in the app, words learned, achievements, stars, exam results) in an admin panel inside the app, and can download the user list as an Excel table. Only the owner can change a user's status (student or admin). Admins can only look: they cannot change anyone's status, name, level, streak or statistics. Before signing in, the app shows this privacy information. If you don't sign in, nothing is sent anywhere and the app works as before. Sign-in uses the [Firebase JS SDK](https://github.com/firebase/firebase-js-sdk) (Apache License 2.0).
+If you add friends (with your friend code or invite link; emails are never shown), your friends see your name, level, streak and whether you studied today. A gift from a friend waits in the database until you open the app, and is then deleted. Only you can read your own progress copy. The app owner (and any user the owner makes an admin) can see your summary and learning statistics (name, email, status, level, streak, last active, lessons finished, time in the app, words learned, achievements, stars, exam results) in an admin panel inside the app, and can download the user list as an Excel table. Only the owner can change a user's status (student or admin). Admins can only look: they cannot change anyone's status, name, level, streak or statistics. Before signing in, the app shows this privacy information. If you don't sign in, nothing is sent anywhere and the app works as before. Sign-in uses the [Firebase JS SDK](https://github.com/firebase/firebase-js-sdk) (Apache License 2.0).
 
 ### Announcements
 

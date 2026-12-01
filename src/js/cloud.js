@@ -22,7 +22,7 @@
     pv_l4: 'the time you were last active',
     pv_l5: 'a copy of your progress (learned words, passed levels, notes, settings)',
     pv_l6: 'your learning statistics (lessons finished, time spent in the app, words learned, achievements, stars, exam results)',
-    pv_who: 'Only you can see your progress copy and notes. The app owner and admins can see the rest of this list (not your notes); only the owner can change your status. It is not sold or shared with anyone else. Google handles the sign-in, and the app never sees your Google password. If you send a gift from the Store, your name and the friend’s email are kept only until your friend collects it.',
+    pv_who: 'Only you can see your progress copy and notes. The app owner and admins can see the rest of this list (not your notes); only the owner can change your status. It is not sold or shared with anyone else. Google handles the sign-in, and the app never sees your Google password. If you add friends, they see your name, level, streak and whether you studied today (nothing else). Gifts wait in the database only until your friend collects them.',
     ad_num: '#', ad_export: 'Download Excel table', ad_ann: 'Announcements', ad_ann_new: 'New announcement', ad_ann_title: 'Title', ad_ann_text: 'Message',
     ad_ann_ru: 'Russian version (optional)', ad_ann_save: 'Publish', ad_ann_upd: 'Save changes', ad_ann_edit: 'Edit', ad_ann_del: 'Delete',
     ad_ann_delq: 'Delete this announcement for everyone?', ad_ann_empty: 'No announcements yet.', ad_ann_need: 'Please write a message.', ad_ann_edited: 'edited',
@@ -75,7 +75,7 @@
     pv_l4: 'время последней активности',
     pv_l5: 'копию вашего прогресса (выученные слова, пройденные уровни, заметки, настройки)',
     pv_l6: 'ваша статистика обучения (пройденные уроки, время в приложении, выученные слова, достижения, звёзды, результаты экзаменов)',
-    pv_who: 'Копию прогресса и заметки видите только вы. Владелец и админы приложения видят остальные данные из списка (но не ваши заметки); менять ваш статус может только владелец. Их не продают и не передают другим. Вход выполняет Google, приложение не видит ваш пароль от Google. Если вы отправите подарок из магазина, ваше имя и почта друга хранятся, только пока друг его не получит.',
+    pv_who: 'Копию прогресса и заметки видите только вы. Владелец и админы приложения видят остальные данные из списка (но не ваши заметки); менять ваш статус может только владелец. Их не продают и не передают другим. Вход выполняет Google, приложение не видит ваш пароль от Google. Если вы добавите друзей, они видят ваше имя, уровень, серию и занимались ли вы сегодня (больше ничего). Подарки хранятся в базе, только пока друг их не получит.',
     ad_num: '№', ad_export: 'Скачать таблицу Excel', ad_ann: 'Объявления', ad_ann_new: 'Новое объявление', ad_ann_title: 'Заголовок', ad_ann_text: 'Сообщение',
     ad_ann_ru: 'Русская версия (по желанию)', ad_ann_save: 'Опубликовать', ad_ann_upd: 'Сохранить', ad_ann_edit: 'Изменить', ad_ann_del: 'Удалить',
     ad_ann_delq: 'Удалить это объявление для всех?', ad_ann_empty: 'Объявлений пока нет.', ad_ann_need: 'Напишите сообщение.', ad_ann_edited: 'изменено',
@@ -116,7 +116,7 @@
 
   var app = F.initializeApp(CFG), auth = F.getAuth(app);
   var db = F.initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
-  var user = null, cloudStatus = 'student', busy = false, ready = false, offline = false, lastSnap = '', timer = null, started = false, authKnown = false;
+  var reloading = false, user = null, cloudStatus = 'student', busy = false, ready = false, offline = false, lastSnap = '', timer = null, started = false, authKnown = false;
 
   /* ---------- helpers ---------- */
   function getLS(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -252,7 +252,7 @@
       return upload().then(function () { return saveSummary(false).catch(function () {}); });
     }).then(function () {
       if (!timer) timer = setInterval(upload, 15000);
-      paint(); if (!reloading) setTimeout(collectGifts, 1500);
+      paint();
     }).catch(function (e) {
       console.warn('cloud start', e); offline = true; paint(); ready = false;
       if (!timer) timer = setInterval(upload, 15000);
@@ -677,30 +677,8 @@
   var _sh = show;
   show = function (v) { _sh(v); if (v === 'profile') paint(); };
 
-  /* ---------- gifts between friends (Store) ----------
-     A gift waits in gifts/{recipient's email}/in/{id} until the recipient opens the app; then it is added to their
-     Store items and deleted. Only the recipient can read or delete it; the sender can only create it. */
-  function myEmail() { return ((user && user.email) || '').toLowerCase(); }
-  var reloading = false;
-  function collectGifts() {
-    var e = myEmail(); if (!e || reloading || !window.zhShop) return;
-    F.getDocs(F.collection(db, 'gifts', e, 'in')).then(function (qs) {
-      qs.forEach(function (d) {
-        var x = d.data() || {};
-        try { window.zhShop.receive(d.id, x.item, x.fromName); } catch (er) { return; }   /* keep the gift if it could not be added */
-        F.deleteDoc(F.doc(db, 'gifts', e, 'in', d.id)).catch(function () {});
-      });
-    }).catch(function (er) { console.warn('gifts', er); });
-  }
-  setInterval(function () { if (user && ready) collectGifts(); }, 10 * 60e3);
-  window.__zhGift = {
-    me: myEmail,
-    send: function (to, item) {
-      if (!user) return Promise.reject(new Error('signed out'));
-      var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-      return F.setDoc(F.doc(db, 'gifts', to, 'in', id), { from: user.uid, fromName: String(myName() || '').slice(0, 60), item: item, t: Date.now() });
-    }
-  };
+  /* friends and gifts live in friends.js; it uses these */
+  window.__zhCloud = { F: F, db: db, user: function () { return user; }, ready: function () { return ready && !reloading; }, name: myName, level: myLevel, streak: myStreak };
 
   /* let the rest of the app know who is signed in (used by the sign-in locks in the "gate" script) */
   window.__zhUser = function () { return !!user; };
