@@ -505,6 +505,15 @@
     '.btst.off{opacity:.55;cursor:default}.btst.ck b{font-size:30px}' +
     '@keyframes lnpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}@keyframes lnarrive{0%{transform:scale(.4)}60%{transform:scale(1.25)}100%{transform:scale(1)}}.btst.arrive{animation:lnarrive .6s cubic-bezier(.3,1.6,.5,1)}' +
     '.lnhead{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;margin:4px 2px 0}' +
+    '.lnhd{display:flex;align-items:center;gap:14px;padding:14px 18px}.lnhd .ic{font-size:34px;line-height:1;flex:none}.lnhd .mid{flex:1;min-width:0}.lnhd .tx{font-size:14px;font-weight:600;color:var(--muted);margin-bottom:8px}' +
+    '.lnhd .lnbar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.lnhd .lnbar i{display:block;height:100%;border-radius:5px;background:var(--seal)}.lnhd .pc{font-size:20px;color:var(--seal);flex:none}' +
+    /* fog over the part of the path not reached yet: the scenery is faded and misty, the bite circles stay on top */
+    '.lnfog{position:absolute;left:0;right:0;bottom:0;z-index:1;pointer-events:none;transition:top 1.4s cubic-bezier(.4,0,.2,1);' +
+    'background:linear-gradient(180deg,rgba(246,243,236,0) 0,rgba(244,241,234,.72) 70px,rgba(240,238,232,.82) 100%);-webkit-backdrop-filter:grayscale(.9) blur(1.5px);backdrop-filter:grayscale(.9) blur(1.5px);' +
+    '-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 60px);mask-image:linear-gradient(180deg,transparent 0,#000 60px)}' +
+    '.lnfog svg{position:absolute;left:-10%;width:120%;height:70px;top:6px;animation:lnfogd 14s ease-in-out infinite alternate}.lnfog svg.b{top:46%;opacity:.6;animation-duration:20s;animation-direction:alternate-reverse}' +
+    '.lnfog.gone{opacity:0;transition:top 1.4s cubic-bezier(.4,0,.2,1),opacity 1s .9s}' +
+    '@keyframes lnfogd{from{transform:translateX(-6%)}to{transform:translateX(6%)}}' +
     '.btwrap{position:fixed;inset:0;z-index:9000;background:var(--bg);display:flex;flex-direction:column}' +
     '.bthead{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 8px}' +
     '.bthint{height:38px;padding:0 10px;border-radius:19px;border:1px solid var(--line);background:var(--surface);font:inherit;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer;flex:none;white-space:nowrap}.btx,.btnote{width:38px;height:38px;border-radius:50%;border:0;background:none;font-size:26px;line-height:1;color:var(--muted);cursor:pointer;flex:none}.btnote{font-size:21px;border:1px solid var(--line);background:var(--surface)}' +
@@ -544,9 +553,11 @@
   function lessonScreen(i) {
     var n = curLv, P = lessonPlan(n, i), p = prog(n, i, P), nb = P.bites.length, T = TOPS[n][i], ru = lang === 'ru';
     var host = window.topicEl; host.textContent = '';
-    var c = mk('div', 'tcard'); c.append(mk('span', 'tem', '📘'), mk('h3', 'sec', T[ru ? 2 : 1]));
-    var intro = mk('div', 'bub'); intro.appendChild(tl(T[ru ? 4 : 3] || '')); c.appendChild(intro);
-    var hd = mk('div', 'lnhead'); hd.append(mk('span', '', f(t2('ln_words'), { n: P.words.length, b: nb })), mk('span', '', Math.round(100 * (p.d || 0) / (nb + 1)) + '%')); c.appendChild(hd);
+    /* a compact header: icon, words and bites, progress (the lesson's explanation is in "Read more") */
+    var pc = Math.round(100 * (p.d || 0) / (nb + 1)), c = mk('div', 'tcard lnhd'), mid = mk('div', 'mid'), bar = mk('div', 'lnbar'), fill = mk('i');
+    fill.style.width = pc + '%'; bar.appendChild(fill);
+    mid.append(mk('div', 'tx', f(t2('ln_words'), { n: P.words.length, b: nb })), bar);
+    c.append(mk('span', 'ic', '📘'), mid, mk('b', 'pc', pc + '%'));
     host.appendChild(c);
     /* the path */
     var path = mk('div', 'lnpath'), rows = [], doneB = p.b || 0, ckDone = !!p.c, anim = JUST && JUST.n === n && JUST.i === i ? JUST.b : -1; JUST = null;
@@ -571,6 +582,15 @@
       svg.setAttribute('viewBox', '0 0 ' + pr.width + ' ' + pr.height); path.insertBefore(svg, path.firstChild);
       if (window.zhPathArt) path.insertAdjacentHTML('afterbegin', zhPathArt.background(Math.round(pr.width), Math.round(pr.height), n * 131 + i * 17 + 7));
       var gE = document.createElementNS(NS, 'g'), gD = document.createElementNS(NS, 'g'), gL = document.createElementNS(NS, 'g'); svg.append(gE, gD, gL);   /* trail edge, dirt trail, line on top */
+      /* the fog starts just below the bite you are on (or the one you just finished, then it rolls back) */
+      function fogTop(b) { var r = rows[Math.min(b, rows.length - 1)].getBoundingClientRect(); return r.top + r.height / 2 - pr.top + 62; }
+      var allDone = doneB >= nb && ckDone;
+      if (!allDone || anim >= 0) {
+        var fog = mk('div', 'lnfog'), puff = '<svg viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><g fill="#fbf9f4"><ellipse cx="40" cy="44" rx="60" ry="24"/><ellipse cx="120" cy="34" rx="70" ry="30"/><ellipse cx="210" cy="42" rx="64" ry="26"/><ellipse cx="300" cy="32" rx="72" ry="30"/><ellipse cx="380" cy="44" rx="56" ry="24"/></g></svg>';
+        fog.innerHTML = puff + puff.replace('<svg ', '<svg class="b" ');
+        fog.style.top = fogTop(anim >= 0 ? anim : doneB) + 'px'; path.appendChild(fog);
+        if (anim >= 0) setTimeout(function () { if (allDone) fog.classList.add('gone'); fog.style.top = (allDone ? pr.height : fogTop(doneB)) + 'px'; }, 1300);
+      }
       for (var k = 0; k < rows.length - 1; k++) {
         var a = rows[k].getBoundingClientRect(), z = rows[k + 1].getBoundingClientRect();
         var x1 = a.left + a.width / 2 - pr.left, y1 = a.top + a.height / 2 - pr.top, x2 = z.left + z.width / 2 - pr.left, y2 = z.top + z.height / 2 - pr.top;
