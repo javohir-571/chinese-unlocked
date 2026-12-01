@@ -129,7 +129,7 @@
     if (isNew) { var dk = dayKey(), cnt = ((S['~n'] || {})[dk]) || 0; S['~n'] = {}; S['~n'][dk] = cnt + 1; }   /* only today's count is kept */
     save(S); Q.shift(); done++;
     if (g === 0 && !again[w]) { again[w] = 1; Q.push(w); }   /* forgotten words come back once more at the end of this session */
-    try { if (window.zhGoalTick) window.zhGoalTick(); } catch (e) {}
+    try { if (window.zhGoalEvent) window.zhGoalEvent('rev'); } catch (e) {}   /* counts for the daily goal "review N words" */
     paintBadge(); card();
   }
   function finish() {

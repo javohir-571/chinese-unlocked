@@ -89,12 +89,25 @@
 
   /* the painted background: panorama on top (TOP px), meadow below; same picture every time for the same lesson */
   var TOP = 150;
+  /* skies and seasons: [sky top, sky bottom, sun, grass top, grass bottom, hill, flowers?] */
+  var THEMES = [
+    ['#f9d9b0', '#f4f0dc', '#f7c66b', '#cfe6b5', '#a8cf8b', '#cde4b2', 1],   /* sunrise */
+    ['#a9d8f0', '#eaf6fb', '#fff1b8', '#c9e8a8', '#93c977', '#c3e3a3', 1],   /* clear day */
+    ['#f2a46e', '#fbe0b6', '#f5873c', '#d2e0a0', '#adc47a', '#cdd99c', 1],   /* golden evening */
+    ['#f4c1d0', '#fcecf0', '#fbd3a4', '#d3e9bb', '#a9d090', '#d1e7b9', 1],   /* blossom dawn */
+    ['#f0cf9c', '#fbefd8', '#f3b95c', '#e2d39a', '#c4ae6a', '#ddcf96', 0],   /* autumn */
+    ['#d6e2e6', '#f3f5f2', '#fdfbf0', '#c6dfba', '#9fc492', '#c2dbb6', 1]    /* misty morning */
+  ];
   function background(w, h, seed) {
     var r = seed || 1; function rnd() { r = (r * 9301 + 49297) % 233280; return r / 233280; }
+    var T = THEMES[(seed || 0) % THEMES.length], id = 'lgt' + (seed || 0);
     var s = '<svg class="lnbg" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true">';
-    s += '<rect width="' + w + '" height="' + h + '" fill="url(#lg-grass)"/>';
-    s += '<rect width="' + w + '" height="' + (TOP - 10) + '" fill="url(#lg-sky)"/>';
-    s += '<circle cx="' + w * .74 + '" cy="58" r="44" fill="url(#lg-glow)" opacity=".7"/><circle cx="' + w * .74 + '" cy="58" r="20" fill="#f7c66b"/>';
+    s += '<defs><linearGradient id="' + id + 's" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + T[0] + '"/><stop offset="1" stop-color="' + T[1] + '"/></linearGradient>' +
+      '<linearGradient id="' + id + 'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + T[3] + '"/><stop offset="1" stop-color="' + T[4] + '"/></linearGradient></defs>';
+    s += '<rect width="' + w + '" height="' + h + '" fill="url(#' + id + 'g)"/>';
+    s += '<rect width="' + w + '" height="' + (TOP - 10) + '" fill="url(#' + id + 's)"/>';
+    var sx = w * (.2 + rnd() * .6);
+    s += '<circle cx="' + sx + '" cy="58" r="44" fill="url(#lg-glow)" opacity=".7"/><circle cx="' + sx + '" cy="58" r="20" fill="' + T[2] + '"/>';
     s += '<g class="lncloud" fill="#fff" opacity=".85"><ellipse cx="' + w * .18 + '" cy="34" rx="30" ry="9"/><ellipse cx="' + (w * .18 + 18) + '" cy="27" rx="18" ry="10"/></g>';
     s += '<g class="lncloud c2" fill="#fff" opacity=".7"><ellipse cx="' + w * .55 + '" cy="22" rx="22" ry="6"/></g>';
     /* three layers of mountains, far to near */
@@ -104,15 +117,16 @@
     }
     s += ridge(110, 60, 'url(#lg-mtn)', .75) + '<ellipse cx="' + w * .5 + '" cy="112" rx="' + w * .6 + '" ry="12" fill="#fff" opacity=".55"/>';
     s += ridge(128, 40, 'url(#lg-mtn2)', .85);
-    s += '<g transform="translate(' + (w * .22) + ' 60) scale(.42)" opacity=".55">' + ART.pagoda.replace(SH(40), '') + '</g>';
-    s += '<path d="M0 ' + (TOP - 14) + 'Q' + w * .3 + ' ' + (TOP - 34) + ' ' + w * .6 + ' ' + (TOP - 18) + 'T' + w + ' ' + (TOP - 24) + 'V' + (TOP + 46) + 'H0Z" fill="#cde4b2"/>';
+    var far = ['pagoda', 'pavilion', 'gate'][Math.floor(rnd() * 3)], fx = sx > w / 2 ? w * .14 : w * .62;
+    s += '<g transform="translate(' + fx + ' 60) scale(.42)" opacity=".55">' + ART[far].replace(/<ellipse cx="60" cy="110"[^>]*\/>/, '') + '</g>';
+    s += '<path d="M0 ' + (TOP - 14) + 'Q' + w * .3 + ' ' + (TOP - 34) + ' ' + w * .6 + ' ' + (TOP - 18) + 'T' + w + ' ' + (TOP - 24) + 'V' + (TOP + 46) + 'H0Z" fill="' + T[5] + '"/>';
     /* the meadow: soft patches, grass, flowers and pebbles */
     for (var y = TOP + 10; y < h - 8; y += 22) {
       for (var k = 0; k < 3; k++) {
         var x = rnd() * w, t = rnd();
         if (t < .18) s += '<ellipse cx="' + x + '" cy="' + y + '" rx="' + (18 + rnd() * 26) + '" ry="' + (6 + rnd() * 6) + '" fill="#e4f2cf" opacity=".45"/>';
         else if (t < .55) s += '<path d="M' + x + ' ' + y + 'q2-9 4 0M' + (x + 4) + ' ' + y + 'q3-11 5 0M' + (x + 9) + ' ' + y + 'q2-7 3 0" stroke="#7fae5b" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
-        else if (t < .78) { var c = ['#f7b7cc', '#fff', '#f2c04b', '#c9b6f2'][Math.floor(rnd() * 4)]; s += '<g fill="' + c + '"><circle cx="' + x + '" cy="' + y + '" r="2.6"/><circle cx="' + (x + 2.6) + '" cy="' + (y - 2) + '" r="2.6"/><circle cx="' + (x - 2.6) + '" cy="' + (y - 2) + '" r="2.6"/></g><circle cx="' + x + '" cy="' + (y - 1.3) + '" r="1.3" fill="#f2a43c"/>'; }
+        else if (t < .78) { var c = (T[6] ? ['#f7b7cc', '#fff', '#f2c04b', '#c9b6f2'] : ['#e8913a', '#c8642b', '#f2c04b', '#b5552a'])[Math.floor(rnd() * 4)]; s += '<g fill="' + c + '"><circle cx="' + x + '" cy="' + y + '" r="2.6"/><circle cx="' + (x + 2.6) + '" cy="' + (y - 2) + '" r="2.6"/><circle cx="' + (x - 2.6) + '" cy="' + (y - 2) + '" r="2.6"/></g><circle cx="' + x + '" cy="' + (y - 1.3) + '" r="1.3" fill="#f2a43c"/>'; }
         else s += '<ellipse cx="' + x + '" cy="' + y + '" rx="' + (3 + rnd() * 3) + '" ry="' + (2 + rnd() * 2) + '" fill="url(#lg-stone)"/>';
       }
     }

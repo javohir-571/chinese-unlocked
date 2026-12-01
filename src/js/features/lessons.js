@@ -294,11 +294,12 @@
       if (isCk) {
         var firstQ = total, sc = firstQ ? first / firstQ : 1; passed = sc >= 0.8;
         try { var tb = JSON.parse(localStorage.getItem('zh-tests')) || {}, k = key(n, i); if (!(tb[k] >= sc)) { tb[k] = sc; localStorage.setItem('zh-tests', JSON.stringify(tb)); } } catch (x) {}
-        if (passed) saveProg(n, i, P, null, true);
+        if (passed) { saveProg(n, i, P, null, true); try { if (window.zhGoalEvent) zhGoalEvent('bite'); } catch (x) {} }
         if (passed && window.zhPanda) zhPanda.cheer();
         e.append((passed && window.zhPanda && zhPanda.mini()) || mk('div', 'big btpop', passed ? '🏆' : '📚'), mk('h2', '', f(t2('bt_ckdone'), { n: Math.round(sc * 100) })), mk('div', 'bub', passed ? t2('bt_ckpass') : t2('bt_ckfail')));
       } else {
         saveProg(n, i, P, b + 1, false);
+        try { if (window.zhGoalEvent) zhGoalEvent('bite'); } catch (x) {}   /* counts for the daily goal "finish N bites" */
         if (window.zhStarAward) got = zhStarAward([['bite:' + n + ':' + i + ':' + b, 10], perfect ? ['bperf:' + n + ':' + i + ':' + b, 5] : null, bestCombo >= 5 ? ['bcombo:' + n + ':' + i + ':' + b, 2] : null]);
         var pm = window.zhPanda && zhPanda.mini(); if (window.zhPanda) zhPanda.cheer();
         e.append(pm || mk('div', 'big btpop', perfect ? '🏆' : '🎉'), mk('h2', '', t2('bt_done')));
@@ -549,7 +550,13 @@
   document.head.appendChild(css);
 
   /* scenery beside the path (free, pathart.js): misty until you pass it, then it lights up */
-  function decoSvg(k) { var A = window.zhPathArt; if (!A) return ''; return '<svg viewBox="0 0 120 120" aria-hidden="true">' + A.ART[A.ORDER[k % A.ORDER.length]] + '</svg>'; }
+  function decoSvg(name, flip) { var A = window.zhPathArt; if (!A || !A.ART[name]) return ''; return '<svg viewBox="0 0 120 120" aria-hidden="true"' + (flip ? ' style="transform:scaleX(-1)"' : '') + '>' + A.ART[name] + '</svg>'; }
+  /* every lesson gets its own mix and order of landmarks (a shuffle that is always the same for the same lesson) */
+  function sceneOrder(n, i) {
+    var A = window.zhPathArt, L = A ? A.ORDER.slice() : [], r = n * 1013 + i * 389 + 17;
+    for (var k = L.length - 1; k > 0; k--) { r = (r * 9301 + 49297) % 233280; var j = Math.floor(r / 233280 * (k + 1)), t = L[k]; L[k] = L[j]; L[j] = t; }
+    return L;
+  }
   function lessonScreen(i) {
     var n = curLv, P = lessonPlan(n, i), p = prog(n, i, P), nb = P.bites.length, T = TOPS[n][i], ru = lang === 'ru';
     var host = window.topicEl; host.textContent = '';
@@ -562,17 +569,18 @@
     /* the path */
     var path = mk('div', 'lnpath'), rows = [], doneB = p.b || 0, ckDone = !!p.c, anim = JUST && JUST.n === n && JUST.i === i ? JUST.b : -1; JUST = null;
     if (window.zhPathArt) path.insertAdjacentHTML('afterbegin', zhPathArt.DEFS);   /* shared colours for the scenery */
-    var xs = [0, 60, 0, -60], decos = [];
+    var SHAPES = [[0, 60, 0, -60], [-50, 0, 50, 70, 50, 0, -50, -70], [-62, 62], [0, 40, 70, 40, 0, -40, -70, -40], [-70, -35, 0, 35, 70, 35, 0, -35], [0, -60, 0, 60], [55, 0, -55, -55, 0, 55], [-30, 30, 70, 30, -30, -70]];
+    var xs = SHAPES[(n * 7 + i * 3) % SHAPES.length], decos = [], order = sceneOrder(n, i);
     for (var b = 0; b <= nb; b++) (function (b) {
       var isCk = b === nb, done = isCk ? ckDone : b < doneB, on = !done && (isCk ? doneB >= nb : b === doneB);
       var row = mk('div', 'lnrow'), st = mk('button', 'btst' + (done ? ' done' : on ? ' on' : ' off') + (isCk ? ' ck' : ''));
-      st.style.marginLeft = (xs[b % 4] - 43) + 'px';   /* zigzag (margin, so the pulse/arrive animations can use transform) */
+      st.style.marginLeft = (xs[b % xs.length] - 43) + 'px';   /* zigzag (margin, so the pulse/arrive animations can use transform) */
       var w0 = isCk ? '🏁' : P.bites[b].words[0] || '?', big = mk('b', '', w0.length > 2 ? w0.slice(0, 2) : w0); big.lang = 'zh';
       st.append(big, mk('small', '', isCk ? t2('ln_check') : f(t2('ln_bite'), { n: b + 1 })));
       st.addEventListener('click', function () { if (done || on || isAdm()) play(n, i, b); else say2(t2('ln_locked')); });
       if (anim >= 0 && b === anim + 1) { st.classList.remove('on'); st.classList.add('off'); }
-      var dx = xs[b % 4], side = dx > 0 ? 'l' : dx < 0 ? 'r' : (b % 8 < 4 ? 'l' : 'r');
-      var dc = mk('div', 'lndeco ' + side + ((done || (isCk && ckDone)) && b !== anim ? '' : ' dim')); dc.innerHTML = decoSvg(b * 3 + i + n);
+      var dx = xs[b % xs.length], side = dx > 20 ? 'l' : dx < -20 ? 'r' : (b % 2 ? 'l' : 'r');
+      var dc = mk('div', 'lndeco ' + side + ((done || (isCk && ckDone)) && b !== anim ? '' : ' dim')); dc.innerHTML = decoSvg(order[b % order.length], (n + i + b) % 3 === 1);
       row.append(dc, st); path.appendChild(row); rows.push(st); decos.push(dc);
     })(b);
     host.appendChild(path);
