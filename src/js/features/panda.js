@@ -27,6 +27,9 @@
   S2('pd_name_save', 'Save', 'Сохранить');
   S2('pd_name_cancel', 'Cancel', 'Отмена');
   S2('pd_tip', 'Tap your panda, or hold it and drag it around. Let go and watch it fall!', 'Нажмите на панду или возьмите её и потаскайте. Отпустите — и она упадёт!');
+  S2('pd_tray', 'Drag food to %t%, or tap it', 'Перетащите еду к %t% или нажмите на неё');
+  S2('pd_tray_none', 'No food yet. Food is an optional treat that makes %t% extra happy.', 'Еды пока нет. Еда — необязательное угощение, от которого %t% особенно счастлив(а).');
+  S2('pd_buyfood', 'Buy food', 'Купить еду');
   S2('pd_st_happy', 'Happy: you studied today 🎋', 'Доволен: вы сегодня занимались 🎋');
   S2('pd_st_love', 'Full and very happy 💕', 'Сыт и очень счастлив 💕');
   S2('pd_st_party', 'Celebrating your progress 🎉', 'Празднует ваши успехи 🎉');
@@ -46,7 +49,12 @@
     wave: [['你好! 👋', '你好! 👋'], ['Hi there! 👋', 'Привет! 👋']],
     eatself: [['A little bamboo snack 🎋', 'Немного бамбука на перекус 🎋'], ['Crunch crunch 🎋', 'Хрум-хрум 🎋']],
     yawn: [['*yawn* 🥱', '*зевает* 🥱']],
-    fly: [['A butterfly! 🦋', 'Бабочка! 🦋'], ['Come back, butterfly!', 'Бабочка, вернись!']]
+    fly: [['A butterfly! 🦋', 'Бабочка! 🦋'], ['Come back, butterfly!', 'Бабочка, вернись!']],
+    spot: [['Ooh, food! 😋', 'О, еда! 😋'], ['Is that for me?! 🥰', 'Это мне?! 🥰'], ['Yummy! Coming! 🐾', 'Вкуснятина! Бегу! 🐾']],
+    bamboo: [['Crunchy! My favourite 🎋', 'Хрустит! Моё любимое 🎋']],
+    tangerine: [['So juicy! A lucky day 🍊', 'Какой сочный! Удачный день 🍊']],
+    baozi: [['Warm and soft! 谢谢!', 'Тёплая и мягкая! 谢谢!']],
+    mooncake: [['A mooncake! Best day ever! 🥮', 'Лунный пряник! Лучший день! 🥮']]
   };
   function pick(m) { var a = SAY[m] || SAY.happy, x = a[Math.floor(Math.random() * a.length)]; return x[lang === 'ru' ? 1 : 0]; }
   function f(s, o) { return s.replace(/%(\w+)%/g, function (_, k) { return o[k] != null ? o[k] : ''; }); }
@@ -119,7 +127,7 @@
     if (w.hat === 'lion') s += '<path d="M16 31Q60-12 104 31Z" fill="url(#pr' + g + ')"/><path d="M16 31Q60 21 104 31" stroke="#f2c04b" stroke-width="5" fill="none"/><circle cx="60" cy="6" r="5" fill="#f2c04b"/><circle cx="43" cy="17" r="3" fill="#fff"/><circle cx="77" cy="17" r="3" fill="#fff"/>';
     if (w.hat === 'crown') s += '<path d="M40 20L42 3L51 12L60 0L69 12L78 3L80 20Z" fill="#f2c04b" stroke="#a87b16" stroke-width="1.6" stroke-linejoin="round"/><circle cx="60" cy="13" r="2.6" fill="#c8322a"/>';
     s += '</g>';
-    if (mood === 'eat' && FOOD[o.food || 'bamboo']) s += '<g transform="translate(86 78) rotate(-20)">' + FOOD[o.food || 'bamboo'] + '</g>';
+    if (mood === 'eat' && FOOD[o.food || 'bamboo'] && (o.bite || 0) < 4) s += '<g transform="translate(86 78) rotate(-20) scale(' + (1.4 - (o.bite || 0) * .28) + ')"><g class="pdbite">' + FOOD[o.food || 'bamboo'] + '</g></g>';
     if (mood === 'sleep') s += '<text class="pdz" x="96" y="18" font-size="14" font-weight="700" fill="#8d8aa8">z</text><text class="pdz z2" x="105" y="8" font-size="10" font-weight="700" fill="#8d8aa8">z</text>';
     if (mood === 'party' || mood === 'love' || mood === 'joy') s += '<path class="pdheart" d="M10 36c-4-4-10 1-4 6l4 4 4-4c6-5 0-10-4-6z" fill="#e8546a"/><path class="pdheart h2" d="M110 42c-3-3-8 1-3 5l3 3 3-3c5-4 0-8-3-5z" fill="#e8546a"/>';
     if (mood === 'dizzy') s += '<g class="pdstars"><path d="M30 6l2 5 5 .5-4 3 1.5 5-4.5-3-4.5 3 1.5-5-4-3 5-.5z" fill="#f2c04b"/><path d="M90 4l1.6 4 4 .4-3.2 2.4 1.2 4-3.6-2.4-3.6 2.4 1.2-4-3.2-2.4 4-.4z" fill="#f2c04b"/></g>';
@@ -241,6 +249,19 @@
     '.pzact.wave .pdar{animation:pdwave .35s ease-in-out infinite alternate}.pzact.dance .pzin{animation:pddance .55s ease-in-out infinite}' +
     '.pzact.look .pdhead{animation:pdlook 2.4s ease-in-out infinite}.pzact.land .pzin{animation:pdsquash .4s ease-out}.pzact.stretch .pzin{animation:pdstretch 1.6s ease-in-out}' +
     '.pzact.yawn .pzin{animation:pdstretch 2s ease-in-out}' +
+    '.pzact.pick .pzin{transform:scale(1.06,.82)}.pzact.feed .pzin{animation:pdbreath .9s ease-in-out infinite}' +
+    '.pdbite{transform-box:fill-box;transform-origin:50% 50%;animation:pdbitem .9s ease-in-out infinite}@keyframes pdbitem{0%,100%{transform:translate(0,0)}40%{transform:translate(-9px,-3px) rotate(-12deg)}}' +
+    /* food: the tray under the world, food lying in the world, and little effects */
+    '.pztray{margin-top:12px;padding:10px 12px;border-radius:18px;border:1px dashed var(--line);background:var(--surface)}.pztray p{margin:0 0 8px;font-size:13px;color:var(--muted);text-align:center}' +
+    '.pztray .items{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.pztray .fi{position:relative;width:60px;height:60px;border-radius:16px;border:1px solid var(--line);background:var(--bg);cursor:grab;touch-action:none;padding:6px;-webkit-user-select:none;user-select:none}' +
+    '.pztray .fi svg{width:100%;height:100%;display:block;pointer-events:none}.pztray .fi b{position:absolute;right:-6px;top:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--seal);color:#fff;font-size:12px;line-height:20px;text-align:center}' +
+    '.pztray .fi:active{transform:scale(.94)}.pztray .buy{display:block;margin:0 auto;padding:10px 16px;border-radius:14px;border:0;background:var(--seal);color:#fff;font:inherit;font-weight:700;cursor:pointer}' +
+    '.pzghost{position:fixed;left:0;top:0;width:56px;height:56px;margin:-28px 0 0 -28px;pointer-events:none;z-index:9900;filter:drop-shadow(0 6px 8px rgba(0,0,0,.3))}.pzghost svg{width:100%;height:100%}' +
+    '.pzfood{position:absolute;left:0;top:0;pointer-events:none}.pzfood svg{width:100%;height:100%;display:block;overflow:visible}' +
+    '.pzpt{position:absolute;left:0;top:0;pointer-events:none;font-weight:800;font-size:15px;color:#c94458;white-space:nowrap;animation:pzrise 1s ease-out forwards}' +
+    '.pzpt.crumb{width:5px;height:5px;border-radius:50%;animation:pzfall .7s ease-in forwards}.pzpt.heart{font-size:18px;animation-duration:1.4s}' +
+    '@keyframes pzrise{from{opacity:1;transform:translate(var(--x),var(--y)) scale(.6)}to{opacity:0;transform:translate(calc(var(--x) + var(--dx)),calc(var(--y) - 46px)) scale(1.15)}}' +
+    '@keyframes pzfall{from{opacity:1;transform:translate(var(--x),var(--y))}to{opacity:0;transform:translate(calc(var(--x) + var(--dx)),calc(var(--y) + 26px))}}' +
     '.pzact.roll .pztilt{transform-origin:50% 62%}.pzact.roll .pzin{transform:scale(.94)}' +
     '@keyframes pdnod{0%,100%{transform:rotate(0)}50%{transform:rotate(-3deg)}}@keyframes pdbreath{0%,100%{transform:scale(1)}50%{transform:scale(1.025,.975)}}@keyframes pdjump{0%,100%{transform:translateY(0)}45%{transform:translateY(-9px)}}' +
     '@keyframes pdsad{0%,100%{transform:rotate(2deg) translateY(1px)}50%{transform:rotate(-2deg) translateY(2px)}}@keyframes pdblink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}@keyframes pdchew{50%{transform:scaleY(.4)}}' +
@@ -293,6 +314,7 @@
   var stage = null, act = null, flip = null, tilt = null, inn = null, shadow = null, fly = null, bub = null, bubT = null, statEl = null, raf = 0, last = 0;
   var A = { x: 110, y: 0, vx: 0, vy: 0, face: 1, st: 'idle', until: 0, tx: 0, show: '', food: null, rot: 0, peak: 0, held: false, air: false, key: '' };
   var grab = null;
+  var FOODS = [], tray = null;   /* food lying in the world: {id, x, y, vy, vx, rot, el, landed} */
 
   function sc() { return stage ? stage.clientWidth / 360 : 1; }
   function base() { return moodNow(); }
@@ -307,6 +329,7 @@
     var b = base();
     if (A.held) return 'held';
     if (A.st === 'eat' || A.st === 'feed') return 'eat';
+    if (A.st === 'goeat' || A.st === 'pick') return 'joy';
     if (A.st === 'nap') return 'sleep';
     if (A.st === 'joy' || A.st === 'dance') return A.st === 'dance' ? 'party' : 'joy';
     if (A.st === 'dizzy') return 'dizzy';
@@ -315,9 +338,9 @@
     return b;
   }
   function draw() {
-    var m = faceMood(), w = wearing(), food = A.st === 'feed' ? A.food : 'bamboo', key = m + food + JSON.stringify(w);
-    if (key !== A.key) { A.key = key; inn.innerHTML = pandaSvg({ mood: m, wear: w, food: food, noshadow: true }); }
-    var cls = 'pzact' + (A.held ? ' held' : '') + (A.st === 'walk' || A.st === 'chase' ? ' walk' : '') + (['crawl', 'sit', 'nap', 'wave', 'dance', 'look', 'land', 'stretch', 'yawn', 'roll'].indexOf(A.st) >= 0 ? ' ' + A.st : '');
+    var m = faceMood(), w = wearing(), food = A.st === 'feed' ? A.food : 'bamboo', bite = A.st === 'feed' ? A.bite : 0, key = m + food + bite + JSON.stringify(w);
+    if (key !== A.key) { A.key = key; inn.innerHTML = pandaSvg({ mood: m, wear: w, food: food, bite: bite, noshadow: true }); }
+    var cls = 'pzact' + (A.held ? ' held' : '') + (A.st === 'walk' || A.st === 'chase' || A.st === 'goeat' ? ' walk' : '') + (['crawl', 'sit', 'nap', 'wave', 'dance', 'look', 'land', 'stretch', 'yawn', 'roll', 'pick', 'feed'].indexOf(A.st) >= 0 ? ' ' + A.st : '');
     if (act.className !== cls) act.className = cls;
   }
   function place() {
@@ -368,10 +391,76 @@
     if (big) { start('dizzy', now); A.until = now + 2000; bubble(pick('dizzy')); }
     else { start('land', now); A.until = now + 450; if (A.peak > 30 && Math.random() < .4) bubble(pick('land')); }
   }
+  /* ---------- feeding by hand ---------- */
+  var FSZ = 30;   /* size of a piece of food in the world */
+  function pending(id) { return FOODS.filter(function (x) { return x.id === id; }).length + (A.st === 'feed' && A.food === id && !A.done ? 1 : 0); }
+  function have(id) { return Math.max(0, (window.zhShop ? zhShop.count(id) : 0) - pending(id)); }
+  function dropFood(id, x, y, vx) {
+    if (!stage || have(id) < 1) return;
+    var el = mk('div', 'pzfood'); el.innerHTML = '<svg viewBox="-22 -22 44 44">' + FOOD[id] + '</svg>'; stage.appendChild(el);
+    FOODS.push({ id: id, x: Math.max(16, Math.min(344, x)), y: Math.max(0, y), vy: 0, vx: vx || 0, rot: 0, el: el, landed: false });
+    paintTray(); placeFood();
+  }
+  function placeFood() {
+    var s = sc();
+    FOODS.forEach(function (f) {
+      f.el.style.width = f.el.style.height = FSZ * s + 'px';
+      f.el.style.transform = 'translate(' + (f.x - FSZ / 2) * s + 'px,' + (GY + TOP - f.y - FSZ * .82) * s + 'px) rotate(' + f.rot + 'deg)';
+    });
+  }
+  function stepFood(dt, t) {
+    FOODS.forEach(function (f) {
+      if (f.landed) return;
+      f.vy -= G * dt; f.y += f.vy * dt; f.x = Math.max(16, Math.min(344, f.x + f.vx * dt)); f.rot += f.vx * dt * 2;
+      if (f.y <= 0) {
+        f.y = 0;
+        if (f.vy < -150) { f.vy = -f.vy * .35; f.vx *= .5; }
+        else { f.vy = 0; f.vx = 0; f.landed = true; f.rot = f.id === 'bamboo' ? 72 : 0; if (A.st !== 'goeat' && A.st !== 'pick' && A.st !== 'feed') bubble(pick('spot')); }
+      }
+    });
+    placeFood();
+  }
+  function nearestFood() {
+    var best = null; FOODS.forEach(function (f) { if (f.landed && (!best || Math.abs(f.x - A.x) < Math.abs(best.x - A.x))) best = f; }); return best;
+  }
+  /* little effects: text or emoji rising, crumbs falling */
+  function fx(kind, x, y, txt, color) {
+    if (!stage) return; var s = sc(), e = mk('div', 'pzpt' + (kind === 'text' ? '' : ' ' + kind), txt || '');
+    e.style.setProperty('--x', x * s + 'px'); e.style.setProperty('--y', (GY + TOP - y) * s + 'px'); e.style.setProperty('--dx', rnd(-18, 18) + 'px');
+    if (color) e.style.background = color;
+    stage.appendChild(e); setTimeout(function () { e.remove(); }, 1500);
+  }
+  var CRUMB = { bamboo: '#7cc35a', tangerine: '#f39a1e', baozi: '#efe2c8', mooncake: '#c98a3c' };
+  function goEat(f, now) {
+    A.st = 'goeat'; A.target = f; A.rot = 0; A.face = f.x > A.x ? 1 : -1;
+    A.tx = Math.max(XMIN, Math.min(XMAX, f.x - A.face * 34)); A.until = now + 12000;
+  }
+  function eatStep(t) {
+    var mouthX = A.x + A.face * 4, mouthY = PH * .38;
+    if (A.st === 'pick' && t > A.until) {
+      var f = A.target; FOODS = FOODS.filter(function (x) { return x !== f; }); if (f && f.el) f.el.remove();
+      A.st = 'feed'; A.food = f ? f.id : 'bamboo'; A.bite = 0; A.done = false; A.until = t + 900; bubble(pick('eat'));
+    } else if (A.st === 'feed' && t > A.until) {
+      A.bite++; A.until = t + 900;
+      fx('text', mouthX + A.face * 14, mouthY + 30, lang === 'ru' ? 'ням!' : 'nom!');
+      for (var i = 0; i < 4; i++) fx('crumb', mouthX + rnd(-8, 8), mouthY, '', CRUMB[A.food] || '#7cc35a');
+      if (navigator.vibrate) try { navigator.vibrate(8); } catch (x) {}
+      if (A.bite >= 4) {   /* all eaten: now it counts (food is only used up once it is eaten) */
+        A.done = true; if (window.zhShop) zhShop.feed(A.food); miniKey = '';
+        for (var j = 0; j < 6; j++) setTimeout(function () { fx('heart', A.x + rnd(-30, 30), PH * .7, '❤️'); }, j * 120);
+        var id = A.food;
+        if (id === 'mooncake') { start('dance', t); A.until = t + 3000; } else { A.st = 'joy'; A.until = t + 1800; }
+        bubble(pick(SAY[id] ? id : 'love'));
+        setTimeout(function () { if (statEl) statEl.textContent = t2('pd_st_' + base()); paintTray(); }, 300);
+      }
+    }
+  }
+
   function frame(t) {
     raf = 0; if (!stage || pg.hidden) return;
     var dt = Math.min(.05, (t - (last || t)) / 1000); last = t;
     if (fly && !fly.hidden) { var p = flyPos(Date.now()), s = sc(); fly.style.transform = 'translate(' + (p.x * s - 11) + 'px,' + ((p.y + TOP) * s - 9) + 'px)'; }
+    if (FOODS.length) stepFood(dt, t);
     if (A.held) {
       A.rot += ((-A.vx * .06) - A.rot) * Math.min(1, dt * 8); A.rot = Math.max(-35, Math.min(35, A.rot));
     } else if (A.air) {
@@ -385,7 +474,17 @@
       }
     } else {
       var spd = base() === 'sad' || base() === 'sleep' ? 22 : 34;
-      if (A.st === 'walk' || A.st === 'crawl' || A.st === 'roll') {
+      var nf = A.st !== 'goeat' && A.st !== 'pick' && A.st !== 'feed' && A.st !== 'dizzy' && nearestFood();
+      if (nf) goEat(nf, t);   /* food lying around: the panda goes for it straight away */
+      if (A.st === 'goeat') {
+        if (FOODS.indexOf(A.target) < 0) next();
+        else {
+          var dg = A.tx - A.x; A.x += Math.sign(dg) * Math.min(Math.abs(dg), 75 * dt);
+          if (Math.abs(dg) < .5) { A.face = A.target.x > A.x ? 1 : -1; A.st = 'pick'; A.until = t + 380; }
+          else if (t > A.until) next();
+        }
+      } else if (A.st === 'pick' || A.st === 'feed') eatStep(t);
+      else if (A.st === 'walk' || A.st === 'crawl' || A.st === 'roll') {
         var v = A.st === 'roll' ? 70 : A.st === 'crawl' ? spd * .6 : spd, d = A.tx - A.x;
         A.x += Math.sign(d) * Math.min(Math.abs(d), v * dt);
         if (A.st === 'roll') A.rot = (A.rot + A.face * 360 * dt * 70 / (Math.PI * PH * .8)) % 360;
@@ -412,6 +511,10 @@
   function onMove(e) {
     if (!grab) return;
     if (!grab.moved && Math.hypot(e.clientX - grab.sx, e.clientY - grab.sy) < 7) return;
+    if (!grab.moved && (A.st === 'feed' || A.st === 'pick') && !A.done) {   /* lifted while eating: it drops the food */
+      var fd = A.st === 'feed' ? A.food : (A.target && A.target.id); if (A.st === 'pick' && A.target) { FOODS = FOODS.filter(function (x) { return x !== A.target; }); if (A.target.el) A.target.el.remove(); }
+      if (fd) { A.st = 'idle'; dropFood(fd, A.x + A.face * 20, A.y + 20, 0); }
+    }
     if (!grab.moved) { grab.moved = true; A.held = true; A.air = false; A.vx = A.vy = 0; A.st = 'held'; if (Math.random() < .6) bubble(pick('held')); }
     var p = pt(e), dt = Math.max(.008, (p.t - grab.last.t) / 1000);
     var nx = Math.max(XMIN, Math.min(XMAX, p.x + grab.ox)), ny = Math.max(0, Math.min(YMAX, p.y + grab.oy));
@@ -428,6 +531,7 @@
   }
   function tapped() {
     var now = performance.now(), r = Math.random(); if (A.air) return;
+    if (A.st === 'feed' || A.st === 'pick' || A.st === 'goeat') { bubble(pick('eat')); return; }
     if (r < .4) { start('joy'); A.st = 'joy'; A.until = now + 1600; bubble(pick('tap')); }
     else if (r < .65) { A.air = true; A.vy = 330; A.vx = 0; A.peak = 0; A.st = 'joy'; bubble(pick('tap')); }
     else if (r < .85) { start('wave', now); }
@@ -453,11 +557,12 @@
     bub = null; A.key = ''; A.held = false; grab = null;
     pg.appendChild(stage);
     statEl = mk('div', 'pzstat', t2('pd_st_' + mood)); pg.appendChild(statEl);
-    var row = mk('div', 'pzrow'), fb = mk('button', '', '🍽 ' + t2('pd_feed')), db = mk('button', '', '👕 ' + t2('pd_dress')), sb = mk('button', '', '🏪 ' + t2('pd_shop'));
-    fb.addEventListener('click', feedSheet);
+    FOODS.forEach(function (x) { if (x.el) x.el.remove(); }); FOODS = []; if (A.st === 'goeat' || A.st === 'pick') A.st = 'idle';
+    tray = mk('div', 'pztray'); pg.appendChild(tray); paintTray();
+    var row = mk('div', 'pzrow'), db = mk('button', '', '👕 ' + t2('pd_dress')), sb = mk('button', '', '🏪 ' + t2('pd_shop'));
     db.addEventListener('click', function () { show('shop'); setTimeout(function () { var x = document.getElementById('shWear'); if (x) x.scrollIntoView({ block: 'start' }); }, 80); });
     sb.addEventListener('click', function () { show('shop'); });
-    row.append(fb, db, sb); pg.appendChild(row);
+    row.append(db, sb); pg.appendChild(row);
     pg.appendChild(mk('div', 'pztip', t2('pd_tip')));
     if (A.st === 'held' || !A.st) A.st = 'idle';
     A.air = A.y > 0; draw(); place();
@@ -479,31 +584,45 @@
     document.body.appendChild(sh); setTimeout(function () { inp.focus(); inp.select(); }, 50);
   }
 
-  /* feeding (optional: food is a treat that makes the panda extra happy for a few hours) */
-  function feedSheet() {
-    var sh = mk('div', 'pdsheet'), inn2 = mk('div', 'in'); sh.appendChild(inn2);
-    sh.addEventListener('click', function (e) { if (e.target === sh) sh.remove(); });
-    inn2.appendChild(mk('h3', '', '🍽 ' + t2('pd_feed')));
-    var g = mk('div', 'pdfoods'), any = false;
-    ['bamboo', 'baozi', 'tangerine', 'mooncake'].forEach(function (id) {
-      var n = zhShop.count(id), b = mk('button'); b.innerHTML = '<svg viewBox="-22 -22 44 44">' + FOOD[id] + '</svg>';
-      b.appendChild(mk('div', '', zhShop.name(id) + ' × ' + n)); b.disabled = !n; if (n) any = true;
-      b.addEventListener('click', function () { sh.remove(); feed(id); }); g.appendChild(b);
-    });
-    inn2.appendChild(g);
-    if (!any) inn2.appendChild(mk('p', '', t2('pd_nofood')));
-    var go = mk('button', 'start', '🏪 ' + t2('pd_shop')); go.addEventListener('click', function () { sh.remove(); show('shop'); });
-    var x = mk('button', 'start ghost', '×'); x.addEventListener('click', function () { sh.remove(); });
-    var btns = mk('div', 'btns'); btns.append(go, x); inn2.appendChild(btns);
-    document.body.appendChild(sh);
-  }
-  function feed(id) {
-    if (!zhShop.feed(id)) return;
-    miniKey = '';
-    if (current === 'panda' && stage) {
-      A.held = false; A.air = false; A.y = 0; A.st = 'feed'; A.food = id; A.until = performance.now() + 3500; bubble(pick('eat'));
-      setTimeout(function () { if (current === 'panda') { statEl.textContent = t2('pd_st_' + base()); A.st = 'joy'; A.until = performance.now() + 1500; bubble(pick('love')); } }, 3600);
+  /* the food tray: drag a piece into the world, or tap it to drop it next to the panda (food is optional) */
+  function paintTray() {
+    if (!tray) return; tray.textContent = '';
+    var ids = ['bamboo', 'tangerine', 'baozi', 'mooncake'].filter(function (id) { return have(id) > 0; });
+    if (!ids.length) {
+      tray.appendChild(mk('p', '', f(t2('pd_tray_none'), { t: name() })));
+      var b = mk('button', 'buy', '🏪 ' + t2('pd_buyfood')); b.addEventListener('click', function () { show('shop'); }); tray.appendChild(b); return;
     }
+    tray.appendChild(mk('p', '', '🍽 ' + f(t2('pd_tray'), { t: name() })));
+    var row = mk('div', 'items');
+    ids.forEach(function (id) {
+      var it = mk('div', 'fi'); it.innerHTML = '<svg viewBox="-22 -22 44 44">' + FOOD[id] + '</svg>'; it.appendChild(mk('b', '', String(have(id))));
+      it.title = zhShop.name(id); it.setAttribute('role', 'button'); it.setAttribute('aria-label', zhShop.name(id));
+      it.addEventListener('pointerdown', function (e) { trayDown(e, id, it); }); row.appendChild(it);
+    });
+    tray.appendChild(row);
+  }
+  var drag = null;
+  function trayDown(e, id, it) {
+    if (e.button > 0) return; e.preventDefault();
+    drag = { id: id, sx: e.clientX, sy: e.clientY, moved: false, ghost: null, it: it };
+    try { it.setPointerCapture(e.pointerId); } catch (x) {}
+    it.onpointermove = function (ev) {
+      if (!drag) return;
+      if (!drag.moved && Math.hypot(ev.clientX - drag.sx, ev.clientY - drag.sy) < 6) return;
+      if (!drag.moved) { drag.moved = true; drag.ghost = mk('div', 'pzghost'); drag.ghost.innerHTML = '<svg viewBox="-22 -22 44 44">' + FOOD[id] + '</svg>'; document.body.appendChild(drag.ghost); }
+      drag.ghost.style.transform = 'translate(' + ev.clientX + 'px,' + ev.clientY + 'px)';
+    };
+    it.onpointerup = it.onpointercancel = function (ev) {
+      var d = drag; drag = null; it.onpointermove = it.onpointerup = it.onpointercancel = null; if (!d) return;
+      if (d.ghost) d.ghost.remove();
+      if (!stage) return;
+      if (!d.moved) {   /* a tap: it falls from the sky next to the panda */
+        var side = A.x > 180 ? -1 : 1; dropFood(id, A.x + side * rnd(55, 95), YMAX * .75, 0); return;
+      }
+      if (ev.type === 'pointercancel') return;
+      var r = stage.getBoundingClientRect();
+      if (ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom) { var q = pt(ev); dropFood(id, q.x, Math.min(YMAX, q.y - FSZ * .4), 0); }
+    };
   }
 
   /* leaving a lesson: the panda asks you to stay */

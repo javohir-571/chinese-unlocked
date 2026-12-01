@@ -47,7 +47,7 @@
     ring.innerHTML = '<circle class="bg" cx="32" cy="32" r="26"/><circle class="fg" cx="32" cy="32" r="26" transform="rotate(-90 32 32)" stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * (1 - frac)) + '"/><text x="32" y="37" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">' + (done ? '✓' : Math.round(frac * 100) + '%') + '</text>';
     card.append(ring, mk('div', 't', t2('dg')), mk('div', 'p', done ? t2('dg_done') : f(t2('dg_prog'), { a: m, b: G.m })));
     var rv = window.zhReviewCount ? window.zhReviewCount() : 0;
-    card.appendChild(mk('div', 's', f(t2('dg_week'), { n: week(G) }) + (rv ? ' · ' + f(t2('dg_review'), { n: rv }) : '')));
+    card.appendChild(mk('div', 's', f(t2('dg_week'), { n: week(G) })));   /* words to review: shown on the Review tile */
     var row = mk('div', 'dgl'), b1 = mk('button', '', '🎯 ' + t2('dg_change')), b2 = mk('button', '', '⏰ ' + t2('dg_rem'));
     b1.setAttribute('aria-pressed', String(open === 'goal')); b2.setAttribute('aria-pressed', String(open === 'rem'));
     b1.addEventListener('click', function () { open = open === 'goal' ? '' : 'goal'; paint(); });

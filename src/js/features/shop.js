@@ -211,7 +211,10 @@
   /* stars given (+n) or taken away (-n) by the owner in the admin panel (friends.js collects them).
      Kept in the real Store data as a purchase with a negative cost, under the grant's id, so it never counts twice.
      Never takes away more than the learner has. */
-  var S1 = { en: 'You received %n% stars!', ru: 'Вам начислено звёзд: %n%!', xen: 'A gift of %n% stars from Chinese Unlocked. Spend them in the Store!', xru: 'Подарок от Chinese Unlocked: %n% звёзд. Потратьте их в магазине!' };
+  var S1 = {
+    up: { en: 'You received %n% stars!', ru: 'Вам начислено звёзд: %n%!', xen: 'A gift of %n% stars from Chinese Unlocked. You now have %b% ⭐. Spend them in the Store!', xru: 'Подарок от Chinese Unlocked: %n% звёзд. Теперь у вас %b% ⭐. Потратьте их в магазине!' },
+    down: { en: '%n% stars were taken away', ru: 'Списано звёзд: %n%', xen: 'Chinese Unlocked changed your stars: −%n% ⭐. You now have %b% ⭐.', xru: 'Chinese Unlocked изменил ваши звёзды: −%n% ⭐. Теперь у вас %b% ⭐.' }
+  };
   function receiveGrant(id, n) {
     n = Math.round(+n || 0); if (!n) return;
     var o = null; try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
@@ -221,10 +224,17 @@
     o.b[k] = [Date.now(), 'stars', 0, -n];
     try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
     refresh();
-    if (n > 0) {
-      say2(f(S1[lang === 'ru' ? 'ru' : 'en'], { n: n }));
-      try { if (window.__zhNotify) __zhNotify({ id: k, go: 'shop', title: '⭐ ' + f(S1.en, { n: n }), titleRu: '⭐ ' + f(S1.ru, { n: n }), text: f(S1.xen, { n: n }), textRu: f(S1.xru, { n: n }) }); } catch (e) {}
-    }
+    try { if (window.zhStarsPaint) zhStarsPaint(); } catch (e) {}   /* the profile shows the new number straight away */
+    if (!n) return;
+    var T = n > 0 ? S1.up : S1.down, v = { n: Math.abs(n), b: realBalance().toLocaleString() };
+    say2((n > 0 ? '⭐ ' : '') + f(lang === 'ru' ? T.ru : T.en, v));
+    try { if (window.__zhNotify) __zhNotify({ id: k, go: 'profile', title: '⭐ ' + f(T.en, v), titleRu: '⭐ ' + f(T.ru, v), text: f(T.xen, v), textRu: f(T.xru, v) }); } catch (e) {}
+  }
+  /* star changes from the owner, newest first: [[time, n]] (for the profile's "recent" list) */
+  function grants() {
+    var o = null; try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} var b = (o && o.b) || {}, out = [];
+    Object.keys(b).forEach(function (k) { if (b[k][1] === 'stars' && b[k][3]) out.push([b[k][0], -b[k][3]]); });
+    return out.sort(function (x, y) { return y[0] - x[0]; });
   }
 
   /* ---------- buying hints from inside a lesson ---------- */
@@ -319,7 +329,7 @@
     el.appendChild(gc);
     window.scrollTo(0, y);
   }
-  function refresh() { paintBadge(); if (typeof current !== 'undefined' && current === 'shop') home(); try { if (window.zhPanda) zhPanda.paint(false); } catch (e) {} }
+  function refresh() { paintBadge(); if (typeof current !== 'undefined' && current === 'shop') home(); try { if (window.zhPanda) zhPanda.paint(false); } catch (e) {} try { if (window.zhStarsPaint) zhStarsPaint(); } catch (e) {} }
 
   /* menu entry */
   var mb = mk('button', 'lvhead ic-s'); mb.id = 'shBtn';
@@ -350,7 +360,7 @@
   }
   window.zhShop = {
     ITEMS: ITEMS, name: nm, count: function (i) { return count(i); }, ownedOf: ownedOf, buy: buy, use: use, feed: feed, balance: balance, spent: function () { return spent(load()); },
-    state: load, offerHints: offerHints, realBalance: realBalance, testOn: testOn, receive: receive, giftTo: giftTo, repairable: repairable, autoFreeze: autoFreeze, petName: petName, setPetName: setPetName, receiveGrant: receiveGrant
+    state: load, offerHints: offerHints, realBalance: realBalance, testOn: testOn, receive: receive, giftTo: giftTo, repairable: repairable, autoFreeze: autoFreeze, petName: petName, setPetName: setPetName, receiveGrant: receiveGrant, grants: grants, fmt: fmt
   };
   paintBadge();
   setInterval(paintBadge, 15000);

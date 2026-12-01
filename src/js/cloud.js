@@ -42,7 +42,7 @@
     ad_admins: 'Admins',
     ad_week: 'Active, 7 days',
     ad_lvl: 'Level',
-    ad_streak: 'Streak', ad_stars: 'Stars', ad_starsnow: 'Stars left after the Store',
+    ad_streak: 'Streak', ad_stars: 'Stars', ad_starsnow: 'Stars they have now', ad_starsall: 'Stars earned in total',
     ad_last: 'Last active',
     ad_status: 'Status',
     ad_never: 'never',
@@ -95,7 +95,7 @@
     ad_admins: 'Админы',
     ad_week: 'Активны за 7 дней',
     ad_lvl: 'Уровень',
-    ad_streak: 'Серия', ad_stars: 'Звёзды', ad_starsnow: 'Звёзд осталось после магазина',
+    ad_streak: 'Серия', ad_stars: 'Звёзды', ad_starsnow: 'Звёзд сейчас', ad_starsall: 'Всего заработано звёзд',
     ad_last: 'Последняя активность',
     ad_status: 'Статус',
     ad_never: 'никогда',
@@ -429,8 +429,8 @@
     if (!s || !s.L) { var ns = mk('p', 'kv', tr('ad_d_nostats')); ns.style.marginTop = '12px'; m.appendChild(ns); document.body.appendChild(ov); return; }
     var all = mk('div'); all.style.marginTop = '6px';
     all.append(
-      item(tr('ad_stars'), '⭐ ' + (s.stars || 0)),
       item(tr('ad_starsnow'), '⭐ ' + (s.starsNow != null ? s.starsNow : (s.stars || 0))),
+      item(tr('ad_starsall'), '⭐ ' + (s.stars || 0)),
       item(tr('ad_d_lessons'), s.ld + ' / ' + s.lt), item(tr('ad_d_lp'), s.lp + '%'), item(tr('ad_d_words'), String(s.words || 0)),
       item(tr('ad_d_time'), dur(s.secs)), item(tr('ad_d_days'), String(s.days || 0)), item(tr('ad_d_best'), String(s.best || 0)),
       item(tr('ad_d_pc'), String(s.pc || 0)), item(tr('ad_d_flaw'), String(s.fl || 0)));
@@ -679,7 +679,7 @@
         '   ·   ' + tr('ad_week') + ': ' + rows.filter(function (r) { return r.last > wk; }).length;
     }
     function toRow(id, x) {
-      return { id: id, name: x.name || '', email: x.email || '', status: (x.status === 'admin' || x.status === 'owner') ? x.status : 'student', level: x.level || 0, streak: x.streak || 0, last: tms(x.lastActive), created: tms(x.createdAt), stats: (x.stats && typeof x.stats === 'object') ? x.stats : null, stars: (x.stats && +x.stats.stars) || 0 };
+      return { id: id, name: x.name || '', email: x.email || '', status: (x.status === 'admin' || x.status === 'owner') ? x.status : 'student', level: x.level || 0, streak: x.streak || 0, last: tms(x.lastActive), created: tms(x.createdAt), stats: (x.stats && typeof x.stats === 'object') ? x.stats : null, stars: (x.stats && (x.stats.starsNow != null ? +x.stats.starsNow : +x.stats.stars)) || 0 };   /* what they have now */
     }
     function load() {
       msg.textContent = tr('ad_load'); list.textContent = '';

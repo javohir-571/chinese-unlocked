@@ -8,6 +8,10 @@
   var KEY = 'zh-stars';
   S2('st_ttl', 'Stars', 'Звёзды');
   S2('st_total', '%n% stars', 'Звёзд: %n%');
+  S2('st_have', 'You have %n% ⭐', 'У вас %n% ⭐');
+  S2('st_earned', 'Earned in total: %n% ⭐ · spend them in the Store', 'Всего заработано: %n% ⭐ · тратьте их в магазине');
+  S2('st_gift', 'From Chinese Unlocked', 'От Chinese Unlocked');
+  S2('st_taken', 'Changed by Chinese Unlocked', 'Изменено Chinese Unlocked');
   S2('st_recent', 'Recently earned', 'Недавно получено');
   S2('st_none', 'No stars yet. Finish a lesson to earn your first ones!', 'Звёзд пока нет. Пройдите урок, чтобы получить первые!');
   S2('st_how', 'How to earn stars', 'Как получать звёзды');
@@ -127,12 +131,18 @@
     if (typeof current === 'undefined' || current !== 'profile') return;
     var prof = document.getElementById('profile'); if (!prof) return;
     if (card.parentNode !== prof) prof.insertBefore(card, prof.firstChild);
-    var o = load(), t = total(o); card.textContent = '';
-    var big = mk('div', 'big'); big.append(mk('span', '', '⭐'), mk('div', '', f(t2('st_total'), { n: t.toLocaleString() }))); card.appendChild(big);
+    var o = load(), t = total(o), S = window.zhShop; card.textContent = '';
+    /* the big number is what the learner has now (the same as in the Store: earned − spent ± changes by the owner) */
+    var have = S ? S.fmt(S.balance()) : t.toLocaleString();
+    var big = mk('div', 'big'); big.append(mk('span', '', '⭐'), mk('div', '', f(t2('st_have'), { n: have }))); card.appendChild(big);
+    var sub = mk('p', 'kv', f(t2('st_earned'), { n: t.toLocaleString() })); sub.style.cssText = 'margin:4px 0 0;font-size:13px;cursor:pointer'; sub.addEventListener('click', function () { show('shop'); }); card.appendChild(sub);
     card.appendChild(mk('h4', '', t2('st_recent')));
-    if (!o.log.length) card.appendChild(mk('p', 'kv', t2('st_none')));
-    o.log.slice(0, 8).forEach(function (x) {
-      var r = mk('div', 'row'), when = new Date(x[0]); r.append(mk('span', '', label(x[1]) + ' · ' + when.toLocaleDateString()), mk('b', '', '+' + x[2] + ' ⭐')); card.appendChild(r);
+    var rows = o.log.map(function (x) { return [x[0], label(x[1]), x[2]]; });
+    if (S && S.grants) S.grants().forEach(function (g) { rows.push([g[0], t2(g[1] > 0 ? 'st_gift' : 'st_taken'), g[1]]); });
+    rows.sort(function (a, b) { return b[0] - a[0]; });
+    if (!rows.length) card.appendChild(mk('p', 'kv', t2('st_none')));
+    rows.slice(0, 8).forEach(function (x) {
+      var r = mk('div', 'row'), when = new Date(x[0]); r.append(mk('span', '', x[1] + ' · ' + when.toLocaleDateString()), mk('b', '', (x[2] > 0 ? '+' : '−') + Math.abs(x[2]) + ' ⭐')); card.appendChild(r);
     });
     var dt = document.createElement('details'), sm = document.createElement('summary'); sm.textContent = t2('st_how'); dt.appendChild(sm);
     var how = mk('div', 'how'), ru = lang === 'ru' ? 1 : 0;
@@ -149,4 +159,5 @@
   setInterval(function () { try { scan(); } catch (e) {} }, 15000);
   setTimeout(function () { try { scan(); } catch (e) {} }, 1500);
   window.zhStarsScan = scan;   /* used by tests */
+  window.zhStarsPaint = paintProfile;   /* the Store repaints the profile when the number of stars changes */
 })();
