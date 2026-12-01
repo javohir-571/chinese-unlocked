@@ -484,10 +484,21 @@
   /* ---------- the lesson screen: a path of bites ---------- */
   var css = document.createElement('style');
   css.textContent =
-    '.lnpath{position:relative;margin:10px auto 6px;max-width:340px}.lnpath svg.ln{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}' +
-    '.lnpath svg.ln path{fill:none;stroke:var(--line);stroke-width:10;stroke-linecap:round;stroke-dasharray:2 18}.lnpath svg.ln path.on{stroke:var(--seal);stroke-dasharray:none}' +
-    '.lndeco{position:absolute;top:50%;width:58px;height:58px;margin-top:-29px;transition:filter .6s,opacity .6s}.lndeco.l{left:4px}.lndeco.r{right:4px}.lndeco svg{width:100%;height:100%}.lndeco.dim{filter:grayscale(1);opacity:.35}.lndeco.bloom{animation:lnarrive .7s cubic-bezier(.3,1.6,.5,1)}' +
-    '.lnrow{position:relative;height:118px;display:flex;align-items:center}.lnrow .btst{position:absolute;left:50%;margin-left:-43px}' +
+    /* the path sits on its own painted landscape card (pathart.js), so the app background does not show through */
+    '.lnpath{position:relative;margin:12px auto 6px;max-width:420px;padding:' + ((window.zhPathArt && zhPathArt.TOP) || 150) + 'px 0 30px;border-radius:28px;overflow:hidden;background:#bddb9f;border:1px solid color-mix(in srgb,#5f8a46 35%,var(--line));box-shadow:0 18px 34px -22px rgba(40,60,30,.6),inset 0 0 0 4px rgba(255,255,255,.35)}' +
+    '.lnpath svg.lnbg{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}' +
+    '.lnpath svg.ln{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}' +
+    '.lnpath svg.ln path{fill:none;stroke-linecap:round}.lnpath svg.ln .edge{stroke:#b9a273;stroke-width:30;opacity:.55}.lnpath svg.ln .dirt{stroke:#ead9b2;stroke-width:24}' +
+    '.lnpath svg.ln .line{stroke:#cdb88a;stroke-width:6;stroke-dasharray:2 14}.lnpath svg.ln .line.on{stroke:var(--seal);stroke-width:9;stroke-dasharray:none}' +
+    '.lndeco{position:absolute;top:50%;width:140px;height:140px;margin-top:-80px;z-index:1;transition:filter .8s,opacity .8s;pointer-events:none}.lndeco.l{left:0}.lndeco.r{right:0}.lndeco svg{width:100%;height:100%;overflow:visible}' +
+    '.lndeco.dim{filter:saturate(.25) brightness(1.1);opacity:.78}.lnpath .btst.off{opacity:1;background:#f4efe3;color:#a89c84;border-color:#d8cdb4;box-shadow:0 5px 0 #c9bc9f}.lndeco.bloom{animation:lnarrive .8s cubic-bezier(.3,1.6,.5,1)}' +
+    '.lnrow{position:relative;height:118px;display:flex;align-items:center}.lnrow .btst{position:absolute;left:50%;margin-left:-43px;z-index:2}' +
+    '.lnpetal{animation:lnpetal 4s ease-in-out infinite}.lnglow{animation:lnglow 2.6s ease-in-out infinite}.lnkoi{transform-box:fill-box;transform-origin:50% 50%;animation:lnkoi 5s ease-in-out infinite}' +
+    '.lnswing{transform-box:fill-box;transform-origin:50% 0;animation:lnswing 3.2s ease-in-out infinite}.lnfall{animation:lnfall .9s linear infinite}.lncloud{animation:lncloud 26s ease-in-out infinite alternate}.lncloud.c2{animation-duration:38s}' +
+    '@keyframes lnpetal{0%{transform:translate(0,-10px);opacity:0}30%{opacity:1}100%{transform:translate(-8px,10px);opacity:0}}@keyframes lnglow{0%,100%{opacity:.75}50%{opacity:1}}' +
+    '@keyframes lnkoi{0%,100%{transform:translateX(0)}50%{transform:translateX(8px)}}@keyframes lnswing{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}' +
+    '@keyframes lnfall{to{stroke-dashoffset:-14}}@keyframes lncloud{from{transform:translateX(-16px)}to{transform:translateX(26px)}}' +
+    '@media (prefers-reduced-motion:reduce){.lnpetal,.lnglow,.lnkoi,.lnswing,.lnfall,.lncloud{animation:none}}' +
     '.btst{width:86px;height:86px;border-radius:50%;border:3px solid var(--line);background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;color:var(--muted);cursor:pointer;box-shadow:0 5px 0 var(--line);z-index:1}' +
     '.btst b{font-family:var(--serif);font-size:24px;line-height:1}.btst small{font-size:11px;margin-top:3px}' +
     '.btst.on{border-color:var(--seal);color:var(--seal);box-shadow:0 5px 0 color-mix(in srgb,var(--seal) 60%,black);animation:lnpulse 1.8s ease-in-out infinite}.btst.done{background:var(--seal);color:#fff;border-color:var(--seal);box-shadow:0 5px 0 color-mix(in srgb,var(--seal) 60%,black)}' +
@@ -528,17 +539,8 @@
     '@keyframes btpop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}.btpop{animation:btpop .35s cubic-bezier(.3,1.6,.5,1)}';
   document.head.appendChild(css);
 
-  /* little decorations along the path (free): they light up once you pass them */
-  var PDECO = [
-    '<path d="M28 4v8" stroke="#8a6a2e" stroke-width="2"/><ellipse cx="28" cy="26" rx="14" ry="13" fill="#d33a2c"/><rect x="20" y="11" width="16" height="4" rx="1" fill="#f2c04b"/><rect x="20" y="37" width="16" height="4" rx="1" fill="#f2c04b"/><path d="M28 16v20M21 18q-3 8 0 16M35 18q3 8 0 16" stroke="#a82a1f" stroke-width="1.3" fill="none"/><path d="M28 41v10" stroke="#f2c04b" stroke-width="2.5"/>',
-    '<path d="M18 54V10M30 54V20M41 54V28" stroke="#5f9e45" stroke-width="5"/><path d="M15 24h6M15 40h6M27 34h6M38 42h6" stroke="#3d7a2e" stroke-width="2"/><path d="M18 14q12-8 18-2q-9 5-18 2zM30 24q-12-7-17-1q9 5 17 1zM41 32q10-6 13 0q-7 4-13 0z" fill="#7cc35a"/>',
-    '<path d="M28 54V30Q28 22 20 16M28 34Q34 24 42 22" stroke="#6b4a33" stroke-width="4" fill="none" stroke-linecap="round"/><g fill="#f7b7cc"><circle cx="18" cy="14" r="9"/><circle cx="30" cy="9" r="10"/><circle cx="42" cy="19" r="9"/><circle cx="26" cy="22" r="7"/></g><g fill="#fbd3e0"><circle cx="22" cy="11" r="2.5"/><circle cx="38" cy="16" r="2.5"/></g>',
-    '<rect x="19" y="36" width="18" height="16" fill="#c0392b"/><rect x="22" y="20" width="12" height="14" fill="#c0392b"/><path d="M10 38Q28 32 46 38L42 33Q28 29 14 33Z" fill="#2f5d50"/><path d="M14 22Q28 16 42 22L38 18Q28 14 18 18Z" fill="#2f5d50"/><path d="M28 14V5" stroke="#f2c04b" stroke-width="2.5"/><circle cx="28" cy="5" r="2.5" fill="#f2c04b"/><rect x="25" y="43" width="6" height="9" rx="3" fill="#5b2a1e"/>',
-    '<path d="M6 46Q28 22 50 46" stroke="#c0392b" stroke-width="5" fill="none"/><path d="M10 46V54M46 46V54M18 36V46M38 36V46M28 33V46" stroke="#c0392b" stroke-width="3"/><path d="M6 46H50" stroke="#8a1f1c" stroke-width="2"/><ellipse cx="28" cy="54" rx="24" ry="3" fill="#7cc0e0"/>',
-    '<ellipse cx="28" cy="40" rx="24" ry="11" fill="#7cc0e0" stroke="#5aa3c6" stroke-width="2"/><path d="M16 40q5-4 10 0q-5 4-10 0zM26 40l5-4v8z" fill="#f08a24"/><path d="M34 36q4-3 8 0q-4 3-8 0zM42 36l4-3v6z" fill="#fff" opacity=".9"/><circle cx="40" cy="44" r="3.5" fill="#6aa84f"/>',
-    '<path d="M28 4L36 22H20ZM28 14L40 34H16ZM28 26L44 46H12Z" fill="#3f7d4e"/><rect x="25" y="46" width="6" height="8" fill="#6b4a33"/>',
-    '<path d="M28 4L40 18L28 32L16 18Z" fill="#d33a2c" stroke="#8a1f1c" stroke-width="1.5"/><path d="M28 4V32M16 18H40" stroke="#f2c04b" stroke-width="1.5"/><path d="M28 32Q24 40 30 46Q25 52 31 56" stroke="#8a6a2e" stroke-width="1.3" fill="none"/><path d="M29 40l-4 2 4 2zM30 50l-4 2 4 2z" fill="#f2c04b"/>'
-  ];
+  /* scenery beside the path (free, pathart.js): misty until you pass it, then it lights up */
+  function decoSvg(k) { var A = window.zhPathArt; if (!A) return ''; return '<svg viewBox="0 0 120 120" aria-hidden="true">' + A.ART[A.ORDER[k % A.ORDER.length]] + '</svg>'; }
   function lessonScreen(i) {
     var n = curLv, P = lessonPlan(n, i), p = prog(n, i, P), nb = P.bites.length, T = TOPS[n][i], ru = lang === 'ru';
     var host = window.topicEl; host.textContent = '';
@@ -548,6 +550,7 @@
     host.appendChild(c);
     /* the path */
     var path = mk('div', 'lnpath'), rows = [], doneB = p.b || 0, ckDone = !!p.c, anim = JUST && JUST.n === n && JUST.i === i ? JUST.b : -1; JUST = null;
+    if (window.zhPathArt) path.insertAdjacentHTML('afterbegin', zhPathArt.DEFS);   /* shared colours for the scenery */
     var xs = [0, 60, 0, -60], decos = [];
     for (var b = 0; b <= nb; b++) (function (b) {
       var isCk = b === nb, done = isCk ? ckDone : b < doneB, on = !done && (isCk ? doneB >= nb : b === doneB);
@@ -558,7 +561,7 @@
       st.addEventListener('click', function () { if (done || on || isAdm()) play(n, i, b); else say2(t2('ln_locked')); });
       if (anim >= 0 && b === anim + 1) { st.classList.remove('on'); st.classList.add('off'); }
       var dx = xs[b % 4], side = dx > 0 ? 'l' : dx < 0 ? 'r' : (b % 8 < 4 ? 'l' : 'r');
-      var dc = mk('div', 'lndeco ' + side + ((done || (isCk && ckDone)) && b !== anim ? '' : ' dim')); dc.innerHTML = '<svg viewBox="0 0 56 56" aria-hidden="true">' + PDECO[(b * 3 + i) % PDECO.length] + '</svg>';
+      var dc = mk('div', 'lndeco ' + side + ((done || (isCk && ckDone)) && b !== anim ? '' : ' dim')); dc.innerHTML = decoSvg(b * 3 + i + n);
       row.append(dc, st); path.appendChild(row); rows.push(st); decos.push(dc);
     })(b);
     host.appendChild(path);
@@ -566,11 +569,14 @@
     setTimeout(function () {
       var pr = path.getBoundingClientRect(), NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'ln');
       svg.setAttribute('viewBox', '0 0 ' + pr.width + ' ' + pr.height); path.insertBefore(svg, path.firstChild);
+      if (window.zhPathArt) path.insertAdjacentHTML('afterbegin', zhPathArt.background(Math.round(pr.width), Math.round(pr.height), n * 131 + i * 17 + 7));
+      var gE = document.createElementNS(NS, 'g'), gD = document.createElementNS(NS, 'g'), gL = document.createElementNS(NS, 'g'); svg.append(gE, gD, gL);   /* trail edge, dirt trail, line on top */
       for (var k = 0; k < rows.length - 1; k++) {
         var a = rows[k].getBoundingClientRect(), z = rows[k + 1].getBoundingClientRect();
         var x1 = a.left + a.width / 2 - pr.left, y1 = a.top + a.height / 2 - pr.top, x2 = z.left + z.width / 2 - pr.left, y2 = z.top + z.height / 2 - pr.top;
         var pth = document.createElementNS(NS, 'path'); pth.setAttribute('d', 'M' + x1 + ' ' + y1 + ' C ' + x1 + ' ' + (y1 + 50) + ', ' + x2 + ' ' + (y2 - 50) + ', ' + x2 + ' ' + y2);
-        var lit = k < doneB; if (lit) pth.setAttribute('class', 'on'); svg.appendChild(pth);
+        var lit = k < doneB; pth.setAttribute('class', 'line' + (lit ? ' on' : ''));
+        var e1 = pth.cloneNode(); e1.setAttribute('class', 'edge'); gE.appendChild(e1); var e2 = pth.cloneNode(); e2.setAttribute('class', 'dirt'); gD.appendChild(e2); gL.appendChild(pth);
         if (k === anim) {   /* just finished this bite: draw the path to the next stamp */
           var Lh = pth.getTotalLength(); pth.style.strokeDasharray = Lh; pth.style.strokeDashoffset = Lh;
           (function (pth, nextSt, next) {
