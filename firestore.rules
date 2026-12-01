@@ -24,6 +24,19 @@ service cloud.firestore {
     match /progress/{uid} {
       allow read, write: if signedIn() && request.auth.uid == uid;
     }
+    /* gifts between friends (Store): waits in gifts/{recipient email, lower case}/in/{id} until the recipient collects it.
+       Anyone signed in may send one (only as themselves, only known items); only the recipient can read or delete it. */
+    match /gifts/{email}/in/{id} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['from','fromName','item','t'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.item in ['freeze']
+        && request.resource.data.fromName is string && request.resource.data.fromName.size() <= 60
+        && request.resource.data.t is number
+        && email.size() <= 120 && email == email.lower()
+        && email != request.auth.token.get('email', '').lower();
+      allow read, delete: if signedIn() && request.auth.token.get('email', '') != '' && request.auth.token.get('email', '').lower() == email;
+    }
     match /announcements/{id} {
       allow read: if true;
       allow create: if isStaff()

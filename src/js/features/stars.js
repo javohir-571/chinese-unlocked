@@ -58,6 +58,7 @@
   }
   function announce(list) {
     if (!list.length) return;
+    try { if (window.zhPanda) zhPanda.cheer(); } catch (e) {}   /* the panda celebrates every new star */
     var sum = list.reduce(function (a, x) { return a + x[1]; }, 0);
     try { say2(list.length === 1 ? f(t2('st_toast'), { n: sum, t: label(list[0][0]) }) : f(t2('st_toastm'), { n: sum })); } catch (e) {}
     paintProfile();

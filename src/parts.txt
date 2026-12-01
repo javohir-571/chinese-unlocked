@@ -1,4 +1,4 @@
-# Learn Chinese: source parts of index.html, in build order.
+# Chinese Unlocked: source parts of index.html, in build order.
 # build.ps1 joins these files byte-for-byte into index.html (nothing is added or changed).
 # Edit the files below, never index.html directly. Then run:  powershell -File build.ps1
 page/01-head.html
@@ -44,6 +44,8 @@ js/features/goal.js
 js/features/dialogues.js
 js/features/lessons.js
 js/features/stars.js
+js/features/shop.js
+js/features/panda.js
 page/06c-features-close.html
 vendor/firebase-sdk.html
 page/07-firebase-config.html

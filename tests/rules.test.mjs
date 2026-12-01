@@ -124,6 +124,33 @@ test('announcements must have text and stay within the size limits', async () =>
 });
 
 /* ---- anything else is closed ---- */
+/* ---- gifts ---- */
+const asMail = (uid, email) => env.authenticatedContext(uid, { email }).firestore();
+const gift = (extra = {}) => ({ from: STU, fromName: 'A', item: 'freeze', t: Date.now(), ...extra });
+test('a signed-in learner can send a streak freeze to a friend’s email', async () => {
+  await assertSucceeds(setDoc(doc(asMail(STU, 'a@example.com'), 'gifts', 'friend@gmail.com', 'in', 'g1'), gift()));
+});
+test('gifts cannot be sent signed out, in someone else’s name, with unknown items or extra fields, or to yourself', async () => {
+  await assertFails(setDoc(doc(anon(), 'gifts', 'friend@gmail.com', 'in', 'g1'), gift()));
+  await assertFails(setDoc(doc(asMail(STU, 'a@example.com'), 'gifts', 'friend@gmail.com', 'in', 'g1'), gift({ from: STU2 })));
+  await assertFails(setDoc(doc(asMail(STU, 'a@example.com'), 'gifts', 'friend@gmail.com', 'in', 'g1'), gift({ item: 'stars' })));
+  await assertFails(setDoc(doc(asMail(STU, 'a@example.com'), 'gifts', 'friend@gmail.com', 'in', 'g1'), gift({ amount: 1000 })));
+  await assertFails(setDoc(doc(asMail(STU, 'a@example.com'), 'gifts', 'a@example.com', 'in', 'g1'), gift()));
+  await assertFails(setDoc(doc(asMail(STU, 'a@example.com'), 'gifts', 'Friend@Gmail.com', 'in', 'g1'), gift()));
+});
+test('only the recipient can read and delete their gifts; the sender, admins and the owner cannot', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => { await setDoc(doc(ctx.firestore(), 'gifts', 'friend@gmail.com', 'in', 'g1'), gift()); });
+  await assertSucceeds(getDocs(collection(asMail(STU2, 'friend@gmail.com'), 'gifts', 'friend@gmail.com', 'in')));
+  await assertFails(getDocs(collection(asMail(STU, 'a@example.com'), 'gifts', 'friend@gmail.com', 'in')));
+  await assertFails(getDocs(collection(asMail(OWNER, 'owner@example.com'), 'gifts', 'friend@gmail.com', 'in')));
+  await assertFails(deleteDoc(doc(asMail(STU, 'a@example.com'), 'gifts', 'friend@gmail.com', 'in', 'g1')));
+  await assertSucceeds(deleteDoc(doc(asMail(STU2, 'friend@gmail.com'), 'gifts', 'friend@gmail.com', 'in', 'g1')));
+});
+test('a gift cannot be changed after it is sent', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => { await setDoc(doc(ctx.firestore(), 'gifts', 'friend@gmail.com', 'in', 'g1'), gift()); });
+  await assertFails(setDoc(doc(asMail(STU, 'a@example.com'), 'gifts', 'friend@gmail.com', 'in', 'g1'), gift({ fromName: 'B' })));
+  await assertFails(updateDoc(doc(asMail(STU2, 'friend@gmail.com'), 'gifts', 'friend@gmail.com', 'in', 'g1'), { item: 'freeze', t: 1 }));
+});
 test('other collections are closed', async () => {
   await assertFails(setDoc(doc(as(OWNER), 'secrets', 'x'), { a: 1 }));
   await assertFails(getDoc(doc(as(OWNER), 'secrets', 'x')));

@@ -41,10 +41,11 @@
   function addD(d, n) { var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
   function dayRec(k) { return ACT.d[k] || (ACT.d[k] = { a: 0, s: 0 }); }
   function hit(k) { var x = ACT.d[k]; return !!(x && x.a > 0); }
-  function streakAt(k) { var n = 0, d = pkey(k); while (hit(dkey(d))) { n++; d = addD(d, -1); } return n; }
+  function kept(k) { var x = ACT.d[k]; return !!(x && (x.a > 0 || x.f > 0)); }   /* active, or saved by a streak freeze / repair (f) */
+  function streakAt(k) { var n = 0, d = pkey(k); while (kept(dkey(d))) { n++; d = addD(d, -1); } return n; }
   function streakNow() { var t0 = new Date(), tk = dkey(t0), r = hit(tk); return { reached: r, n: r ? streakAt(tk) : streakAt(dkey(addD(t0, -1))) }; }
   function bestStreak() {
-    var ks = Object.keys(ACT.d).filter(hit).sort(), best = 0, run = 0, prev = null;
+    var ks = Object.keys(ACT.d).filter(kept).sort(), best = 0, run = 0, prev = null;
     ks.forEach(function (k) { run = (prev && dkey(addD(pkey(prev), 1)) === k) ? run + 1 : 1; if (run > best) best = run; prev = k; });
     return best;
   }
@@ -357,6 +358,6 @@
   };
   var _apply11 = applyLang;
   paintStreak(false);
-  window.__zh = { ACT: ACT, streakNow: streakNow, bestStreak: bestStreak, dkey: dkey, addD: addD, pyTok: pyTok, pyBuild: pyBuild, toneOK: toneOK, prPool: prPool, setMode: function (m) { PR = { mode: m, pool: prPool(m), asked: 0, ok: 0, run: 0, best: 0, token: 0, locked: false, last: null }; return PR.pool.length; }, mk: function () { return prMake(); }, paintStreak: paintStreak };
+  window.__zh = { ACT: ACT, streakNow: streakNow, bestStreak: bestStreak, kept: kept, saveAct: saveAct, paintStreak: paintStreak, dkey: dkey, addD: addD, pyTok: pyTok, pyBuild: pyBuild, toneOK: toneOK, prPool: prPool, setMode: function (m) { PR = { mode: m, pool: prPool(m), asked: 0, ok: 0, run: 0, best: 0, token: 0, locked: false, last: null }; return PR.pool.length; }, mk: function () { return prMake(); }, paintStreak: paintStreak };
 })();
 

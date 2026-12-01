@@ -226,13 +226,13 @@
   function openCert(a) {
     var p = loadProfile() || {}, ri = RU_() ? 1 : 0, body = $('certBody'), when = AS.got[a.id] || Date.now();
     body.textContent = '';
-    var cert = mk('div', 'cert'), cin = mk('div', 'cin'), top = mk('div', 'c-top'); top.innerHTML = '中<i>文</i> · LEARN CHINESE';
+    var cert = mk('div', 'cert'), cin = mk('div', 'cin'), top = mk('div', 'c-top'); top.innerHTML = '中<i>文</i> · CHINESE UNLOCKED';
     var seal = mk('div', 'c-seal' + (a.lv ? ' lv' : ''));
     if (a.lv) { seal.append(document.createTextNode('HSK'), mk('small', '', String(a.lv))); } else seal.textContent = a.ico;
     var line1 = a.lv ? tr('c_lv', a.lv) + ' ' + exam(a.lv) + '%.' : tr('c_ac');
     cin.append(top, mk('div', 'c-h', tr('c_cert')), mk('div', 'c-sub', a.lv ? tr('c_of_c') : tr('c_of_a')), mk('p', 'c-p', tr('c_this')), mk('div', 'c-name', p.name || '—'), mk('p', 'c-p', line1));
     if (!a.lv) { cin.appendChild(mk('div', 'c-title', '“' + a.t[ri] + '”')); cin.appendChild(mk('p', 'c-p', a.d[ri])); } else cin.appendChild(mk('div', 'c-title', a.t[ri]));
-    var foot = mk('div', 'c-foot'); foot.append(mk('span', '', fdate(when)), mk('span', '', 'Learn Chinese'));
+    var foot = mk('div', 'c-foot'); foot.append(mk('span', '', fdate(when)), mk('span', '', 'Chinese Unlocked'));
     cin.append(seal, foot); cert.appendChild(cin); body.appendChild(cert);
     modal('certModal', true);
   }

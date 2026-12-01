@@ -3,7 +3,7 @@
   var CFG = window.FIREBASE_CONFIG, F = window.__fb;
   if (!CFG || !F) return;
 
-  var OBJ_KEYS = ['zh-learned', 'zh-passed', 'zh-prog', 'zh-act', 'zh-ach', 'zh-notes', 'zh-profile', 'zh-tests', 'zh-srs', 'zh-goal', 'zh-stars'];
+  var OBJ_KEYS = ['zh-learned', 'zh-passed', 'zh-prog', 'zh-act', 'zh-ach', 'zh-notes', 'zh-profile', 'zh-tests', 'zh-srs', 'zh-goal', 'zh-stars', 'zh-shop'];
   var TXT_KEYS = ['zh-lang', 'zh-theme'];
   var ALL_KEYS = OBJ_KEYS.concat(TXT_KEYS);
 
@@ -22,7 +22,7 @@
     pv_l4: 'the time you were last active',
     pv_l5: 'a copy of your progress (learned words, passed levels, notes, settings)',
     pv_l6: 'your learning statistics (lessons finished, time spent in the app, words learned, achievements, stars, exam results)',
-    pv_who: 'Only you can see your progress copy and notes. The app owner and admins can see the rest of this list (not your notes); only the owner can change your status. It is not sold or shared with anyone else. Google handles the sign-in, and the app never sees your Google password.',
+    pv_who: 'Only you can see your progress copy and notes. The app owner and admins can see the rest of this list (not your notes); only the owner can change your status. It is not sold or shared with anyone else. Google handles the sign-in, and the app never sees your Google password. If you send a gift from the Store, your name and the friend’s email are kept only until your friend collects it.',
     ad_num: '#', ad_export: 'Download Excel table', ad_ann: 'Announcements', ad_ann_new: 'New announcement', ad_ann_title: 'Title', ad_ann_text: 'Message',
     ad_ann_ru: 'Russian version (optional)', ad_ann_save: 'Publish', ad_ann_upd: 'Save changes', ad_ann_edit: 'Edit', ad_ann_del: 'Delete',
     ad_ann_delq: 'Delete this announcement for everyone?', ad_ann_empty: 'No announcements yet.', ad_ann_need: 'Please write a message.', ad_ann_edited: 'edited',
@@ -42,7 +42,7 @@
     ad_admins: 'Admins',
     ad_week: 'Active, 7 days',
     ad_lvl: 'Level',
-    ad_streak: 'Streak', ad_stars: 'Stars',
+    ad_streak: 'Streak', ad_stars: 'Stars', ad_starsnow: 'Stars left after the Store',
     ad_last: 'Last active',
     ad_status: 'Status',
     ad_never: 'never',
@@ -75,7 +75,7 @@
     pv_l4: 'время последней активности',
     pv_l5: 'копию вашего прогресса (выученные слова, пройденные уровни, заметки, настройки)',
     pv_l6: 'ваша статистика обучения (пройденные уроки, время в приложении, выученные слова, достижения, звёзды, результаты экзаменов)',
-    pv_who: 'Копию прогресса и заметки видите только вы. Владелец и админы приложения видят остальные данные из списка (но не ваши заметки); менять ваш статус может только владелец. Их не продают и не передают другим. Вход выполняет Google, приложение не видит ваш пароль от Google.',
+    pv_who: 'Копию прогресса и заметки видите только вы. Владелец и админы приложения видят остальные данные из списка (но не ваши заметки); менять ваш статус может только владелец. Их не продают и не передают другим. Вход выполняет Google, приложение не видит ваш пароль от Google. Если вы отправите подарок из магазина, ваше имя и почта друга хранятся, только пока друг его не получит.',
     ad_num: '№', ad_export: 'Скачать таблицу Excel', ad_ann: 'Объявления', ad_ann_new: 'Новое объявление', ad_ann_title: 'Заголовок', ad_ann_text: 'Сообщение',
     ad_ann_ru: 'Русская версия (по желанию)', ad_ann_save: 'Опубликовать', ad_ann_upd: 'Сохранить', ad_ann_edit: 'Изменить', ad_ann_del: 'Удалить',
     ad_ann_delq: 'Удалить это объявление для всех?', ad_ann_empty: 'Объявлений пока нет.', ad_ann_need: 'Напишите сообщение.', ad_ann_edited: 'изменено',
@@ -95,7 +95,7 @@
     ad_admins: 'Админы',
     ad_week: 'Активны за 7 дней',
     ad_lvl: 'Уровень',
-    ad_streak: 'Серия', ad_stars: 'Звёзды',
+    ad_streak: 'Серия', ad_stars: 'Звёзды', ad_starsnow: 'Звёзд осталось после магазина',
     ad_last: 'Последняя активность',
     ad_status: 'Статус',
     ad_never: 'никогда',
@@ -244,7 +244,7 @@
       var tries = +(sessionStorage.getItem('zh-cloud-rl') || 0);
       if (changed && tries < 3) {
         try { sessionStorage.setItem('zh-cloud-rl', String(tries + 1)); } catch (e) {}
-        setTimeout(function () { location.reload(); }, 150);
+        reloading = true; setTimeout(function () { location.reload(); }, 150);
         return;
       }
       setTimeout(function () { try { sessionStorage.removeItem('zh-cloud-rl'); } catch (e) {} }, 8000);
@@ -252,7 +252,7 @@
       return upload().then(function () { return saveSummary(false).catch(function () {}); });
     }).then(function () {
       if (!timer) timer = setInterval(upload, 15000);
-      paint();
+      paint(); if (!reloading) setTimeout(collectGifts, 1500);
     }).catch(function (e) {
       console.warn('cloud start', e); offline = true; paint(); ready = false;
       if (!timer) timer = setInterval(upload, 15000);
@@ -395,6 +395,7 @@
     var all = mk('div'); all.style.marginTop = '6px';
     all.append(
       item(tr('ad_stars'), '⭐ ' + (s.stars || 0)),
+      item(tr('ad_starsnow'), '⭐ ' + (s.starsNow != null ? s.starsNow : (s.stars || 0))),
       item(tr('ad_d_lessons'), s.ld + ' / ' + s.lt), item(tr('ad_d_lp'), s.lp + '%'), item(tr('ad_d_words'), String(s.words || 0)),
       item(tr('ad_d_time'), dur(s.secs)), item(tr('ad_d_days'), String(s.days || 0)), item(tr('ad_d_best'), String(s.best || 0)),
       item(tr('ad_d_pc'), String(s.pc || 0)), item(tr('ad_d_flaw'), String(s.fl || 0)));
@@ -675,6 +676,31 @@
   applyLang = function () { _al.apply(this, arguments); paint(); };
   var _sh = show;
   show = function (v) { _sh(v); if (v === 'profile') paint(); };
+
+  /* ---------- gifts between friends (Store) ----------
+     A gift waits in gifts/{recipient's email}/in/{id} until the recipient opens the app; then it is added to their
+     Store items and deleted. Only the recipient can read or delete it; the sender can only create it. */
+  function myEmail() { return ((user && user.email) || '').toLowerCase(); }
+  var reloading = false;
+  function collectGifts() {
+    var e = myEmail(); if (!e || reloading || !window.zhShop) return;
+    F.getDocs(F.collection(db, 'gifts', e, 'in')).then(function (qs) {
+      qs.forEach(function (d) {
+        var x = d.data() || {};
+        try { window.zhShop.receive(d.id, x.item, x.fromName); } catch (er) { return; }   /* keep the gift if it could not be added */
+        F.deleteDoc(F.doc(db, 'gifts', e, 'in', d.id)).catch(function () {});
+      });
+    }).catch(function (er) { console.warn('gifts', er); });
+  }
+  setInterval(function () { if (user && ready) collectGifts(); }, 10 * 60e3);
+  window.__zhGift = {
+    me: myEmail,
+    send: function (to, item) {
+      if (!user) return Promise.reject(new Error('signed out'));
+      var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      return F.setDoc(F.doc(db, 'gifts', to, 'in', id), { from: user.uid, fromName: String(myName() || '').slice(0, 60), item: item, t: Date.now() });
+    }
+  };
 
   /* let the rest of the app know who is signed in (used by the sign-in locks in the "gate" script) */
   window.__zhUser = function () { return !!user; };

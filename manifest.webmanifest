@@ -1,6 +1,6 @@
 {
-  "name": "Learn Chinese",
-  "short_name": "Learn Chinese",
+  "name": "Chinese Unlocked",
+  "short_name": "Chinese Unlocked",
   "description": "Learn Mandarin Chinese: HSK 1-6 words, lessons, tests and stroke order.",
   "start_url": "./",
   "scope": "./",

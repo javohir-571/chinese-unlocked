@@ -18,7 +18,7 @@
   S2('dg_rem_d', 'Choose a time. Your phone’s calendar will remind you every day.', 'Выберите время. Календарь телефона будет напоминать вам каждый день.');
   S2('dg_rem_add', 'Add to my calendar', 'Добавить в мой календарь');
   S2('dg_rem_ok', 'Open the downloaded file and tap “Add” to save the daily reminder in your calendar.', 'Откройте скачанный файл и нажмите «Добавить», чтобы сохранить напоминание в календаре.');
-  S2('dg_rem_ttl', 'Learn Chinese: %n% min practice', 'Китайский: %n% мин практики');
+  S2('dg_rem_ttl', 'Chinese Unlocked: %n% min practice', 'Chinese Unlocked: %n% мин практики');
   S2('dg_rem_msg', 'Time to learn Chinese!', 'Время учить китайский!');
   S2('dg_review', 'Words to review: %n%', 'Слов к повторению: %n%');
   function f(s, o) { return s.replace(/%(\w+)%/g, function (_, k) { return o[k]; }); }   /* %n% placeholders: tr() would eat {n} */
@@ -70,7 +70,7 @@
     var hm = (G.t || '19:00').split(':'), d = new Date(); d.setHours(+hm[0] || 19, +hm[1] || 0, 0, 0); if (d < new Date()) d.setDate(d.getDate() + 1);
     function stamp(x, utc) { return utc ? x.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '') : x.getFullYear() + p2(x.getMonth() + 1) + p2(x.getDate()) + 'T' + p2(x.getHours()) + p2(x.getMinutes()) + '00'; }
     var url = location.origin + location.pathname;
-    var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Learn Chinese//Daily reminder//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+    var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Chinese Unlocked//Daily reminder//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
       'UID:learn-chinese-daily-' + Date.now() + '@' + location.hostname, 'DTSTAMP:' + stamp(new Date(), true), 'DTSTART:' + stamp(d), 'DURATION:PT' + G.m + 'M', 'RRULE:FREQ=DAILY',
       'SUMMARY:' + f(t2('dg_rem_ttl'), { n: G.m }), 'DESCRIPTION:' + url, 'URL:' + url,
       'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:' + t2('dg_rem_msg'), 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
