@@ -1,7 +1,7 @@
 # Chinese Unlocked – notes for working on this project
 
 Live site: https://javohir-571.github.io/chinese-unlocked/ (GitHub Pages, repo `javohir-571/chinese-unlocked`, branch `main`, repo root is served).
-The old address /learn-chinese/ is a separate tiny repo `javohir-571/learn-chinese` (local copy D:Claudeearn-chinese-redirect) that only forwards there and switches off the old offline helper; keep it.
+The old address /learn-chinese/ is a separate tiny repo `javohir-571/learn-chinese` (local copy `D:\Claude\learn-chinese-redirect`) that only forwards there and switches off the old offline helper; keep it.
 The owner is not a developer: explain in plain words, free services only, English **and** Russian for every new text,
 test in a real browser before saying something is done, ask before risky changes (data format, Firestore rules, anything
 that could lose progress). The AI tutor "Lao Shi" stays off.
