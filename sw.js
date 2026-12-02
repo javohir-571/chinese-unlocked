@@ -1,6 +1,6 @@
 /* Chinese Unlocked: offline helper. Bump VERSION when data or audio files change. */
 var VERSION = 'v1';
-var CORE = 'lc-core-' + VERSION, BIG = 'lc-big-' + VERSION;
+var CORE = 'cu-core-' + VERSION, BIG = 'cu-big-' + VERSION;   /* 'lc-' caches are from before the rename and get removed */
 var PRECACHE_SMALL = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 var PRECACHE_BIG = ['data/db.bin?v=1', 'data/sk.bin?v=1', 'data/sl.bin?v=1', 'data/ex.bin?v=1'];
 
@@ -14,7 +14,7 @@ self.addEventListener('install', function (e) {
 
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k.indexOf('lc-') === 0 && k !== CORE && k !== BIG; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(keys.filter(function (k) { return (k.indexOf('lc-') === 0 || k.indexOf('cu-') === 0) && k !== CORE && k !== BIG; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 
