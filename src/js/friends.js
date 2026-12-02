@@ -27,7 +27,7 @@
   S2('fr_add_ph', 'Friend code, e.g. K7M2QP9X', 'Код друга, напр. K7M2QP9X');
   S2('fr_add_btn', 'Add', 'Добавить');
   S2('fr_list', 'Your friends (%n%)', 'Ваши друзья (%n%)');
-  S2('fr_none', 'No friends yet. Share your invite link!', 'Друзей пока нет. Поделитесь ссылкой-приглашением!');
+  S2('fr_none', 'No friends yet.', 'Друзей пока нет.');
   S2('fr_load', 'Loading…', 'Загрузка…');
   S2('fr_fail', 'Could not load. Check your connection.', 'Не удалось загрузить. Проверьте соединение.');
   S2('fr_bad', 'No one has this code. Check it and try again.', 'Такого кода нет. Проверьте и попробуйте снова.');
@@ -261,7 +261,7 @@
       el.append(c0, sb); return;
     }
     var c = mk('div', 'tcard'), code = mk('div', 'frcode', '········');
-    c.append(mk('span', 'tem', '👥'), mk('h3', 'sec', t2('fr_code')), code, mk('div', 'bub', t2('fr_code_d')));
+    c.append(mk('span', 'tem', '👥'), mk('h3', 'sec', t2('fr_code')), code);
     var bt = mk('div', 'frbtns'), b1 = mk('button', '', t2('fr_share')), b2 = mk('button', '', t2('fr_copy'));
     b1.addEventListener('click', share); b2.addEventListener('click', function () { if (myCode) copy(myCode); }); bt.append(b1, b2); c.appendChild(bt);
     el.appendChild(c);

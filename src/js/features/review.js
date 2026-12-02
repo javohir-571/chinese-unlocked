@@ -10,7 +10,7 @@
   S2('rv_d', 'Words come back just before you would forget them.', 'Слова возвращаются как раз перед тем, как вы бы их забыли.');
   S2('rv_due', '%n% words to review', 'Слов к повторению: %n%');
   S2('rv_none', 'Nothing to review right now.', 'Сейчас повторять нечего.');
-  S2('rv_empty', 'Your review deck is empty. Start a lesson or mark words as learned, and they will appear here.', 'Колода для повторения пуста. Начните урок или отметьте слова как выученные — они появятся здесь.');
+  S2('rv_empty', 'Nothing to review yet.', 'Пока нечего повторять.');
   S2('rv_start', 'Start review', 'Начать повторение');
   S2('rv_show', 'Show answer', 'Показать ответ');
   S2('rv_q', 'Do you remember this word?', 'Помните это слово?');
@@ -84,7 +84,7 @@
   function home() {
     el.textContent = '';
     var S = load(), met = metWords(), q = queue(), known = met.filter(function (w) { return S[w] && S[w].i >= 21; }).length;
-    var c = mk('div', 'tcard'); c.append(mk('span', 'tem', '🔁'), mk('h3', 'sec', t2('rv_ttl')), mk('div', 'bub', t2('rv_d')));
+    var c = mk('div', 'tcard'); c.append(mk('span', 'tem', '🔁'), mk('h3', 'sec', t2('rv_ttl')));
     if (!met.length) { c.appendChild(mk('div', 'bub', t2('rv_empty'))); el.appendChild(c); return; }
     c.appendChild(mk('p', 'qt', q.length ? f(t2('rv_due'), { n: q.length }) : t2('rv_none')));
     c.appendChild(mk('p', 'rvq', f(t2('rv_stats'), { a: met.length, b: known })));

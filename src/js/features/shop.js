@@ -35,7 +35,7 @@
   S2('sh_show', 'Show', 'Поставить');
   S2('sh_free', 'Free', 'Бесплатно');
   S2('sh_repair_no', 'Your streak is fine. Repair appears here if you miss 1–2 days without a freeze.', 'С серией всё в порядке. Ремонт появится здесь, если вы пропустите 1–2 дня без заморозки.');
-  S2('sh_repair_yes', 'Your %n%-day streak broke. Repair it before it is too late!', 'Ваша серия из %n% дн. прервалась. Восстановите её, пока не поздно!');
+  S2('sh_repair_yes', 'Bring back your %n%-day streak', 'Верните серию: %n% дн.');
   S2('sh_repaired', 'Streak repaired! 🔥', 'Серия восстановлена! 🔥');
   S2('sh_froze', '🧊 A streak freeze saved your %n%-day streak!', '🧊 Заморозка сохранила вашу серию из %n% дн.!');
   S2('sh_hints_out', 'You have no hints left', 'Подсказки закончились');
@@ -50,10 +50,10 @@
   S2('sh_pd_new', '🐼 New: adopt your own pet panda!', '🐼 Новинка: заведите свою панду!');
   S2('sh_menu', 'Store', 'Магазин');
   S2('sh_test', '🧪 Test mode (owner only)', '🧪 Тестовый режим (только владелец)');
-  S2('sh_test_d', 'Infinite stars in the Store to try everything. When you turn it off, your real stars come back and everything bought in test mode disappears.', 'Бесконечные звёзды в магазине, чтобы всё попробовать. Когда выключите, ваши настоящие звёзды вернутся, а всё купленное в тестовом режиме исчезнет.');
+  S2('sh_test_d', 'Infinite stars for testing. Turn off to undo everything.', 'Бесконечные звёзды для проверки. Выключите, чтобы всё отменить.');
   S2('sh_test_on', '🧪 Test mode is on: infinite stars.', '🧪 Тестовый режим включён: бесконечные звёзды.');
   S2('sh_test_off', 'Test mode is off. Your real stars and items are back.', 'Тестовый режим выключен. Ваши настоящие звёзды и покупки вернулись.');
-  S2('sh_test_bar', '🧪 Test mode: infinite stars. Turn it off in Settings to get everything back as it was.', '🧪 Тестовый режим: бесконечные звёзды. Выключите его в настройках, чтобы всё вернулось как было.');
+  S2('sh_test_bar', '🧪 Test mode', '🧪 Тестовый режим');
   S2('sh_test_gift', 'Gifts are off in test mode.', 'В тестовом режиме подарки отключены.');
 
   /* catalogue: price, group, names, descriptions */
@@ -72,7 +72,7 @@
     straw: { p: 150, g: 'wear', slot: 'hat', n: ['Bamboo hat', 'Бамбуковая шляпа'] },
     lion: { p: 300, g: 'wear', slot: 'hat', n: ['Lion dance hat', 'Шапка танца льва'] },
     crown: { p: 500, g: 'wear', slot: 'hat', n: ['Golden crown', 'Золотая корона'] },
-    doppi: { p: 250, g: 'wear', slot: 'hat', n: ['Uzbek doppi', 'Узбекская доппи'] },
+    doppi: { p: 150, g: 'wear', slot: 'hat', n: ['Uzbek doppi', 'Узбекская доппи'] },
     glasses: { p: 120, g: 'wear', slot: 'eyes', n: ['Round glasses', 'Круглые очки'] },
     shades: { p: 180, g: 'wear', slot: 'eyes', n: ['Sunglasses', 'Солнечные очки'] },
     bow: { p: 100, g: 'wear', slot: 'ear', n: ['Pink bow', 'Розовый бант'] },
@@ -297,8 +297,9 @@
   function itemCard(id, wide) {
     var it = ITEMS[id], o = load(), item = it.gives || it.id || id, have = count(item, o), c = mk('div', 'shit' + (wide ? ' wide' : ''));
     if (it.g === 'food' || it.g === 'wear' || it.g === 'house' || it.g === 'deco' || id === 'panda') c.appendChild(preview(id)); else c.appendChild(mk('div', 'ic', it.ic));
-    var tx = mk('div', 'tx'); tx.appendChild(mk('b', '', nm(id))); if (it.d) tx.appendChild(mk('small', '', it.d[lang === 'ru' ? 1 : 0]));
-    if ((it.g === 'streak' && id !== 'repair') || it.g === 'lessons' || it.g === 'food') tx.appendChild(mk('div', 'have', f(t2('sh_have'), { n: have + (it.max ? ' / ' + it.max : '') })));
+    /* little text: the name, and how many you have (only when you have some) */
+    var tx = mk('div', 'tx'); tx.appendChild(mk('b', '', nm(id)));
+    if (have && ((it.g === 'streak' && id !== 'repair') || it.g === 'lessons' || it.g === 'food')) tx.appendChild(mk('div', 'have', f(t2('sh_have'), { n: have + (it.max ? ' / ' + it.max : '') })));
     c.appendChild(tx);
     var b = mk('button', 'shbuy'), bal = balance();
     if ((it.g === 'wear' || it.g === 'house' || it.g === 'deco' || id === 'panda') && have) {
@@ -319,7 +320,7 @@
   function grid(ids) { var g = mk('div', 'shgrid'); ids.forEach(function (id) { g.appendChild(itemCard(id)); }); return g; }
   function home() {
     var y = window.scrollY; el.textContent = '';
-    var top = mk('div', 'tcard shbal'); top.append(mk('span', 'tem', '⭐'), mk('div', 'big', fmt(balance())), mk('div', 'bub', t2(testOn() ? 'sh_test_bar' : 'sh_earn'))); el.appendChild(top);
+    var top = mk('div', 'tcard shbal'); top.append(mk('span', 'tem', '⭐'), mk('div', 'big', fmt(balance()))); if (testOn()) top.appendChild(mk('div', 'bub', t2('sh_test_bar'))); el.appendChild(top);
     /* no panda yet: the adoption offer is pinned at the very top */
     if (count('panda') < 1) { var pin = mk('div', 'shgrid shpin'); pin.appendChild(itemCard('panda', true)); pin.firstChild.insertBefore(mk('div', 'shnew', t2('sh_pd_new')), pin.firstChild.firstChild); el.appendChild(pin); }
     /* streak */
@@ -327,7 +328,7 @@
     var sg = mk('div', 'shgrid'); sg.appendChild(itemCard('freeze'));
     var rp = itemCard('repair'), g = repairable(), rb = rp.querySelector('.shbuy');
     var rb2 = rb.cloneNode(true); rb.parentNode.replaceChild(rb2, rb);
-    rp.querySelector('small').textContent = g ? f(t2('sh_repair_yes'), { n: g.len }) : t2('sh_repair_no');
+    if (g) rp.querySelector('.tx').appendChild(mk('small', '', f(t2('sh_repair_yes'), { n: g.len })));   /* only says something when a streak can be repaired */
     if (!g) { rb2.disabled = true; rb2.textContent = ITEMS.repair.p + ' ⭐'; } else rb2.addEventListener('click', repair);
     sg.appendChild(rp); el.appendChild(sg);
     /* lessons */
@@ -342,8 +343,8 @@
     }
     /* gifts */
     el.appendChild(mk('h3', 'shh', t2('sh_gift')));
-    var gc = mk('div', 'shit shgift'); gc.appendChild(mk('small', '', t2('sh_gift_d')));
-    var fb = mk('button', 'shbuy', '👥 ' + t2('sh_gift_go')); fb.addEventListener('click', function () { show('friends'); }); gc.appendChild(fb);
+    var gc = mk('div', 'shit shgift');
+    var fb = mk('button', 'shbuy', '👥 ' + t2('sh_gift_go') + ' · 🧊 ' + ITEMS.freeze.p + ' ⭐'); fb.addEventListener('click', function () { show('friends'); }); gc.appendChild(fb);
     el.appendChild(gc);
     window.scrollTo(0, y);
   }

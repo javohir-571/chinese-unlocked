@@ -118,7 +118,7 @@
     ring.innerHTML = '<svg viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="26"/><circle class="fg" cx="32" cy="32" r="26" stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * (1 - frac)) + '"/></svg><span>' + (done ? '✅' : ICON[g.k]) + '</span>';
     var tx = mk('div', 'tx');
     tx.append(mk('div', 't', t2('dg_today')), mk('div', 'p', done ? t2('dg_done') : label(g)),
-      mk('div', 's', done ? t2('dg_tmr') : f(t2('dg_of'), { a: a, b: g.n }) + (a ? '' : ' · ' + t2('dg_go'))));
+      mk('div', 's', done ? t2('dg_tmr') : f(t2('dg_of'), { a: a, b: g.n })));
     var st = mk('button', 'dgset', '⚙️'); st.title = t2('dg_set'); st.setAttribute('aria-label', t2('dg_set'));
     st.addEventListener('click', function (e) { e.stopPropagation(); settings(); });
     card.append(ring, tx, st);

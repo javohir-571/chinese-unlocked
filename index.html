@@ -1392,7 +1392,7 @@ button.achcard:active{transform:scale(.985)}
       var b = mk('button', 'item');
       var z = mk('span', 'zh', x[0]); z.lang = 'zh';
       var box = mk('span');
-      box.append(mk('span', 'name', tr(x[2])), mk('span', 'desc', ({ '课程': 'kèchéng', '词汇': 'cíhuì', '翻译': 'fānyì' })[x[0]] + ' · ' + tr(x[3]).replace('HSK 1', 'HSK ' + curLv).replace('150', LVW[curLv].length)));
+      box.append(mk('span', 'name', tr(x[2])), mk('span', 'desc', ({ '课程': 'kèchéng', '词汇': 'cíhuì', '翻译': 'fānyì' })[x[0]] + (x[1] === 'lessons' ? '' : ' · ' + tr(x[3]).replace('HSK 1', 'HSK ' + curLv).replace('150', LVW[curLv].length))));
       b.append(z, box);
       b.addEventListener('click', function () { show(x[1]); });
       hub.appendChild(b);
@@ -9056,7 +9056,6 @@ function paintTopTheme() {
   function prMenu() {
     PR = { mode: null };
     pracEl.textContent = '';
-    pracEl.appendChild(mk('p', 'explain mute', tr('pr_sub')));
     [['汉', 'hz'], ['拼', 'py'], ['调', 'tn'], ['译', 'tr']].forEach(function (x) {
       var b = mk('button', 'item'), z = mk('span', 'zh', x[0]), box = mk('span');
       z.lang = 'zh'; box.append(mk('span', 'name', tr('pr_' + x[1])), mk('span', 'desc', tr('pr_' + x[1] + '_d')));
@@ -9213,7 +9212,7 @@ function paintTopTheme() {
     ttl_notes: 'Notes', ttl_ach: 'Achievements', dr_notes: 'Notes', dr_ach: 'Achievements',
     n_save: 'Save', n_cancel: 'Cancel', n_nmt: 'Name your note', n_nmd: 'Keep the suggested name or type your own.',
     n_new: 'New note', n_ph: 'Start writing…', n_sub: 'Your notes stay on this device. Tap one to read or edit it.',
-    n_empty: 'No notes yet. Tap + to write your first one, or use the notebook button at the top while you study.',
+    n_empty: 'No notes yet.',
     n_add: 'New note', n_del: 'Delete note', n_saved: 'Saved', n_nothing: 'Write something first.',
     n_leave_t: 'Save this note?', n_leave_d: 'You have changes that are not saved yet.', n_keep: 'Keep writing', n_discard: 'Discard',
     n_del_t: 'Delete this note?', n_del_d: 'This cannot be undone.', n_default: 'Note ',
@@ -9226,7 +9225,7 @@ function paintTopTheme() {
     ttl_notes: 'Заметки', ttl_ach: 'Достижения', dr_notes: 'Заметки', dr_ach: 'Достижения',
     n_save: 'Сохранить', n_cancel: 'Отмена', n_nmt: 'Назовите заметку', n_nmd: 'Оставьте предложенное название или введите своё.',
     n_new: 'Новая заметка', n_ph: 'Начните писать…', n_sub: 'Заметки хранятся на этом устройстве. Нажмите на заметку, чтобы прочитать или изменить её.',
-    n_empty: 'Заметок пока нет. Нажмите +, чтобы написать первую, или используйте кнопку блокнота вверху во время учёбы.',
+    n_empty: 'Заметок пока нет.',
     n_add: 'Новая заметка', n_del: 'Удалить заметку', n_saved: 'Сохранено', n_nothing: 'Сначала что-нибудь напишите.',
     n_leave_t: 'Сохранить заметку?', n_leave_d: 'Есть изменения, которые ещё не сохранены.', n_keep: 'Продолжить писать', n_discard: 'Не сохранять',
     n_del_t: 'Удалить эту заметку?', n_del_d: 'Это действие нельзя отменить.', n_default: 'Заметка ',
@@ -9309,7 +9308,6 @@ function paintTopTheme() {
   $('nBack').addEventListener('click', tryClose);
   function renderNotes() {
     notesEl.textContent = '';
-    notesEl.appendChild(mk('p', 'nsub', tr('n_sub')));
     if (!NS.list.length) { var e = mk('div', 'nempty'); e.append(mk('span', 'big', '📝'), document.createTextNode(tr('n_empty'))); notesEl.appendChild(e); return; }
     var box = mk('div', 'nlist');
     NS.list.slice().sort(function (a, b) { return b.upd - a.upd; }).forEach(function (n) {
@@ -9746,7 +9744,7 @@ applyLang();
   S2('rv_d', 'Words come back just before you would forget them.', 'Слова возвращаются как раз перед тем, как вы бы их забыли.');
   S2('rv_due', '%n% words to review', 'Слов к повторению: %n%');
   S2('rv_none', 'Nothing to review right now.', 'Сейчас повторять нечего.');
-  S2('rv_empty', 'Your review deck is empty. Start a lesson or mark words as learned, and they will appear here.', 'Колода для повторения пуста. Начните урок или отметьте слова как выученные — они появятся здесь.');
+  S2('rv_empty', 'Nothing to review yet.', 'Пока нечего повторять.');
   S2('rv_start', 'Start review', 'Начать повторение');
   S2('rv_show', 'Show answer', 'Показать ответ');
   S2('rv_q', 'Do you remember this word?', 'Помните это слово?');
@@ -9820,7 +9818,7 @@ applyLang();
   function home() {
     el.textContent = '';
     var S = load(), met = metWords(), q = queue(), known = met.filter(function (w) { return S[w] && S[w].i >= 21; }).length;
-    var c = mk('div', 'tcard'); c.append(mk('span', 'tem', '🔁'), mk('h3', 'sec', t2('rv_ttl')), mk('div', 'bub', t2('rv_d')));
+    var c = mk('div', 'tcard'); c.append(mk('span', 'tem', '🔁'), mk('h3', 'sec', t2('rv_ttl')));
     if (!met.length) { c.appendChild(mk('div', 'bub', t2('rv_empty'))); el.appendChild(c); return; }
     c.appendChild(mk('p', 'qt', q.length ? f(t2('rv_due'), { n: q.length }) : t2('rv_none')));
     c.appendChild(mk('p', 'rvq', f(t2('rv_stats'), { a: met.length, b: known })));
@@ -9952,7 +9950,7 @@ applyLang();
   function lockedBox() { return window.zhStrokesOK && !zhStrokesOK() ? zhStrokeLock() : null; }
   function home() {
     el.textContent = '';
-    var c = mk('div', 'tcard'); c.append(mk('span', 'tem', '✍️'), mk('h3', 'sec', t2('wr_ttl')), mk('div', 'bub', t2('wr_d'))); el.appendChild(c);
+    var c = mk('div', 'tcard'); c.append(mk('span', 'tem', '✍️'), mk('h3', 'sec', t2('wr_ttl'))); el.appendChild(c);
     var lk = lockedBox(); if (lk) { el.appendChild(lk); return; }
     var mine = myChars(), lv = curLv || 1, pool = mine.length >= 6 ? mine : chars((LVW[lv] || []).join(''));
     el.appendChild(mk('p', 'qt', mine.length >= 6 ? t2('wr_pick') : f(t2('wr_pick0'), { n: lv })));
@@ -10258,7 +10256,7 @@ applyLang();
     ring.innerHTML = '<svg viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="26"/><circle class="fg" cx="32" cy="32" r="26" stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * (1 - frac)) + '"/></svg><span>' + (done ? '✅' : ICON[g.k]) + '</span>';
     var tx = mk('div', 'tx');
     tx.append(mk('div', 't', t2('dg_today')), mk('div', 'p', done ? t2('dg_done') : label(g)),
-      mk('div', 's', done ? t2('dg_tmr') : f(t2('dg_of'), { a: a, b: g.n }) + (a ? '' : ' · ' + t2('dg_go'))));
+      mk('div', 's', done ? t2('dg_tmr') : f(t2('dg_of'), { a: a, b: g.n })));
     var st = mk('button', 'dgset', '⚙️'); st.title = t2('dg_set'); st.setAttribute('aria-label', t2('dg_set'));
     st.addEventListener('click', function (e) { e.stopPropagation(); settings(); });
     card.append(ring, tx, st);
@@ -11421,7 +11419,7 @@ window.zhDialogues = {
   S2('st_ttl', 'Stars', 'Звёзды');
   S2('st_total', '%n% stars', 'Звёзд: %n%');
   S2('st_have', 'You have %n% ⭐', 'У вас %n% ⭐');
-  S2('st_earned', 'Earned in total: %n% ⭐ · spend them in the Store', 'Всего заработано: %n% ⭐ · тратьте их в магазине');
+  S2('st_earned', 'Earned in total: %n% ⭐', 'Всего заработано: %n% ⭐');
   S2('st_gift', 'From Chinese Unlocked', 'От Chinese Unlocked');
   S2('st_taken', 'Changed by Chinese Unlocked', 'Изменено Chinese Unlocked');
   S2('st_more', 'Read more', 'Подробнее');
@@ -11615,7 +11613,7 @@ window.zhDialogues = {
   S2('sh_show', 'Show', 'Поставить');
   S2('sh_free', 'Free', 'Бесплатно');
   S2('sh_repair_no', 'Your streak is fine. Repair appears here if you miss 1–2 days without a freeze.', 'С серией всё в порядке. Ремонт появится здесь, если вы пропустите 1–2 дня без заморозки.');
-  S2('sh_repair_yes', 'Your %n%-day streak broke. Repair it before it is too late!', 'Ваша серия из %n% дн. прервалась. Восстановите её, пока не поздно!');
+  S2('sh_repair_yes', 'Bring back your %n%-day streak', 'Верните серию: %n% дн.');
   S2('sh_repaired', 'Streak repaired! 🔥', 'Серия восстановлена! 🔥');
   S2('sh_froze', '🧊 A streak freeze saved your %n%-day streak!', '🧊 Заморозка сохранила вашу серию из %n% дн.!');
   S2('sh_hints_out', 'You have no hints left', 'Подсказки закончились');
@@ -11630,10 +11628,10 @@ window.zhDialogues = {
   S2('sh_pd_new', '🐼 New: adopt your own pet panda!', '🐼 Новинка: заведите свою панду!');
   S2('sh_menu', 'Store', 'Магазин');
   S2('sh_test', '🧪 Test mode (owner only)', '🧪 Тестовый режим (только владелец)');
-  S2('sh_test_d', 'Infinite stars in the Store to try everything. When you turn it off, your real stars come back and everything bought in test mode disappears.', 'Бесконечные звёзды в магазине, чтобы всё попробовать. Когда выключите, ваши настоящие звёзды вернутся, а всё купленное в тестовом режиме исчезнет.');
+  S2('sh_test_d', 'Infinite stars for testing. Turn off to undo everything.', 'Бесконечные звёзды для проверки. Выключите, чтобы всё отменить.');
   S2('sh_test_on', '🧪 Test mode is on: infinite stars.', '🧪 Тестовый режим включён: бесконечные звёзды.');
   S2('sh_test_off', 'Test mode is off. Your real stars and items are back.', 'Тестовый режим выключен. Ваши настоящие звёзды и покупки вернулись.');
-  S2('sh_test_bar', '🧪 Test mode: infinite stars. Turn it off in Settings to get everything back as it was.', '🧪 Тестовый режим: бесконечные звёзды. Выключите его в настройках, чтобы всё вернулось как было.');
+  S2('sh_test_bar', '🧪 Test mode', '🧪 Тестовый режим');
   S2('sh_test_gift', 'Gifts are off in test mode.', 'В тестовом режиме подарки отключены.');
 
   /* catalogue: price, group, names, descriptions */
@@ -11652,7 +11650,7 @@ window.zhDialogues = {
     straw: { p: 150, g: 'wear', slot: 'hat', n: ['Bamboo hat', 'Бамбуковая шляпа'] },
     lion: { p: 300, g: 'wear', slot: 'hat', n: ['Lion dance hat', 'Шапка танца льва'] },
     crown: { p: 500, g: 'wear', slot: 'hat', n: ['Golden crown', 'Золотая корона'] },
-    doppi: { p: 250, g: 'wear', slot: 'hat', n: ['Uzbek doppi', 'Узбекская доппи'] },
+    doppi: { p: 150, g: 'wear', slot: 'hat', n: ['Uzbek doppi', 'Узбекская доппи'] },
     glasses: { p: 120, g: 'wear', slot: 'eyes', n: ['Round glasses', 'Круглые очки'] },
     shades: { p: 180, g: 'wear', slot: 'eyes', n: ['Sunglasses', 'Солнечные очки'] },
     bow: { p: 100, g: 'wear', slot: 'ear', n: ['Pink bow', 'Розовый бант'] },
@@ -11877,8 +11875,9 @@ window.zhDialogues = {
   function itemCard(id, wide) {
     var it = ITEMS[id], o = load(), item = it.gives || it.id || id, have = count(item, o), c = mk('div', 'shit' + (wide ? ' wide' : ''));
     if (it.g === 'food' || it.g === 'wear' || it.g === 'house' || it.g === 'deco' || id === 'panda') c.appendChild(preview(id)); else c.appendChild(mk('div', 'ic', it.ic));
-    var tx = mk('div', 'tx'); tx.appendChild(mk('b', '', nm(id))); if (it.d) tx.appendChild(mk('small', '', it.d[lang === 'ru' ? 1 : 0]));
-    if ((it.g === 'streak' && id !== 'repair') || it.g === 'lessons' || it.g === 'food') tx.appendChild(mk('div', 'have', f(t2('sh_have'), { n: have + (it.max ? ' / ' + it.max : '') })));
+    /* little text: the name, and how many you have (only when you have some) */
+    var tx = mk('div', 'tx'); tx.appendChild(mk('b', '', nm(id)));
+    if (have && ((it.g === 'streak' && id !== 'repair') || it.g === 'lessons' || it.g === 'food')) tx.appendChild(mk('div', 'have', f(t2('sh_have'), { n: have + (it.max ? ' / ' + it.max : '') })));
     c.appendChild(tx);
     var b = mk('button', 'shbuy'), bal = balance();
     if ((it.g === 'wear' || it.g === 'house' || it.g === 'deco' || id === 'panda') && have) {
@@ -11899,7 +11898,7 @@ window.zhDialogues = {
   function grid(ids) { var g = mk('div', 'shgrid'); ids.forEach(function (id) { g.appendChild(itemCard(id)); }); return g; }
   function home() {
     var y = window.scrollY; el.textContent = '';
-    var top = mk('div', 'tcard shbal'); top.append(mk('span', 'tem', '⭐'), mk('div', 'big', fmt(balance())), mk('div', 'bub', t2(testOn() ? 'sh_test_bar' : 'sh_earn'))); el.appendChild(top);
+    var top = mk('div', 'tcard shbal'); top.append(mk('span', 'tem', '⭐'), mk('div', 'big', fmt(balance()))); if (testOn()) top.appendChild(mk('div', 'bub', t2('sh_test_bar'))); el.appendChild(top);
     /* no panda yet: the adoption offer is pinned at the very top */
     if (count('panda') < 1) { var pin = mk('div', 'shgrid shpin'); pin.appendChild(itemCard('panda', true)); pin.firstChild.insertBefore(mk('div', 'shnew', t2('sh_pd_new')), pin.firstChild.firstChild); el.appendChild(pin); }
     /* streak */
@@ -11907,7 +11906,7 @@ window.zhDialogues = {
     var sg = mk('div', 'shgrid'); sg.appendChild(itemCard('freeze'));
     var rp = itemCard('repair'), g = repairable(), rb = rp.querySelector('.shbuy');
     var rb2 = rb.cloneNode(true); rb.parentNode.replaceChild(rb2, rb);
-    rp.querySelector('small').textContent = g ? f(t2('sh_repair_yes'), { n: g.len }) : t2('sh_repair_no');
+    if (g) rp.querySelector('.tx').appendChild(mk('small', '', f(t2('sh_repair_yes'), { n: g.len })));   /* only says something when a streak can be repaired */
     if (!g) { rb2.disabled = true; rb2.textContent = ITEMS.repair.p + ' ⭐'; } else rb2.addEventListener('click', repair);
     sg.appendChild(rp); el.appendChild(sg);
     /* lessons */
@@ -11922,8 +11921,8 @@ window.zhDialogues = {
     }
     /* gifts */
     el.appendChild(mk('h3', 'shh', t2('sh_gift')));
-    var gc = mk('div', 'shit shgift'); gc.appendChild(mk('small', '', t2('sh_gift_d')));
-    var fb = mk('button', 'shbuy', '👥 ' + t2('sh_gift_go')); fb.addEventListener('click', function () { show('friends'); }); gc.appendChild(fb);
+    var gc = mk('div', 'shit shgift');
+    var fb = mk('button', 'shbuy', '👥 ' + t2('sh_gift_go') + ' · 🧊 ' + ITEMS.freeze.p + ' ⭐'); fb.addEventListener('click', function () { show('friends'); }); gc.appendChild(fb);
     el.appendChild(gc);
     window.scrollTo(0, y);
   }
@@ -12105,10 +12104,13 @@ window.zhDialogues = {
     if (w.ear === 'flower') s += '<g transform="translate(99 16)"><circle cx="0" cy="-6" r="4.8" fill="#f7a8c4"/><circle cx="6" cy="-1" r="4.8" fill="#f7a8c4"/><circle cx="3" cy="6" r="4.8" fill="#f7a8c4"/><circle cx="-4" cy="5" r="4.8" fill="#f7a8c4"/><circle cx="-6" cy="-2" r="4.8" fill="#f7a8c4"/><circle r="3.2" fill="#f2c04b"/></g>';
     if (w.hat === 'straw') s += '<path d="M8 27L60 1L112 27Q60 37 8 27Z" fill="#d8b46a" stroke="#8a6a2e" stroke-width="2" stroke-linejoin="round"/><path d="M30 20Q60 25 90 20" stroke="#b8322a" stroke-width="3.2" fill="none"/>';
     if (w.hat === 'lion') s += '<path d="M16 31Q60-12 104 31Z" fill="url(#pr' + g + ')"/><path d="M16 31Q60 21 104 31" stroke="#f2c04b" stroke-width="5" fill="none"/><circle cx="60" cy="6" r="5" fill="#f2c04b"/><circle cx="43" cy="17" r="3" fill="#fff"/><circle cx="77" cy="17" r="3" fill="#fff"/>';
-    if (w.hat === 'doppi') s += '<g><path d="M35 26Q60 32 85 26L81 7Q60 3 39 7Z" fill="#1c1a19"/><path d="M39 7Q60 3 81 7Q60 10.5 39 7Z" fill="#33302e"/>' +   /* Uzbek doppi: a black four-sided cap with white pepper (qalampir) motifs and a white edge */
-      '<path d="M60 5.5V29.5" stroke="#f4f1ea" stroke-width=".9" opacity=".75"/><path d="M35 26Q60 32 85 26" stroke="#f4f1ea" stroke-width="1.8" fill="none"/><path d="M36.3 22.8Q60 28.8 83.7 22.8" stroke="#f4f1ea" stroke-width=".7" fill="none" stroke-dasharray="1.6 1.4"/>' +
-      '<g fill="#f4f1ea"><path transform="translate(49 15) rotate(-18)" d="M0 7C-5.2 7-6.4 1.4-3.6-2.6C-1.6-5.4 1.4-6 1.8-9.6C3.6-8.6 5.6-6.2 4.8-3.2C6 0 4.8 7 0 7Z"/><path transform="translate(71 15) rotate(18) scale(-1 1)" d="M0 7C-5.2 7-6.4 1.4-3.6-2.6C-1.6-5.4 1.4-6 1.8-9.6C3.6-8.6 5.6-6.2 4.8-3.2C6 0 4.8 7 0 7Z"/></g>' +
-      '</g>';
+    if (w.hat === 'doppi') s += '<g>' +   /* Uzbek (Chust) doppi, as in the owner\'s photo */
+      '<path d="M34 27L36.6 11Q46 3.6 60 1.6V32.6Z" fill="#211e1d"/><path d="M86 27L83.4 11Q74 3.6 60 1.6V32.6Z" fill="#141211"/>' +
+      '<path d="M60 1.6V32.6" stroke="#3d3836" stroke-width=".8"/><path d="M36.6 11Q46 3.6 60 1.6Q74 3.6 83.4 11" stroke="#3d3836" stroke-width=".6" fill="none"/>' +
+      '<g transform="translate(43 17) rotate(-8)" fill="none" stroke="#f4f1ea"><path d="M-4.5 0.5C-5 -3 -1.5 -5 2 -4.4C5.5 -4.4 8.5 -6.5 11.5 -10.5C10.5 -5 7.5 -0.5 3.5 2.2C0.5 4.2 -4 4 -4.5 0.5Z" fill="#0e0c0c" stroke-width=".9"/><path d="M-2.2 0.4C-2.4-1.8-.4-2.6 1.6-2.2C4-2.3 6.4-3.6 8.6-6.6" stroke-width=".5"/><ellipse cx="-.4" cy=".4" rx="1.4" ry="1.2" stroke-width=".5"/></g><g transform="translate(77 17) rotate(8) scale(-1 1)" fill="none" stroke="#f4f1ea"><path d="M-4.5 0.5C-5 -3 -1.5 -5 2 -4.4C5.5 -4.4 8.5 -6.5 11.5 -10.5C10.5 -5 7.5 -0.5 3.5 2.2C0.5 4.2 -4 4 -4.5 0.5Z" fill="#0e0c0c" stroke-width=".9"/><path d="M-2.2 0.4C-2.4-1.8-.4-2.6 1.6-2.2C4-2.3 6.4-3.6 8.6-6.6" stroke-width=".5"/><ellipse cx="-.4" cy=".4" rx="1.4" ry="1.2" stroke-width=".5"/></g>' +
+      '<g fill="#f4f1ea"><circle cx="52.5" cy="18" r=".7"/><circle cx="55" cy="14" r=".55"/><circle cx="67.5" cy="18" r=".7"/><circle cx="65" cy="14" r=".55"/><circle cx="40" cy="10.5" r=".55"/><circle cx="80" cy="10.5" r=".55"/></g>' +
+      '<g transform="matrix(.98 .21 0 1 34.6 21)" fill="none" stroke="#f4f1ea"><path d="M0 0H26M0 5.6H26" stroke-width=".8"/><path d="M1.0 1.2h3.2v3.2h-2.2v-1.4h1M5.2 1.2h3.2v3.2h-2.2v-1.4h1M9.4 1.2h3.2v3.2h-2.2v-1.4h1M13.6 1.2h3.2v3.2h-2.2v-1.4h1M17.8 1.2h3.2v3.2h-2.2v-1.4h1M22.0 1.2h3.2v3.2h-2.2v-1.4h1" stroke-width=".45"/></g><g transform="matrix(.98 -.21 0 1 60 26.5)" fill="none" stroke="#f4f1ea"><path d="M0 0H26M0 5.6H26" stroke-width=".8"/><path d="M1.0 1.2h3.2v3.2h-2.2v-1.4h1M5.2 1.2h3.2v3.2h-2.2v-1.4h1M9.4 1.2h3.2v3.2h-2.2v-1.4h1M13.6 1.2h3.2v3.2h-2.2v-1.4h1M17.8 1.2h3.2v3.2h-2.2v-1.4h1M22.0 1.2h3.2v3.2h-2.2v-1.4h1" stroke-width=".45"/></g>' +
+      '<path d="M34 27L60 32.6L86 27" stroke="#f4f1ea" stroke-width=".9" fill="none"/></g>';
     if (w.hat === 'crown') s += '<path d="M40 20L42 3L51 12L60 0L69 12L78 3L80 20Z" fill="#f2c04b" stroke="#a87b16" stroke-width="1.6" stroke-linejoin="round"/><circle cx="60" cy="13" r="2.6" fill="#c8322a"/>';
     s += '</g>';
     if (mood === 'eat' && FOOD[o.food || 'bamboo'] && (o.bite || 0) < 4) s += '<g transform="translate(86 78) rotate(-20) scale(' + (1.4 - (o.bite || 0) * .28) + ')"><g class="pdbite">' + FOOD[o.food || 'bamboo'] + '</g></g>';
@@ -12558,7 +12560,6 @@ window.zhDialogues = {
     db.addEventListener('click', function () { closet('wear'); }); hb.addEventListener('click', function () { closet('home'); });
     sb.title = t2('pd_shop'); sb.setAttribute('aria-label', t2('pd_shop')); sb.addEventListener('click', function () { show('shop'); });
     row.append(db, hb, sb); pg.appendChild(row);
-    pg.appendChild(mk('div', 'pztip', t2('pd_tip')));
     if (A.st === 'held' || !A.st) A.st = 'idle';
     A.air = A.y > 0; draw(); place();
     if (say !== false) bubble(say || pick(mood));
@@ -12638,7 +12639,6 @@ window.zhDialogues = {
       }
     }
     paint2();
-    box.insertBefore(mk('p', 'tip', t2(kind === 'wear' ? 'pd_wd_tip' : 'pd_dc_tip')), ok);
     talk(kind === 'wear' ? 'nice' : 'home');
     document.body.appendChild(sh);
   }
@@ -12648,10 +12648,8 @@ window.zhDialogues = {
     if (!tray) return; tray.textContent = '';
     var ids = ['bamboo', 'tangerine', 'baozi', 'mooncake'].filter(function (id) { return have(id) > 0; });
     if (!ids.length) {
-      tray.appendChild(mk('p', '', f(t2('pd_tray_none'), { t: name() })));
       var b = mk('button', 'buy', '🏪 ' + t2('pd_buyfood')); b.addEventListener('click', function () { show('shop'); }); tray.appendChild(b); return;
     }
-    tray.appendChild(mk('p', '', '🍽 ' + f(t2('pd_tray'), { t: name() })));
     var row = mk('div', 'items');
     ids.forEach(function (id) {
       var it = mk('div', 'fi'); it.innerHTML = '<svg viewBox="-22 -22 44 44">' + FOOD[id] + '</svg>'; it.appendChild(mk('b', '', String(have(id))));
@@ -15283,7 +15281,7 @@ re2js/build/index.js:
   S2('fr_add_ph', 'Friend code, e.g. K7M2QP9X', 'Код друга, напр. K7M2QP9X');
   S2('fr_add_btn', 'Add', 'Добавить');
   S2('fr_list', 'Your friends (%n%)', 'Ваши друзья (%n%)');
-  S2('fr_none', 'No friends yet. Share your invite link!', 'Друзей пока нет. Поделитесь ссылкой-приглашением!');
+  S2('fr_none', 'No friends yet.', 'Друзей пока нет.');
   S2('fr_load', 'Loading…', 'Загрузка…');
   S2('fr_fail', 'Could not load. Check your connection.', 'Не удалось загрузить. Проверьте соединение.');
   S2('fr_bad', 'No one has this code. Check it and try again.', 'Такого кода нет. Проверьте и попробуйте снова.');
@@ -15517,7 +15515,7 @@ re2js/build/index.js:
       el.append(c0, sb); return;
     }
     var c = mk('div', 'tcard'), code = mk('div', 'frcode', '········');
-    c.append(mk('span', 'tem', '👥'), mk('h3', 'sec', t2('fr_code')), code, mk('div', 'bub', t2('fr_code_d')));
+    c.append(mk('span', 'tem', '👥'), mk('h3', 'sec', t2('fr_code')), code);
     var bt = mk('div', 'frbtns'), b1 = mk('button', '', t2('fr_share')), b2 = mk('button', '', t2('fr_copy'));
     b1.addEventListener('click', share); b2.addEventListener('click', function () { if (myCode) copy(myCode); }); bt.append(b1, b2); c.appendChild(bt);
     el.appendChild(c);

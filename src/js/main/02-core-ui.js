@@ -415,7 +415,7 @@
       var b = mk('button', 'item');
       var z = mk('span', 'zh', x[0]); z.lang = 'zh';
       var box = mk('span');
-      box.append(mk('span', 'name', tr(x[2])), mk('span', 'desc', ({ '课程': 'kèchéng', '词汇': 'cíhuì', '翻译': 'fānyì' })[x[0]] + ' · ' + tr(x[3]).replace('HSK 1', 'HSK ' + curLv).replace('150', LVW[curLv].length)));
+      box.append(mk('span', 'name', tr(x[2])), mk('span', 'desc', ({ '课程': 'kèchéng', '词汇': 'cíhuì', '翻译': 'fānyì' })[x[0]] + (x[1] === 'lessons' ? '' : ' · ' + tr(x[3]).replace('HSK 1', 'HSK ' + curLv).replace('150', LVW[curLv].length))));
       b.append(z, box);
       b.addEventListener('click', function () { show(x[1]); });
       hub.appendChild(b);

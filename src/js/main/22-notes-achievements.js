@@ -17,7 +17,7 @@
     ttl_notes: 'Notes', ttl_ach: 'Achievements', dr_notes: 'Notes', dr_ach: 'Achievements',
     n_save: 'Save', n_cancel: 'Cancel', n_nmt: 'Name your note', n_nmd: 'Keep the suggested name or type your own.',
     n_new: 'New note', n_ph: 'Start writing…', n_sub: 'Your notes stay on this device. Tap one to read or edit it.',
-    n_empty: 'No notes yet. Tap + to write your first one, or use the notebook button at the top while you study.',
+    n_empty: 'No notes yet.',
     n_add: 'New note', n_del: 'Delete note', n_saved: 'Saved', n_nothing: 'Write something first.',
     n_leave_t: 'Save this note?', n_leave_d: 'You have changes that are not saved yet.', n_keep: 'Keep writing', n_discard: 'Discard',
     n_del_t: 'Delete this note?', n_del_d: 'This cannot be undone.', n_default: 'Note ',
@@ -30,7 +30,7 @@
     ttl_notes: 'Заметки', ttl_ach: 'Достижения', dr_notes: 'Заметки', dr_ach: 'Достижения',
     n_save: 'Сохранить', n_cancel: 'Отмена', n_nmt: 'Назовите заметку', n_nmd: 'Оставьте предложенное название или введите своё.',
     n_new: 'Новая заметка', n_ph: 'Начните писать…', n_sub: 'Заметки хранятся на этом устройстве. Нажмите на заметку, чтобы прочитать или изменить её.',
-    n_empty: 'Заметок пока нет. Нажмите +, чтобы написать первую, или используйте кнопку блокнота вверху во время учёбы.',
+    n_empty: 'Заметок пока нет.',
     n_add: 'Новая заметка', n_del: 'Удалить заметку', n_saved: 'Сохранено', n_nothing: 'Сначала что-нибудь напишите.',
     n_leave_t: 'Сохранить заметку?', n_leave_d: 'Есть изменения, которые ещё не сохранены.', n_keep: 'Продолжить писать', n_discard: 'Не сохранять',
     n_del_t: 'Удалить эту заметку?', n_del_d: 'Это действие нельзя отменить.', n_default: 'Заметка ',
@@ -113,7 +113,6 @@
   $('nBack').addEventListener('click', tryClose);
   function renderNotes() {
     notesEl.textContent = '';
-    notesEl.appendChild(mk('p', 'nsub', tr('n_sub')));
     if (!NS.list.length) { var e = mk('div', 'nempty'); e.append(mk('span', 'big', '📝'), document.createTextNode(tr('n_empty'))); notesEl.appendChild(e); return; }
     var box = mk('div', 'nlist');
     NS.list.slice().sort(function (a, b) { return b.upd - a.upd; }).forEach(function (n) {

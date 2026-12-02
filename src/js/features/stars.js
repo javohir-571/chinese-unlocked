@@ -9,7 +9,7 @@
   S2('st_ttl', 'Stars', 'Звёзды');
   S2('st_total', '%n% stars', 'Звёзд: %n%');
   S2('st_have', 'You have %n% ⭐', 'У вас %n% ⭐');
-  S2('st_earned', 'Earned in total: %n% ⭐ · spend them in the Store', 'Всего заработано: %n% ⭐ · тратьте их в магазине');
+  S2('st_earned', 'Earned in total: %n% ⭐', 'Всего заработано: %n% ⭐');
   S2('st_gift', 'From Chinese Unlocked', 'От Chinese Unlocked');
   S2('st_taken', 'Changed by Chinese Unlocked', 'Изменено Chinese Unlocked');
   S2('st_more', 'Read more', 'Подробнее');

@@ -51,7 +51,7 @@
   function lockedBox() { return window.zhStrokesOK && !zhStrokesOK() ? zhStrokeLock() : null; }
   function home() {
     el.textContent = '';
-    var c = mk('div', 'tcard'); c.append(mk('span', 'tem', '✍️'), mk('h3', 'sec', t2('wr_ttl')), mk('div', 'bub', t2('wr_d'))); el.appendChild(c);
+    var c = mk('div', 'tcard'); c.append(mk('span', 'tem', '✍️'), mk('h3', 'sec', t2('wr_ttl'))); el.appendChild(c);
     var lk = lockedBox(); if (lk) { el.appendChild(lk); return; }
     var mine = myChars(), lv = curLv || 1, pool = mine.length >= 6 ? mine : chars((LVW[lv] || []).join(''));
     el.appendChild(mk('p', 'qt', mine.length >= 6 ? t2('wr_pick') : f(t2('wr_pick0'), { n: lv })));

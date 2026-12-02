@@ -137,10 +137,13 @@
     if (w.ear === 'flower') s += '<g transform="translate(99 16)"><circle cx="0" cy="-6" r="4.8" fill="#f7a8c4"/><circle cx="6" cy="-1" r="4.8" fill="#f7a8c4"/><circle cx="3" cy="6" r="4.8" fill="#f7a8c4"/><circle cx="-4" cy="5" r="4.8" fill="#f7a8c4"/><circle cx="-6" cy="-2" r="4.8" fill="#f7a8c4"/><circle r="3.2" fill="#f2c04b"/></g>';
     if (w.hat === 'straw') s += '<path d="M8 27L60 1L112 27Q60 37 8 27Z" fill="#d8b46a" stroke="#8a6a2e" stroke-width="2" stroke-linejoin="round"/><path d="M30 20Q60 25 90 20" stroke="#b8322a" stroke-width="3.2" fill="none"/>';
     if (w.hat === 'lion') s += '<path d="M16 31Q60-12 104 31Z" fill="url(#pr' + g + ')"/><path d="M16 31Q60 21 104 31" stroke="#f2c04b" stroke-width="5" fill="none"/><circle cx="60" cy="6" r="5" fill="#f2c04b"/><circle cx="43" cy="17" r="3" fill="#fff"/><circle cx="77" cy="17" r="3" fill="#fff"/>';
-    if (w.hat === 'doppi') s += '<g><path d="M35 26Q60 32 85 26L81 7Q60 3 39 7Z" fill="#1c1a19"/><path d="M39 7Q60 3 81 7Q60 10.5 39 7Z" fill="#33302e"/>' +   /* Uzbek doppi: a black four-sided cap with white pepper (qalampir) motifs and a white edge */
-      '<path d="M60 5.5V29.5" stroke="#f4f1ea" stroke-width=".9" opacity=".75"/><path d="M35 26Q60 32 85 26" stroke="#f4f1ea" stroke-width="1.8" fill="none"/><path d="M36.3 22.8Q60 28.8 83.7 22.8" stroke="#f4f1ea" stroke-width=".7" fill="none" stroke-dasharray="1.6 1.4"/>' +
-      '<g fill="#f4f1ea"><path transform="translate(49 15) rotate(-18)" d="M0 7C-5.2 7-6.4 1.4-3.6-2.6C-1.6-5.4 1.4-6 1.8-9.6C3.6-8.6 5.6-6.2 4.8-3.2C6 0 4.8 7 0 7Z"/><path transform="translate(71 15) rotate(18) scale(-1 1)" d="M0 7C-5.2 7-6.4 1.4-3.6-2.6C-1.6-5.4 1.4-6 1.8-9.6C3.6-8.6 5.6-6.2 4.8-3.2C6 0 4.8 7 0 7Z"/></g>' +
-      '</g>';
+    if (w.hat === 'doppi') s += '<g>' +   /* Uzbek (Chust) doppi, as in the owner\'s photo */
+      '<path d="M34 27L36.6 11Q46 3.6 60 1.6V32.6Z" fill="#211e1d"/><path d="M86 27L83.4 11Q74 3.6 60 1.6V32.6Z" fill="#141211"/>' +
+      '<path d="M60 1.6V32.6" stroke="#3d3836" stroke-width=".8"/><path d="M36.6 11Q46 3.6 60 1.6Q74 3.6 83.4 11" stroke="#3d3836" stroke-width=".6" fill="none"/>' +
+      '<g transform="translate(43 17) rotate(-8)" fill="none" stroke="#f4f1ea"><path d="M-4.5 0.5C-5 -3 -1.5 -5 2 -4.4C5.5 -4.4 8.5 -6.5 11.5 -10.5C10.5 -5 7.5 -0.5 3.5 2.2C0.5 4.2 -4 4 -4.5 0.5Z" fill="#0e0c0c" stroke-width=".9"/><path d="M-2.2 0.4C-2.4-1.8-.4-2.6 1.6-2.2C4-2.3 6.4-3.6 8.6-6.6" stroke-width=".5"/><ellipse cx="-.4" cy=".4" rx="1.4" ry="1.2" stroke-width=".5"/></g><g transform="translate(77 17) rotate(8) scale(-1 1)" fill="none" stroke="#f4f1ea"><path d="M-4.5 0.5C-5 -3 -1.5 -5 2 -4.4C5.5 -4.4 8.5 -6.5 11.5 -10.5C10.5 -5 7.5 -0.5 3.5 2.2C0.5 4.2 -4 4 -4.5 0.5Z" fill="#0e0c0c" stroke-width=".9"/><path d="M-2.2 0.4C-2.4-1.8-.4-2.6 1.6-2.2C4-2.3 6.4-3.6 8.6-6.6" stroke-width=".5"/><ellipse cx="-.4" cy=".4" rx="1.4" ry="1.2" stroke-width=".5"/></g>' +
+      '<g fill="#f4f1ea"><circle cx="52.5" cy="18" r=".7"/><circle cx="55" cy="14" r=".55"/><circle cx="67.5" cy="18" r=".7"/><circle cx="65" cy="14" r=".55"/><circle cx="40" cy="10.5" r=".55"/><circle cx="80" cy="10.5" r=".55"/></g>' +
+      '<g transform="matrix(.98 .21 0 1 34.6 21)" fill="none" stroke="#f4f1ea"><path d="M0 0H26M0 5.6H26" stroke-width=".8"/><path d="M1.0 1.2h3.2v3.2h-2.2v-1.4h1M5.2 1.2h3.2v3.2h-2.2v-1.4h1M9.4 1.2h3.2v3.2h-2.2v-1.4h1M13.6 1.2h3.2v3.2h-2.2v-1.4h1M17.8 1.2h3.2v3.2h-2.2v-1.4h1M22.0 1.2h3.2v3.2h-2.2v-1.4h1" stroke-width=".45"/></g><g transform="matrix(.98 -.21 0 1 60 26.5)" fill="none" stroke="#f4f1ea"><path d="M0 0H26M0 5.6H26" stroke-width=".8"/><path d="M1.0 1.2h3.2v3.2h-2.2v-1.4h1M5.2 1.2h3.2v3.2h-2.2v-1.4h1M9.4 1.2h3.2v3.2h-2.2v-1.4h1M13.6 1.2h3.2v3.2h-2.2v-1.4h1M17.8 1.2h3.2v3.2h-2.2v-1.4h1M22.0 1.2h3.2v3.2h-2.2v-1.4h1" stroke-width=".45"/></g>' +
+      '<path d="M34 27L60 32.6L86 27" stroke="#f4f1ea" stroke-width=".9" fill="none"/></g>';
     if (w.hat === 'crown') s += '<path d="M40 20L42 3L51 12L60 0L69 12L78 3L80 20Z" fill="#f2c04b" stroke="#a87b16" stroke-width="1.6" stroke-linejoin="round"/><circle cx="60" cy="13" r="2.6" fill="#c8322a"/>';
     s += '</g>';
     if (mood === 'eat' && FOOD[o.food || 'bamboo'] && (o.bite || 0) < 4) s += '<g transform="translate(86 78) rotate(-20) scale(' + (1.4 - (o.bite || 0) * .28) + ')"><g class="pdbite">' + FOOD[o.food || 'bamboo'] + '</g></g>';
@@ -590,7 +593,6 @@
     db.addEventListener('click', function () { closet('wear'); }); hb.addEventListener('click', function () { closet('home'); });
     sb.title = t2('pd_shop'); sb.setAttribute('aria-label', t2('pd_shop')); sb.addEventListener('click', function () { show('shop'); });
     row.append(db, hb, sb); pg.appendChild(row);
-    pg.appendChild(mk('div', 'pztip', t2('pd_tip')));
     if (A.st === 'held' || !A.st) A.st = 'idle';
     A.air = A.y > 0; draw(); place();
     if (say !== false) bubble(say || pick(mood));
@@ -670,7 +672,6 @@
       }
     }
     paint2();
-    box.insertBefore(mk('p', 'tip', t2(kind === 'wear' ? 'pd_wd_tip' : 'pd_dc_tip')), ok);
     talk(kind === 'wear' ? 'nice' : 'home');
     document.body.appendChild(sh);
   }
@@ -680,10 +681,8 @@
     if (!tray) return; tray.textContent = '';
     var ids = ['bamboo', 'tangerine', 'baozi', 'mooncake'].filter(function (id) { return have(id) > 0; });
     if (!ids.length) {
-      tray.appendChild(mk('p', '', f(t2('pd_tray_none'), { t: name() })));
       var b = mk('button', 'buy', '🏪 ' + t2('pd_buyfood')); b.addEventListener('click', function () { show('shop'); }); tray.appendChild(b); return;
     }
-    tray.appendChild(mk('p', '', '🍽 ' + f(t2('pd_tray'), { t: name() })));
     var row = mk('div', 'items');
     ids.forEach(function (id) {
       var it = mk('div', 'fi'); it.innerHTML = '<svg viewBox="-22 -22 44 44">' + FOOD[id] + '</svg>'; it.appendChild(mk('b', '', String(have(id))));

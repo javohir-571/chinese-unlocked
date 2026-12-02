@@ -223,7 +223,6 @@
   function prMenu() {
     PR = { mode: null };
     pracEl.textContent = '';
-    pracEl.appendChild(mk('p', 'explain mute', tr('pr_sub')));
     [['汉', 'hz'], ['拼', 'py'], ['调', 'tn'], ['译', 'tr']].forEach(function (x) {
       var b = mk('button', 'item'), z = mk('span', 'zh', x[0]), box = mk('span');
       z.lang = 'zh'; box.append(mk('span', 'name', tr('pr_' + x[1])), mk('span', 'desc', tr('pr_' + x[1] + '_d')));
