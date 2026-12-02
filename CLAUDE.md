@@ -1,6 +1,7 @@
-# Chinese Unlocked (formerly Learn Chinese) – notes for working on this project
+# Chinese Unlocked – notes for working on this project
 
-Live site: https://javohir-571.github.io/learn-chinese/ (GitHub Pages, branch `main`, repo root is served).
+Live site: https://javohir-571.github.io/chinese-unlocked/ (GitHub Pages, repo `javohir-571/chinese-unlocked`, branch `main`, repo root is served).
+The old address /learn-chinese/ is a separate tiny repo `javohir-571/learn-chinese` (local copy D:Claudeearn-chinese-redirect) that only forwards there and switches off the old offline helper; keep it.
 The owner is not a developer: explain in plain words, free services only, English **and** Russian for every new text,
 test in a real browser before saying something is done, ask before risky changes (data format, Firestore rules, anything
 that could lose progress). The AI tutor "Lao Shi" stays off.
@@ -26,7 +27,7 @@ If anything in `data/` or `audio/` changes, bump `VERSION` in `sw.js` and the `?
 `src/data/data-files.html`), or returning users keep old files. Files must stay under ~25 MB.
 
 ## Firestore rules
-`firestore.rules` is a copy of the published rules (Firebase console, project `learn-chinese-57861`).
+`firestore.rules` is a copy of the published rules (Firebase console, project `learn-chinese-57861`; that ID is permanent and cannot be renamed).
 Test them in the local emulator (no account needed):
 
     $env:PATH = "$PWD\.claude\tools\node;" + (Get-ChildItem "$PWD\.claude\tools\jre")[0].FullName + "\bin;" + $env:PATH
