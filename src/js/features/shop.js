@@ -4,7 +4,8 @@
    Stored in localStorage 'zh-shop' (synced; every entry has a unique id, so merging devices never loses or doubles anything):
      { b: { "<id>": [time, item, quantity, stars paid] },   purchases and received gifts
        u: { "<id>": [time, item] },                         items used (hints, freezes, food)
-       eq: { hat, neck, eyes, ear, body, house },           what the panda wears / where it lives
+       eq: { hat, neck, eyes, ear, body, house, deco },     what the panda wears / where it lives /
+                                                            which decorations are shown ("a,b" text; missing = all owned)
        pd: { lf: last fed (ms), nm: { time: the panda's name } } }
    Balance = stars earned (stars.js) - stars paid. */
 (function () {
@@ -30,6 +31,8 @@
   S2('sh_put_on', 'Put on', 'Надеть');
   S2('sh_live', 'Lives here ✓', 'Живёт здесь ✓');
   S2('sh_move', 'Move in', 'Переехать');
+  S2('sh_shown', 'Shown ✓', 'Стоит ✓');
+  S2('sh_show', 'Show', 'Поставить');
   S2('sh_free', 'Free', 'Бесплатно');
   S2('sh_repair_no', 'Your streak is fine. Repair appears here if you miss 1–2 days without a freeze.', 'С серией всё в порядке. Ремонт появится здесь, если вы пропустите 1–2 дня без заморозки.');
   S2('sh_repair_yes', 'Your %n%-day streak broke. Repair it before it is too late!', 'Ваша серия из %n% дн. прервалась. Восстановите её, пока не поздно!');
@@ -59,7 +62,7 @@
     repair: { p: 400, g: 'streak', ic: '🔧', n: ['Streak repair', 'Ремонт серии'], d: ['Brings back a streak you lost in the last 2 days.', 'Возвращает серию, потерянную за последние 2 дня.'] },
     hint: { p: 20, g: 'lessons', ic: '💡', n: ['Hint', 'Подсказка'], d: ['One hint for a lesson bite.', 'Одна подсказка для части урока.'] },
     hint5: { p: 80, g: 'lessons', ic: '💡', gives: 'hint', q: 5, n: ['5 hints', '5 подсказок'], d: ['Five hints, a little cheaper.', 'Пять подсказок, немного дешевле.'] },
-    panda: { p: 500, g: 'panda', max: 1, ic: '🐼', n: ['Panda friend', 'Друг-панда'], d: ['A pet panda of your own. It lives on your home screen, walks, plays and naps by itself, cheers when you study and gets sad when you skip a day. Give it a name, dress it up and build it a house.', 'Своя панда-питомец. Живёт на главном экране, сама гуляет, играет и спит, радуется, когда вы учитесь, и грустит, когда пропускаете день. Дайте ей имя, наряжайте и постройте ей домик.'] },
+    panda: { p: 200, g: 'panda', max: 1, ic: '🐼', n: ['Panda friend', 'Друг-панда'], d: ['A pet panda of your own. It lives on your home screen, walks, plays and naps by itself, cheers when you study and gets sad when you skip a day. Give it a name, dress it up and build it a house.', 'Своя панда-питомец. Живёт на главном экране, сама гуляет, играет и спит, радуется, когда вы учитесь, и грустит, когда пропускаете день. Дайте ей имя, наряжайте и постройте ей домик.'] },
     bamboo: { p: 15, g: 'food', n: ['Bamboo', 'Бамбук'], d: ['Crunchy and fresh: your panda’s favourite snack.', 'Хрустящий и свежий: любимая еда панды.'] },
     tangerine: { p: 20, g: 'food', n: ['Tangerine', 'Мандарин'], d: ['A lucky fruit. Makes your panda extra happy.', 'Фрукт удачи. Панда будет особенно рада.'] },
     baozi: { p: 30, g: 'food', n: ['Baozi bun', 'Булочка баоцзы'], d: ['A warm steamed bun. Yum!', 'Тёплая паровая булочка. Вкуснятина!'] },
@@ -69,6 +72,7 @@
     straw: { p: 150, g: 'wear', slot: 'hat', n: ['Bamboo hat', 'Бамбуковая шляпа'] },
     lion: { p: 300, g: 'wear', slot: 'hat', n: ['Lion dance hat', 'Шапка танца льва'] },
     crown: { p: 500, g: 'wear', slot: 'hat', n: ['Golden crown', 'Золотая корона'] },
+    doppi: { p: 250, g: 'wear', slot: 'hat', n: ['Uzbek doppi', 'Узбекская доппи'] },
     glasses: { p: 120, g: 'wear', slot: 'eyes', n: ['Round glasses', 'Круглые очки'] },
     shades: { p: 180, g: 'wear', slot: 'eyes', n: ['Sunglasses', 'Солнечные очки'] },
     bow: { p: 100, g: 'wear', slot: 'ear', n: ['Pink bow', 'Розовый бант'] },
@@ -118,6 +122,18 @@
     return Math.max(0, n);
   }
   function ownedOf(g) { var o = load(); return Object.keys(ITEMS).filter(function (id) { return ITEMS[id].g === g && count(ITEMS[id].id || id, o) > 0; }).map(function (id) { return ITEMS[id].id || id; }); }
+  /* decorations shown in the panda's world (owned ones; the learner can hide some on the panda page) */
+  function decoShown(o) {
+    o = o || load(); var own = ownedOf('deco');
+    if (typeof o.eq.deco !== 'string') return own;
+    var on = o.eq.deco.split(','); return own.filter(function (d) { return on.indexOf(d) >= 0; });
+  }
+  function setDeco(id, on) {
+    var o = load(), cur = decoShown(o).filter(function (d) { return d !== id; }); if (on) cur.push(id);
+    o.eq.deco = cur.join(','); save(o); refresh();
+  }
+  function setWear(slot, id) { var o = load(); o.eq[slot] = id || ''; save(o); refresh(); }
+  function setHouse(id) { var o = load(); o.eq.house = id || ''; save(o); refresh(); }
   function record(o, item, q, cost) { o.b[uid()] = [Date.now(), item, q, cost]; }
   function use(item) { var o = load(); if (count(item, o) < 1) return false; o.u[uid()] = [Date.now(), item]; save(o); return true; }
   /* buy; returns true when bought */
@@ -131,6 +147,7 @@
     if (id === 'panda') o.eq.house = '';
     if (it.g === 'wear') o.eq[it.slot] = id;
     if (it.g === 'house') o.eq.house = id;
+    if (it.g === 'deco' && typeof o.eq.deco === 'string') o.eq.deco = (o.eq.deco ? o.eq.deco + ',' : '') + id;   /* a new decoration is shown */
     save(o); say2(f(t2('sh_bought'), { t: nm(id) })); refresh();
     return true;
   }
@@ -288,6 +305,7 @@
       var eq = o.eq || {};
       if (it.g === 'wear') { var on = eq[it.slot] === id; b.textContent = on ? t2('sh_wear_on') : t2('sh_put_on'); b.className = 'shbuy alt'; b.addEventListener('click', function () { var x = load(); x.eq[it.slot] = on ? '' : id; save(x); refresh(); }); }
       else if (it.g === 'house') { var here = eq.house === id; b.textContent = here ? t2('sh_live') : t2('sh_move'); b.className = 'shbuy alt'; b.disabled = here; b.addEventListener('click', function () { var x = load(); x.eq.house = id; save(x); refresh(); }); }
+      else if (it.g === 'deco') { var sh = decoShown(o).indexOf(id) >= 0; b.textContent = sh ? t2('sh_shown') : t2('sh_show'); b.className = 'shbuy alt'; b.addEventListener('click', function () { setDeco(id, !sh); }); }
       else { b.textContent = t2('sh_owned') + ' ✓'; b.disabled = true; }
     } else {
       b.textContent = it.p ? it.p + ' ⭐' : t2('sh_free');
@@ -318,7 +336,7 @@
     if (count('panda') > 0) {
       el.appendChild(mk('h3', 'shh', t2('sh_panda')));
       el.appendChild(mk('h4', 'shh4', t2('sh_food'))); el.appendChild(grid(['bamboo', 'tangerine', 'baozi', 'mooncake']));
-      var hw = mk('h4', 'shh4', t2('sh_wear')); hw.id = 'shWear'; el.appendChild(hw); el.appendChild(grid(['scarf', 'bell', 'straw', 'lion', 'crown', 'glasses', 'shades', 'bow', 'flower', 'jacket']));
+      var hw = mk('h4', 'shh4', t2('sh_wear')); hw.id = 'shWear'; el.appendChild(hw); el.appendChild(grid(['scarf', 'bell', 'straw', 'lion', 'crown', 'doppi', 'glasses', 'shades', 'bow', 'flower', 'jacket']));
       el.appendChild(mk('h4', 'shh4', t2('sh_house'))); el.appendChild(grid(['hut', 'tea', 'pagoda', 'palace']));
       el.appendChild(mk('h4', 'shh4', t2('sh_deco'))); el.appendChild(grid(['lantern', 'grove', 'kite', 'blossom', 'pond']));
     }
@@ -360,7 +378,8 @@
   }
   window.zhShop = {
     ITEMS: ITEMS, name: nm, count: function (i) { return count(i); }, ownedOf: ownedOf, buy: buy, use: use, feed: feed, balance: balance, spent: function () { return spent(load()); },
-    state: load, offerHints: offerHints, realBalance: realBalance, testOn: testOn, receive: receive, giftTo: giftTo, repairable: repairable, autoFreeze: autoFreeze, petName: petName, setPetName: setPetName, receiveGrant: receiveGrant, grants: grants, fmt: fmt
+    state: load, offerHints: offerHints, realBalance: realBalance, testOn: testOn, receive: receive, giftTo: giftTo, repairable: repairable, autoFreeze: autoFreeze, petName: petName, setPetName: setPetName, receiveGrant: receiveGrant, grants: grants, fmt: fmt,
+    decoShown: function () { return decoShown(); }, setDeco: setDeco, setWear: setWear, setHouse: setHouse
   };
   paintBadge();
   setInterval(paintBadge, 15000);

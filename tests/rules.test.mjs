@@ -11,7 +11,7 @@ const summary = (extra = {}) => ({ name: 'A', email: 'a@example.com', level: 1, 
 const ann = (extra = {}) => ({ title: 'Hi', text: 'Hello everyone', titleRu: 'Привет', textRu: 'Всем привет', ts: Date.now(), upd: Date.now(), author: OWNER, ...extra });
 
 before(async () => {
-  env = await initializeTestEnvironment({ projectId: 'demo-learn-chinese', firestore: { rules: readFileSync('firestore.rules', 'utf8'), host: '127.0.0.1', port: 8080 } });
+  env = await initializeTestEnvironment({ projectId: 'demo-chinese-unlocked', firestore: { rules: readFileSync('firestore.rules', 'utf8'), host: '127.0.0.1', port: 8080 } });
 });
 after(async () => { await env.cleanup(); });
 beforeEach(async () => {

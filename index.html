@@ -1179,8 +1179,8 @@ button.achcard:active{transform:scale(.985)}
   var lang = 'en';
   try { if (localStorage.getItem(LANGKEY) === 'ru') lang = 'ru'; } catch (e) {}
   var STR = {
-    en: { welcome: 'Welcome. Tell us a little about you.', yourname: 'Your name', ph: 'Type your name', lvl: 'Your current level', start: 'Start learning', tagline: 'Learn Chinese from zero.', menu: 'Menu', settings: 'Settings', profile: 'Profile', back: 'Back to menu', ttl_profile: 'Profile', ttl_settings: 'Settings', soon: 'Coming soon. This level has no words yet.', learned: '{n} of {t} learned. Tap a word to mark it as learned.', pname: 'Name', plevel: 'Level', edit: 'Edit details', notset: 'Not set', dark: 'Dark mode', lang: 'Language' },
-    ru: { welcome: 'Добро пожаловать. Расскажите немного о себе.', yourname: 'Ваше имя', ph: 'Введите имя', lvl: 'Ваш текущий уровень', start: 'Начать обучение', tagline: 'Учим китайский с нуля.', menu: 'Меню', settings: 'Настройки', profile: 'Профиль', back: 'В меню', ttl_profile: 'Профиль', ttl_settings: 'Настройки', soon: 'Скоро. В этом уровне пока нет слов.', learned: 'Выучено {n} из {t}. Нажмите на слово, чтобы отметить его.', pname: 'Имя', plevel: 'Уровень', edit: 'Изменить данные', notset: 'Не выбран', dark: 'Тёмная тема', lang: 'Язык' }
+    en: { welcome: 'Welcome. Tell us a little about you.', yourname: 'Your name', ph: 'Type your name', lvl: 'Your current level', start: 'Start learning', tagline: 'Unlock Chinese from zero.', menu: 'Menu', settings: 'Settings', profile: 'Profile', back: 'Back to menu', ttl_profile: 'Profile', ttl_settings: 'Settings', soon: 'Coming soon. This level has no words yet.', learned: '{n} of {t} learned. Tap a word to mark it as learned.', pname: 'Name', plevel: 'Level', edit: 'Edit details', notset: 'Not set', dark: 'Dark mode', lang: 'Language' },
+    ru: { welcome: 'Добро пожаловать. Расскажите немного о себе.', yourname: 'Ваше имя', ph: 'Введите имя', lvl: 'Ваш текущий уровень', start: 'Начать обучение', tagline: 'Открой китайский с нуля.', menu: 'Меню', settings: 'Настройки', profile: 'Профиль', back: 'В меню', ttl_profile: 'Профиль', ttl_settings: 'Настройки', soon: 'Скоро. В этом уровне пока нет слов.', learned: 'Выучено {n} из {t}. Нажмите на слово, чтобы отметить его.', pname: 'Имя', plevel: 'Уровень', edit: 'Изменить данные', notset: 'Не выбран', dark: 'Тёмная тема', lang: 'Язык' }
   };
   function tr(k, n) { return ((STR[lang] || STR.en)[k] || STR.en[k] || k).replace('{n}', n).replace('{t}', (typeof LVW !== 'undefined' && LVW[curLv] ? LVW[curLv].length : 150)); }
   var RU = {};
@@ -10292,10 +10292,10 @@ applyLang();
     function stamp(x, utc) { return utc ? x.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '') : x.getFullYear() + p2(x.getMonth() + 1) + p2(x.getDate()) + 'T' + p2(x.getHours()) + p2(x.getMinutes()) + '00'; }
     var url = location.origin + location.pathname;
     var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Chinese Unlocked//Daily reminder//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
-      'UID:learn-chinese-daily-' + Date.now() + '@' + location.hostname, 'DTSTAMP:' + stamp(new Date(), true), 'DTSTART:' + stamp(d), 'DURATION:PT10M', 'RRULE:FREQ=DAILY',
+      'UID:chinese-unlocked-daily-' + Date.now() + '@' + location.hostname, 'DTSTAMP:' + stamp(new Date(), true), 'DTSTART:' + stamp(d), 'DURATION:PT10M', 'RRULE:FREQ=DAILY',
       'SUMMARY:' + t2('dg_rem_ttl'), 'DESCRIPTION:' + url, 'URL:' + url,
       'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:' + t2('dg_rem_msg'), 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
-    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' })); a.download = 'learn-chinese-reminder.ics';
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' })); a.download = 'chinese-unlocked-reminder.ics';
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
     return ics;
   }
@@ -11584,7 +11584,8 @@ window.zhDialogues = {
    Stored in localStorage 'zh-shop' (synced; every entry has a unique id, so merging devices never loses or doubles anything):
      { b: { "<id>": [time, item, quantity, stars paid] },   purchases and received gifts
        u: { "<id>": [time, item] },                         items used (hints, freezes, food)
-       eq: { hat, neck, eyes, ear, body, house },           what the panda wears / where it lives
+       eq: { hat, neck, eyes, ear, body, house, deco },     what the panda wears / where it lives /
+                                                            which decorations are shown ("a,b" text; missing = all owned)
        pd: { lf: last fed (ms), nm: { time: the panda's name } } }
    Balance = stars earned (stars.js) - stars paid. */
 (function () {
@@ -11610,6 +11611,8 @@ window.zhDialogues = {
   S2('sh_put_on', 'Put on', 'Надеть');
   S2('sh_live', 'Lives here ✓', 'Живёт здесь ✓');
   S2('sh_move', 'Move in', 'Переехать');
+  S2('sh_shown', 'Shown ✓', 'Стоит ✓');
+  S2('sh_show', 'Show', 'Поставить');
   S2('sh_free', 'Free', 'Бесплатно');
   S2('sh_repair_no', 'Your streak is fine. Repair appears here if you miss 1–2 days without a freeze.', 'С серией всё в порядке. Ремонт появится здесь, если вы пропустите 1–2 дня без заморозки.');
   S2('sh_repair_yes', 'Your %n%-day streak broke. Repair it before it is too late!', 'Ваша серия из %n% дн. прервалась. Восстановите её, пока не поздно!');
@@ -11639,7 +11642,7 @@ window.zhDialogues = {
     repair: { p: 400, g: 'streak', ic: '🔧', n: ['Streak repair', 'Ремонт серии'], d: ['Brings back a streak you lost in the last 2 days.', 'Возвращает серию, потерянную за последние 2 дня.'] },
     hint: { p: 20, g: 'lessons', ic: '💡', n: ['Hint', 'Подсказка'], d: ['One hint for a lesson bite.', 'Одна подсказка для части урока.'] },
     hint5: { p: 80, g: 'lessons', ic: '💡', gives: 'hint', q: 5, n: ['5 hints', '5 подсказок'], d: ['Five hints, a little cheaper.', 'Пять подсказок, немного дешевле.'] },
-    panda: { p: 500, g: 'panda', max: 1, ic: '🐼', n: ['Panda friend', 'Друг-панда'], d: ['A pet panda of your own. It lives on your home screen, walks, plays and naps by itself, cheers when you study and gets sad when you skip a day. Give it a name, dress it up and build it a house.', 'Своя панда-питомец. Живёт на главном экране, сама гуляет, играет и спит, радуется, когда вы учитесь, и грустит, когда пропускаете день. Дайте ей имя, наряжайте и постройте ей домик.'] },
+    panda: { p: 200, g: 'panda', max: 1, ic: '🐼', n: ['Panda friend', 'Друг-панда'], d: ['A pet panda of your own. It lives on your home screen, walks, plays and naps by itself, cheers when you study and gets sad when you skip a day. Give it a name, dress it up and build it a house.', 'Своя панда-питомец. Живёт на главном экране, сама гуляет, играет и спит, радуется, когда вы учитесь, и грустит, когда пропускаете день. Дайте ей имя, наряжайте и постройте ей домик.'] },
     bamboo: { p: 15, g: 'food', n: ['Bamboo', 'Бамбук'], d: ['Crunchy and fresh: your panda’s favourite snack.', 'Хрустящий и свежий: любимая еда панды.'] },
     tangerine: { p: 20, g: 'food', n: ['Tangerine', 'Мандарин'], d: ['A lucky fruit. Makes your panda extra happy.', 'Фрукт удачи. Панда будет особенно рада.'] },
     baozi: { p: 30, g: 'food', n: ['Baozi bun', 'Булочка баоцзы'], d: ['A warm steamed bun. Yum!', 'Тёплая паровая булочка. Вкуснятина!'] },
@@ -11649,6 +11652,7 @@ window.zhDialogues = {
     straw: { p: 150, g: 'wear', slot: 'hat', n: ['Bamboo hat', 'Бамбуковая шляпа'] },
     lion: { p: 300, g: 'wear', slot: 'hat', n: ['Lion dance hat', 'Шапка танца льва'] },
     crown: { p: 500, g: 'wear', slot: 'hat', n: ['Golden crown', 'Золотая корона'] },
+    doppi: { p: 250, g: 'wear', slot: 'hat', n: ['Uzbek doppi', 'Узбекская доппи'] },
     glasses: { p: 120, g: 'wear', slot: 'eyes', n: ['Round glasses', 'Круглые очки'] },
     shades: { p: 180, g: 'wear', slot: 'eyes', n: ['Sunglasses', 'Солнечные очки'] },
     bow: { p: 100, g: 'wear', slot: 'ear', n: ['Pink bow', 'Розовый бант'] },
@@ -11698,6 +11702,18 @@ window.zhDialogues = {
     return Math.max(0, n);
   }
   function ownedOf(g) { var o = load(); return Object.keys(ITEMS).filter(function (id) { return ITEMS[id].g === g && count(ITEMS[id].id || id, o) > 0; }).map(function (id) { return ITEMS[id].id || id; }); }
+  /* decorations shown in the panda's world (owned ones; the learner can hide some on the panda page) */
+  function decoShown(o) {
+    o = o || load(); var own = ownedOf('deco');
+    if (typeof o.eq.deco !== 'string') return own;
+    var on = o.eq.deco.split(','); return own.filter(function (d) { return on.indexOf(d) >= 0; });
+  }
+  function setDeco(id, on) {
+    var o = load(), cur = decoShown(o).filter(function (d) { return d !== id; }); if (on) cur.push(id);
+    o.eq.deco = cur.join(','); save(o); refresh();
+  }
+  function setWear(slot, id) { var o = load(); o.eq[slot] = id || ''; save(o); refresh(); }
+  function setHouse(id) { var o = load(); o.eq.house = id || ''; save(o); refresh(); }
   function record(o, item, q, cost) { o.b[uid()] = [Date.now(), item, q, cost]; }
   function use(item) { var o = load(); if (count(item, o) < 1) return false; o.u[uid()] = [Date.now(), item]; save(o); return true; }
   /* buy; returns true when bought */
@@ -11711,6 +11727,7 @@ window.zhDialogues = {
     if (id === 'panda') o.eq.house = '';
     if (it.g === 'wear') o.eq[it.slot] = id;
     if (it.g === 'house') o.eq.house = id;
+    if (it.g === 'deco' && typeof o.eq.deco === 'string') o.eq.deco = (o.eq.deco ? o.eq.deco + ',' : '') + id;   /* a new decoration is shown */
     save(o); say2(f(t2('sh_bought'), { t: nm(id) })); refresh();
     return true;
   }
@@ -11868,6 +11885,7 @@ window.zhDialogues = {
       var eq = o.eq || {};
       if (it.g === 'wear') { var on = eq[it.slot] === id; b.textContent = on ? t2('sh_wear_on') : t2('sh_put_on'); b.className = 'shbuy alt'; b.addEventListener('click', function () { var x = load(); x.eq[it.slot] = on ? '' : id; save(x); refresh(); }); }
       else if (it.g === 'house') { var here = eq.house === id; b.textContent = here ? t2('sh_live') : t2('sh_move'); b.className = 'shbuy alt'; b.disabled = here; b.addEventListener('click', function () { var x = load(); x.eq.house = id; save(x); refresh(); }); }
+      else if (it.g === 'deco') { var sh = decoShown(o).indexOf(id) >= 0; b.textContent = sh ? t2('sh_shown') : t2('sh_show'); b.className = 'shbuy alt'; b.addEventListener('click', function () { setDeco(id, !sh); }); }
       else { b.textContent = t2('sh_owned') + ' ✓'; b.disabled = true; }
     } else {
       b.textContent = it.p ? it.p + ' ⭐' : t2('sh_free');
@@ -11898,7 +11916,7 @@ window.zhDialogues = {
     if (count('panda') > 0) {
       el.appendChild(mk('h3', 'shh', t2('sh_panda')));
       el.appendChild(mk('h4', 'shh4', t2('sh_food'))); el.appendChild(grid(['bamboo', 'tangerine', 'baozi', 'mooncake']));
-      var hw = mk('h4', 'shh4', t2('sh_wear')); hw.id = 'shWear'; el.appendChild(hw); el.appendChild(grid(['scarf', 'bell', 'straw', 'lion', 'crown', 'glasses', 'shades', 'bow', 'flower', 'jacket']));
+      var hw = mk('h4', 'shh4', t2('sh_wear')); hw.id = 'shWear'; el.appendChild(hw); el.appendChild(grid(['scarf', 'bell', 'straw', 'lion', 'crown', 'doppi', 'glasses', 'shades', 'bow', 'flower', 'jacket']));
       el.appendChild(mk('h4', 'shh4', t2('sh_house'))); el.appendChild(grid(['hut', 'tea', 'pagoda', 'palace']));
       el.appendChild(mk('h4', 'shh4', t2('sh_deco'))); el.appendChild(grid(['lantern', 'grove', 'kite', 'blossom', 'pond']));
     }
@@ -11940,7 +11958,8 @@ window.zhDialogues = {
   }
   window.zhShop = {
     ITEMS: ITEMS, name: nm, count: function (i) { return count(i); }, ownedOf: ownedOf, buy: buy, use: use, feed: feed, balance: balance, spent: function () { return spent(load()); },
-    state: load, offerHints: offerHints, realBalance: realBalance, testOn: testOn, receive: receive, giftTo: giftTo, repairable: repairable, autoFreeze: autoFreeze, petName: petName, setPetName: setPetName, receiveGrant: receiveGrant, grants: grants, fmt: fmt
+    state: load, offerHints: offerHints, realBalance: realBalance, testOn: testOn, receive: receive, giftTo: giftTo, repairable: repairable, autoFreeze: autoFreeze, petName: petName, setPetName: setPetName, receiveGrant: receiveGrant, grants: grants, fmt: fmt,
+    decoShown: function () { return decoShown(); }, setDeco: setDeco, setWear: setWear, setHouse: setHouse
   };
   paintBadge();
   setInterval(paintBadge, 15000);
@@ -11961,6 +11980,16 @@ window.zhDialogues = {
   var PK = '#f4a3ad';
   S2('pd_feed', 'Feed', 'Покормить');
   S2('pd_dress', 'Dress up', 'Одеть');
+  S2('pd_wardrobe', 'Wardrobe', 'Гардероб');
+  S2('pd_decor', 'Home', 'Дом');
+  S2('pd_wd_t', 'Dress up %t%', 'Наряди: %t%');
+  S2('pd_dc_t', 'Home and decorations', 'Дом и украшения');
+  S2('pd_wd_tip', 'Tap a thing to put it on or take it off. Locked ones can be bought for stars.', 'Нажмите на вещь, чтобы надеть или снять её. Закрытые можно купить за звёзды.');
+  S2('pd_dc_tip', 'Choose a house and tap decorations to put them up or take them away.', 'Выберите домик и нажимайте на украшения, чтобы поставить или убрать их.');
+  S2('pd_houses', 'House', 'Домик');
+  S2('pd_decos', 'Decorations', 'Украшения');
+  S2('pd_meadow', 'Meadow', 'Лужайка');
+  S2('pd_done', 'Done', 'Готово');
   S2('pd_shop', 'Store', 'Магазин');
   S2('pd_nofood', 'No food yet. Food is a treat: buy some in the Store and your panda will be extra happy!', 'Еды пока нет. Еда — это угощение: купите её в магазине, и панда будет особенно счастлива!');
   S2('pd_leave_t', 'Leaving already?', 'Уже уходите?');
@@ -11996,6 +12025,8 @@ window.zhDialogues = {
     dizzy: [['Everything is spinning… 😵', 'Всё кружится… 😵'], ['Oof! Again? 😵‍💫', 'Ох! Ещё раз? 😵‍💫']],
     land: [['Ta-da! 🐾', 'Та-да! 🐾'], ['Safe landing!', 'Мягкая посадка!']],
     wave: [['你好! 👋', '你好! 👋'], ['Hi there! 👋', 'Привет! 👋']],
+    nice: [['Looking good! 😎', 'Ну как я тебе? 😎'], ['I love it! 💕', 'Мне так нравится! 💕'], ['So stylish! ✨', 'Как стильно! ✨'], ['Thank you! 谢谢!', 'Спасибо! 谢谢!']],
+    home: [['What a nice home! 🏡', 'Какой уютный дом! 🏡'], ['I like it here! 💕', 'Мне тут нравится! 💕'], ['So pretty! ✨', 'Как красиво! ✨']],
     eatself: [['A little bamboo snack 🎋', 'Немного бамбука на перекус 🎋'], ['Crunch crunch 🎋', 'Хрум-хрум 🎋']],
     yawn: [['*yawn* 🥱', '*зевает* 🥱']],
     fly: [['A butterfly! 🦋', 'Бабочка! 🦋'], ['Come back, butterfly!', 'Бабочка, вернись!']],
@@ -12074,6 +12105,10 @@ window.zhDialogues = {
     if (w.ear === 'flower') s += '<g transform="translate(99 16)"><circle cx="0" cy="-6" r="4.8" fill="#f7a8c4"/><circle cx="6" cy="-1" r="4.8" fill="#f7a8c4"/><circle cx="3" cy="6" r="4.8" fill="#f7a8c4"/><circle cx="-4" cy="5" r="4.8" fill="#f7a8c4"/><circle cx="-6" cy="-2" r="4.8" fill="#f7a8c4"/><circle r="3.2" fill="#f2c04b"/></g>';
     if (w.hat === 'straw') s += '<path d="M8 27L60 1L112 27Q60 37 8 27Z" fill="#d8b46a" stroke="#8a6a2e" stroke-width="2" stroke-linejoin="round"/><path d="M30 20Q60 25 90 20" stroke="#b8322a" stroke-width="3.2" fill="none"/>';
     if (w.hat === 'lion') s += '<path d="M16 31Q60-12 104 31Z" fill="url(#pr' + g + ')"/><path d="M16 31Q60 21 104 31" stroke="#f2c04b" stroke-width="5" fill="none"/><circle cx="60" cy="6" r="5" fill="#f2c04b"/><circle cx="43" cy="17" r="3" fill="#fff"/><circle cx="77" cy="17" r="3" fill="#fff"/>';
+    if (w.hat === 'doppi') s += '<g><path d="M35 26Q60 32 85 26L81 7Q60 3 39 7Z" fill="#1c1a19"/><path d="M39 7Q60 3 81 7Q60 10.5 39 7Z" fill="#33302e"/>' +   /* Uzbek doppi: a black four-sided cap with white pepper (qalampir) motifs and a white edge */
+      '<path d="M60 5.5V29.5" stroke="#f4f1ea" stroke-width=".9" opacity=".75"/><path d="M35 26Q60 32 85 26" stroke="#f4f1ea" stroke-width="1.8" fill="none"/><path d="M36.3 22.8Q60 28.8 83.7 22.8" stroke="#f4f1ea" stroke-width=".7" fill="none" stroke-dasharray="1.6 1.4"/>' +
+      '<g fill="#f4f1ea"><path transform="translate(49 15) rotate(-18)" d="M0 7C-5.2 7-6.4 1.4-3.6-2.6C-1.6-5.4 1.4-6 1.8-9.6C3.6-8.6 5.6-6.2 4.8-3.2C6 0 4.8 7 0 7Z"/><path transform="translate(71 15) rotate(18) scale(-1 1)" d="M0 7C-5.2 7-6.4 1.4-3.6-2.6C-1.6-5.4 1.4-6 1.8-9.6C3.6-8.6 5.6-6.2 4.8-3.2C6 0 4.8 7 0 7Z"/></g>' +
+      '</g>';
     if (w.hat === 'crown') s += '<path d="M40 20L42 3L51 12L60 0L69 12L78 3L80 20Z" fill="#f2c04b" stroke="#a87b16" stroke-width="1.6" stroke-linejoin="round"/><circle cx="60" cy="13" r="2.6" fill="#c8322a"/>';
     s += '</g>';
     if (mood === 'eat' && FOOD[o.food || 'bamboo'] && (o.bite || 0) < 4) s += '<g transform="translate(86 78) rotate(-20) scale(' + (1.4 - (o.bite || 0) * .28) + ')"><g class="pdbite">' + FOOD[o.food || 'bamboo'] + '</g></g>';
@@ -12140,7 +12175,7 @@ window.zhDialogues = {
   function S() { return window.zhShop ? zhShop.state() : { eq: {}, pd: {} }; }
   function owned() { return !!(window.zhShop && zhShop.count('panda') > 0); }
   function wearing() { var e = S().eq || {}; return { hat: e.hat || '', neck: e.neck || '', eyes: e.eyes || '', ear: e.ear || '', body: e.body || '' }; }
-  function decos() { return window.zhShop ? zhShop.ownedOf('deco') : []; }
+  function decos() { return window.zhShop ? (zhShop.decoShown ? zhShop.decoShown() : zhShop.ownedOf('deco')) : []; }
   function name() { var n = window.zhShop && zhShop.petName ? zhShop.petName() : ''; return n || t2('pd_defname'); }
   function cheered() { var t = +localStorage.getItem('zh-pd-ch') || 0; return Date.now() - t < 10 * 60e3; }
   function fedRecently() { var pd = S().pd || {}; return Date.now() - (pd.lf || 0) < 4 * 3600e3; }
@@ -12178,6 +12213,17 @@ window.zhDialogues = {
     '.pzstage .pdbub i{display:block;animation:pdpop .35s cubic-bezier(.3,1.6,.5,1)}' +
     '.pzstat{margin:10px 4px 0;color:var(--muted);font-size:14px;text-align:center}.pztip{margin:6px 4px 0;color:var(--muted);font-size:13px;text-align:center;opacity:.85}' +
     '.pzrow{display:flex;gap:8px;margin-top:14px}.pzrow button{flex:1;min-width:0;padding:12px 6px;font:inherit;font-size:15px;font-weight:600;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap}' +
+    '.pzrow button.main{flex:1.4}.pzrow button:last-child:not(.main){flex:0 0 52px}' +
+    '.pzcl{max-height:92vh;overflow-y:auto;box-sizing:border-box}.pzcl h3{margin:2px 0 8px}.pzcl .pv{display:flex;justify-content:center}.pzcl .pv svg.pd{width:150px;height:155px}' +
+    '.pzcl .pv svg.pdscene{width:100%;max-width:420px;height:auto;border-radius:18px;border:1px solid var(--line)}' +
+    '.pzcl .say{min-height:22px;margin:4px 0 8px;font-weight:700;color:var(--seal)}.pzcl .say.pop{animation:pdpop .35s cubic-bezier(.3,1.6,.5,1)}' +
+    '.pzcl h4{margin:12px 2px 8px;text-align:left;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}' +
+    '.pzcl .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.pzcl .tip{font-size:13px;margin:10px 0 12px}' +
+    '.pzcl .tl{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border-radius:16px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;min-width:0}' +
+    '.pzcl .tl svg{width:64px;height:66px;display:block;pointer-events:none}.pzcl .tl svg.pdscene{width:100%;height:58px;border-radius:10px}' +
+    '.pzcl .tl .nm{font-size:12px;line-height:1.2;font-weight:600}.pzcl .tl.on{border-color:var(--seal);background:color-mix(in srgb,var(--seal) 10%,var(--surface))}' +
+    '.pzcl .tl .ck{position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;background:var(--seal);color:#fff;font-style:normal;font-size:13px;line-height:22px;font-weight:800}' +
+    '.pzcl .tl.lock svg{opacity:.4;filter:grayscale(.7)}.pzcl .tl .pr{font-style:normal;font-size:11px;color:var(--muted);font-weight:700}.pzcl .tl:active{transform:scale(.95)}' +
     '.pzname input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:18px;text-align:center;margin-bottom:12px}' +
     /* body-part movement (the feet, arms and head are separate groups in the drawing) */
     '.pd .pdbody,.pd .pdhead{transform-box:fill-box;transform-origin:50% 100%}' +
@@ -12508,10 +12554,10 @@ window.zhDialogues = {
     statEl = mk('div', 'pzstat', t2('pd_st_' + mood)); pg.appendChild(statEl);
     FOODS.forEach(function (x) { if (x.el) x.el.remove(); }); FOODS = []; if (A.st === 'goeat' || A.st === 'pick') A.st = 'idle';
     tray = mk('div', 'pztray'); pg.appendChild(tray); paintTray();
-    var row = mk('div', 'pzrow'), db = mk('button', '', '👕 ' + t2('pd_dress')), sb = mk('button', '', '🏪 ' + t2('pd_shop'));
-    db.addEventListener('click', function () { show('shop'); setTimeout(function () { var x = document.getElementById('shWear'); if (x) x.scrollIntoView({ block: 'start' }); }, 80); });
-    sb.addEventListener('click', function () { show('shop'); });
-    row.append(db, sb); pg.appendChild(row);
+    var row = mk('div', 'pzrow'), db = mk('button', 'main', '👕 ' + t2('pd_wardrobe')), hb = mk('button', 'main', '🏡 ' + t2('pd_decor')), sb = mk('button', '', '🏪');
+    db.addEventListener('click', function () { closet('wear'); }); hb.addEventListener('click', function () { closet('home'); });
+    sb.title = t2('pd_shop'); sb.setAttribute('aria-label', t2('pd_shop')); sb.addEventListener('click', function () { show('shop'); });
+    row.append(db, hb, sb); pg.appendChild(row);
     pg.appendChild(mk('div', 'pztip', t2('pd_tip')));
     if (A.st === 'held' || !A.st) A.st = 'idle';
     A.air = A.y > 0; draw(); place();
@@ -12531,6 +12577,70 @@ window.zhDialogues = {
     no.addEventListener('click', function () { sh.remove(); });
     var btns = mk('div', 'btns'); btns.append(ok, no); inn2.appendChild(btns);
     document.body.appendChild(sh); setTimeout(function () { inp.focus(); inp.select(); }, 50);
+  }
+
+  /* wardrobe and home: try things on, like a dressing-up game. Changes are saved straight away (zhShop.setWear / setHouse / setDeco).
+     Things not bought yet are shown locked with their price; tapping one offers to buy it. */
+  var WEAR = ['straw', 'lion', 'crown', 'doppi', 'scarf', 'bell', 'glasses', 'shades', 'bow', 'flower', 'jacket'];
+  var HOMES = ['', 'hut', 'tea', 'pagoda', 'palace'], DECOS = ['lantern', 'grove', 'kite', 'blossom', 'pond'];
+  function closet(kind) {
+    var Z = window.zhShop; if (!Z) return;
+    var sh = mk('div', 'pdsheet'), box = mk('div', 'in pzcl'); sh.appendChild(box);
+    sh.addEventListener('click', function (e) { if (e.target === sh) close(); });
+    var pv = mk('div', 'pv'), say = mk('div', 'say'), body = mk('div', 'body');
+    box.append(mk('h3', '', kind === 'wear' ? f(t2('pd_wd_t'), { t: name() }) : t2('pd_dc_t')), pv, say, body);
+    var ok = mk('button', 'start', t2('pd_done')); ok.addEventListener('click', close); box.appendChild(ok);
+    function close() { sh.remove(); if (current === 'panda') renderPage(false); }
+    function talk(m) { say.textContent = pick(m); say.classList.remove('pop'); void say.offsetWidth; say.classList.add('pop'); }
+    function tile(label, art, state, price, onTap) {
+      var b = mk('button', 'tl ' + state); b.innerHTML = art; b.appendChild(mk('span', 'nm', label));
+      if (state === 'on') b.appendChild(mk('i', 'ck', '✓'));
+      if (state === 'lock') b.appendChild(mk('i', 'pr', '🔒 ' + price + ' ⭐'));
+      b.addEventListener('click', onTap); return b;
+    }
+    function buyThen(id, after) { if (Z.buy(id)) { after(); paint2(); } }
+    function paint2() {
+      var e = Z.state().eq || {}; body.textContent = '';
+      if (kind === 'wear') {
+        var w = wearing(); pv.innerHTML = pandaSvg({ mood: 'joy', wear: w });
+        var g = mk('div', 'grid');
+        WEAR.forEach(function (id) {
+          var it = Z.ITEMS[id], has = Z.count(id) > 0, on = e[it.slot] === id, one = {}; one[it.slot] = id;
+          g.appendChild(tile(Z.name(id), pandaSvg({ mood: 'happy', wear: one, noshadow: true }), on ? 'on' : has ? 'own' : 'lock', it.p, function () {
+            if (!has) { buyThen(id, function () { Z.setWear(it.slot, id); talk('nice'); }); return; }
+            Z.setWear(it.slot, on ? '' : id); paint2(); if (!on) talk('nice');
+          }));
+        });
+        body.appendChild(g);
+      } else {
+        var dd = decos();
+        pv.innerHTML = sceneSvg({ mood: 'happy', wear: wearing(), house: e.house || '', deco: dd });
+        body.appendChild(mk('h4', '', t2('pd_houses')));
+        var g1 = mk('div', 'grid');
+        HOMES.forEach(function (id) {
+          var it = Z.ITEMS[id], has = !id || Z.count(id) > 0, on = (e.house || '') === id;
+          g1.appendChild(tile(id ? Z.name(id) : t2('pd_meadow'), sceneSvg({ mood: 'happy', house: id, deco: [], nopanda: true }), on ? 'on' : has ? 'own' : 'lock', it ? it.p : 0, function () {
+            if (!has) { buyThen(id, function () { Z.setHouse(id); talk('home'); }); return; }
+            if (!on) { Z.setHouse(id); paint2(); talk('home'); }
+          }));
+        });
+        body.appendChild(g1);
+        body.appendChild(mk('h4', '', t2('pd_decos')));
+        var g2 = mk('div', 'grid');
+        DECOS.forEach(function (id) {
+          var it = Z.ITEMS[id], has = Z.count(id) > 0, on = dd.indexOf(id) >= 0;
+          g2.appendChild(tile(Z.name(id), sceneSvg({ mood: 'happy', house: '', deco: [id], nopanda: true }), on ? 'on' : has ? 'own' : 'lock', it.p, function () {
+            if (!has) { buyThen(id, function () { Z.setDeco(id, true); talk('home'); }); return; }
+            Z.setDeco(id, !on); paint2(); if (!on) talk('home');
+          }));
+        });
+        body.appendChild(g2);
+      }
+    }
+    paint2();
+    box.insertBefore(mk('p', 'tip', t2(kind === 'wear' ? 'pd_wd_tip' : 'pd_dc_tip')), ok);
+    talk(kind === 'wear' ? 'nice' : 'home');
+    document.body.appendChild(sh);
   }
 
   /* the food tray: drag a piece into the world, or tap it to drop it next to the panda (food is optional) */
@@ -12614,7 +12724,7 @@ window.zhDialogues = {
    - The home buttons are a compact grid of tiles instead of long rows: Levels across the top, then
      Review, Practice, Games, Writing, Translator and Store. Search stays a slim row above them.
    - Practice moved here from the side menu, so everything for learning is on the home screen.
-   - The side menu no longer repeats Settings and Profile (they are in the bottom bar).
+   - The side menu keeps Settings and Profile; Practice is a home tile instead.
    Nothing about the data changes: the tiles are the same buttons as before, only arranged differently. */
 (function () {
   S2('hm_go', 'Continue learning', 'Продолжить обучение');
@@ -12643,7 +12753,7 @@ window.zhDialogues = {
     '.hmgo:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--seal) 60%,black)}' +
     '.hmgo .pl{flex:none;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:20px}' +
     '.hmgo b{display:block;font-size:19px}.hmgo small{display:block;font-size:13px;opacity:.9;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hmgo .tx{min-width:0;flex:1}' +
-    '#drawer .dr-item[data-go="settings"],#drawer .dr-item[data-go="profile"],#drawer .dr-item[data-go="practice"]{display:none}';
+    '#drawer .dr-item[data-go="practice"]{display:none}';
   document.head.appendChild(css);
 
   /* ---------- the next lesson ---------- */
@@ -14924,7 +15034,7 @@ re2js/build/index.js:
     ];
     var a = document.createElement('a'), d = new Date();
     a.href = URL.createObjectURL(xZip(files));
-    a.download = 'learn-chinese-users-' + d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) + '.xlsx';
+    a.download = 'chinese-unlocked-users-' + d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) + '.xlsx';
     document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
     return files;

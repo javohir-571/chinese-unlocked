@@ -152,10 +152,10 @@
     function stamp(x, utc) { return utc ? x.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '') : x.getFullYear() + p2(x.getMonth() + 1) + p2(x.getDate()) + 'T' + p2(x.getHours()) + p2(x.getMinutes()) + '00'; }
     var url = location.origin + location.pathname;
     var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Chinese Unlocked//Daily reminder//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
-      'UID:learn-chinese-daily-' + Date.now() + '@' + location.hostname, 'DTSTAMP:' + stamp(new Date(), true), 'DTSTART:' + stamp(d), 'DURATION:PT10M', 'RRULE:FREQ=DAILY',
+      'UID:chinese-unlocked-daily-' + Date.now() + '@' + location.hostname, 'DTSTAMP:' + stamp(new Date(), true), 'DTSTART:' + stamp(d), 'DURATION:PT10M', 'RRULE:FREQ=DAILY',
       'SUMMARY:' + t2('dg_rem_ttl'), 'DESCRIPTION:' + url, 'URL:' + url,
       'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:' + t2('dg_rem_msg'), 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
-    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' })); a.download = 'learn-chinese-reminder.ics';
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' })); a.download = 'chinese-unlocked-reminder.ics';
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
     return ics;
   }

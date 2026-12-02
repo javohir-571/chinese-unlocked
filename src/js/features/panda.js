@@ -12,6 +12,16 @@
   var PK = '#f4a3ad';
   S2('pd_feed', 'Feed', 'Покормить');
   S2('pd_dress', 'Dress up', 'Одеть');
+  S2('pd_wardrobe', 'Wardrobe', 'Гардероб');
+  S2('pd_decor', 'Home', 'Дом');
+  S2('pd_wd_t', 'Dress up %t%', 'Наряди: %t%');
+  S2('pd_dc_t', 'Home and decorations', 'Дом и украшения');
+  S2('pd_wd_tip', 'Tap a thing to put it on or take it off. Locked ones can be bought for stars.', 'Нажмите на вещь, чтобы надеть или снять её. Закрытые можно купить за звёзды.');
+  S2('pd_dc_tip', 'Choose a house and tap decorations to put them up or take them away.', 'Выберите домик и нажимайте на украшения, чтобы поставить или убрать их.');
+  S2('pd_houses', 'House', 'Домик');
+  S2('pd_decos', 'Decorations', 'Украшения');
+  S2('pd_meadow', 'Meadow', 'Лужайка');
+  S2('pd_done', 'Done', 'Готово');
   S2('pd_shop', 'Store', 'Магазин');
   S2('pd_nofood', 'No food yet. Food is a treat: buy some in the Store and your panda will be extra happy!', 'Еды пока нет. Еда — это угощение: купите её в магазине, и панда будет особенно счастлива!');
   S2('pd_leave_t', 'Leaving already?', 'Уже уходите?');
@@ -47,6 +57,8 @@
     dizzy: [['Everything is spinning… 😵', 'Всё кружится… 😵'], ['Oof! Again? 😵‍💫', 'Ох! Ещё раз? 😵‍💫']],
     land: [['Ta-da! 🐾', 'Та-да! 🐾'], ['Safe landing!', 'Мягкая посадка!']],
     wave: [['你好! 👋', '你好! 👋'], ['Hi there! 👋', 'Привет! 👋']],
+    nice: [['Looking good! 😎', 'Ну как я тебе? 😎'], ['I love it! 💕', 'Мне так нравится! 💕'], ['So stylish! ✨', 'Как стильно! ✨'], ['Thank you! 谢谢!', 'Спасибо! 谢谢!']],
+    home: [['What a nice home! 🏡', 'Какой уютный дом! 🏡'], ['I like it here! 💕', 'Мне тут нравится! 💕'], ['So pretty! ✨', 'Как красиво! ✨']],
     eatself: [['A little bamboo snack 🎋', 'Немного бамбука на перекус 🎋'], ['Crunch crunch 🎋', 'Хрум-хрум 🎋']],
     yawn: [['*yawn* 🥱', '*зевает* 🥱']],
     fly: [['A butterfly! 🦋', 'Бабочка! 🦋'], ['Come back, butterfly!', 'Бабочка, вернись!']],
@@ -125,6 +137,10 @@
     if (w.ear === 'flower') s += '<g transform="translate(99 16)"><circle cx="0" cy="-6" r="4.8" fill="#f7a8c4"/><circle cx="6" cy="-1" r="4.8" fill="#f7a8c4"/><circle cx="3" cy="6" r="4.8" fill="#f7a8c4"/><circle cx="-4" cy="5" r="4.8" fill="#f7a8c4"/><circle cx="-6" cy="-2" r="4.8" fill="#f7a8c4"/><circle r="3.2" fill="#f2c04b"/></g>';
     if (w.hat === 'straw') s += '<path d="M8 27L60 1L112 27Q60 37 8 27Z" fill="#d8b46a" stroke="#8a6a2e" stroke-width="2" stroke-linejoin="round"/><path d="M30 20Q60 25 90 20" stroke="#b8322a" stroke-width="3.2" fill="none"/>';
     if (w.hat === 'lion') s += '<path d="M16 31Q60-12 104 31Z" fill="url(#pr' + g + ')"/><path d="M16 31Q60 21 104 31" stroke="#f2c04b" stroke-width="5" fill="none"/><circle cx="60" cy="6" r="5" fill="#f2c04b"/><circle cx="43" cy="17" r="3" fill="#fff"/><circle cx="77" cy="17" r="3" fill="#fff"/>';
+    if (w.hat === 'doppi') s += '<g><path d="M35 26Q60 32 85 26L81 7Q60 3 39 7Z" fill="#1c1a19"/><path d="M39 7Q60 3 81 7Q60 10.5 39 7Z" fill="#33302e"/>' +   /* Uzbek doppi: a black four-sided cap with white pepper (qalampir) motifs and a white edge */
+      '<path d="M60 5.5V29.5" stroke="#f4f1ea" stroke-width=".9" opacity=".75"/><path d="M35 26Q60 32 85 26" stroke="#f4f1ea" stroke-width="1.8" fill="none"/><path d="M36.3 22.8Q60 28.8 83.7 22.8" stroke="#f4f1ea" stroke-width=".7" fill="none" stroke-dasharray="1.6 1.4"/>' +
+      '<g fill="#f4f1ea"><path transform="translate(49 15) rotate(-18)" d="M0 7C-5.2 7-6.4 1.4-3.6-2.6C-1.6-5.4 1.4-6 1.8-9.6C3.6-8.6 5.6-6.2 4.8-3.2C6 0 4.8 7 0 7Z"/><path transform="translate(71 15) rotate(18) scale(-1 1)" d="M0 7C-5.2 7-6.4 1.4-3.6-2.6C-1.6-5.4 1.4-6 1.8-9.6C3.6-8.6 5.6-6.2 4.8-3.2C6 0 4.8 7 0 7Z"/></g>' +
+      '</g>';
     if (w.hat === 'crown') s += '<path d="M40 20L42 3L51 12L60 0L69 12L78 3L80 20Z" fill="#f2c04b" stroke="#a87b16" stroke-width="1.6" stroke-linejoin="round"/><circle cx="60" cy="13" r="2.6" fill="#c8322a"/>';
     s += '</g>';
     if (mood === 'eat' && FOOD[o.food || 'bamboo'] && (o.bite || 0) < 4) s += '<g transform="translate(86 78) rotate(-20) scale(' + (1.4 - (o.bite || 0) * .28) + ')"><g class="pdbite">' + FOOD[o.food || 'bamboo'] + '</g></g>';
@@ -191,7 +207,7 @@
   function S() { return window.zhShop ? zhShop.state() : { eq: {}, pd: {} }; }
   function owned() { return !!(window.zhShop && zhShop.count('panda') > 0); }
   function wearing() { var e = S().eq || {}; return { hat: e.hat || '', neck: e.neck || '', eyes: e.eyes || '', ear: e.ear || '', body: e.body || '' }; }
-  function decos() { return window.zhShop ? zhShop.ownedOf('deco') : []; }
+  function decos() { return window.zhShop ? (zhShop.decoShown ? zhShop.decoShown() : zhShop.ownedOf('deco')) : []; }
   function name() { var n = window.zhShop && zhShop.petName ? zhShop.petName() : ''; return n || t2('pd_defname'); }
   function cheered() { var t = +localStorage.getItem('zh-pd-ch') || 0; return Date.now() - t < 10 * 60e3; }
   function fedRecently() { var pd = S().pd || {}; return Date.now() - (pd.lf || 0) < 4 * 3600e3; }
@@ -229,6 +245,17 @@
     '.pzstage .pdbub i{display:block;animation:pdpop .35s cubic-bezier(.3,1.6,.5,1)}' +
     '.pzstat{margin:10px 4px 0;color:var(--muted);font-size:14px;text-align:center}.pztip{margin:6px 4px 0;color:var(--muted);font-size:13px;text-align:center;opacity:.85}' +
     '.pzrow{display:flex;gap:8px;margin-top:14px}.pzrow button{flex:1;min-width:0;padding:12px 6px;font:inherit;font-size:15px;font-weight:600;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap}' +
+    '.pzrow button.main{flex:1.4}.pzrow button:last-child:not(.main){flex:0 0 52px}' +
+    '.pzcl{max-height:92vh;overflow-y:auto;box-sizing:border-box}.pzcl h3{margin:2px 0 8px}.pzcl .pv{display:flex;justify-content:center}.pzcl .pv svg.pd{width:150px;height:155px}' +
+    '.pzcl .pv svg.pdscene{width:100%;max-width:420px;height:auto;border-radius:18px;border:1px solid var(--line)}' +
+    '.pzcl .say{min-height:22px;margin:4px 0 8px;font-weight:700;color:var(--seal)}.pzcl .say.pop{animation:pdpop .35s cubic-bezier(.3,1.6,.5,1)}' +
+    '.pzcl h4{margin:12px 2px 8px;text-align:left;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}' +
+    '.pzcl .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.pzcl .tip{font-size:13px;margin:10px 0 12px}' +
+    '.pzcl .tl{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border-radius:16px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;min-width:0}' +
+    '.pzcl .tl svg{width:64px;height:66px;display:block;pointer-events:none}.pzcl .tl svg.pdscene{width:100%;height:58px;border-radius:10px}' +
+    '.pzcl .tl .nm{font-size:12px;line-height:1.2;font-weight:600}.pzcl .tl.on{border-color:var(--seal);background:color-mix(in srgb,var(--seal) 10%,var(--surface))}' +
+    '.pzcl .tl .ck{position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;background:var(--seal);color:#fff;font-style:normal;font-size:13px;line-height:22px;font-weight:800}' +
+    '.pzcl .tl.lock svg{opacity:.4;filter:grayscale(.7)}.pzcl .tl .pr{font-style:normal;font-size:11px;color:var(--muted);font-weight:700}.pzcl .tl:active{transform:scale(.95)}' +
     '.pzname input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:18px;text-align:center;margin-bottom:12px}' +
     /* body-part movement (the feet, arms and head are separate groups in the drawing) */
     '.pd .pdbody,.pd .pdhead{transform-box:fill-box;transform-origin:50% 100%}' +
@@ -559,10 +586,10 @@
     statEl = mk('div', 'pzstat', t2('pd_st_' + mood)); pg.appendChild(statEl);
     FOODS.forEach(function (x) { if (x.el) x.el.remove(); }); FOODS = []; if (A.st === 'goeat' || A.st === 'pick') A.st = 'idle';
     tray = mk('div', 'pztray'); pg.appendChild(tray); paintTray();
-    var row = mk('div', 'pzrow'), db = mk('button', '', '👕 ' + t2('pd_dress')), sb = mk('button', '', '🏪 ' + t2('pd_shop'));
-    db.addEventListener('click', function () { show('shop'); setTimeout(function () { var x = document.getElementById('shWear'); if (x) x.scrollIntoView({ block: 'start' }); }, 80); });
-    sb.addEventListener('click', function () { show('shop'); });
-    row.append(db, sb); pg.appendChild(row);
+    var row = mk('div', 'pzrow'), db = mk('button', 'main', '👕 ' + t2('pd_wardrobe')), hb = mk('button', 'main', '🏡 ' + t2('pd_decor')), sb = mk('button', '', '🏪');
+    db.addEventListener('click', function () { closet('wear'); }); hb.addEventListener('click', function () { closet('home'); });
+    sb.title = t2('pd_shop'); sb.setAttribute('aria-label', t2('pd_shop')); sb.addEventListener('click', function () { show('shop'); });
+    row.append(db, hb, sb); pg.appendChild(row);
     pg.appendChild(mk('div', 'pztip', t2('pd_tip')));
     if (A.st === 'held' || !A.st) A.st = 'idle';
     A.air = A.y > 0; draw(); place();
@@ -582,6 +609,70 @@
     no.addEventListener('click', function () { sh.remove(); });
     var btns = mk('div', 'btns'); btns.append(ok, no); inn2.appendChild(btns);
     document.body.appendChild(sh); setTimeout(function () { inp.focus(); inp.select(); }, 50);
+  }
+
+  /* wardrobe and home: try things on, like a dressing-up game. Changes are saved straight away (zhShop.setWear / setHouse / setDeco).
+     Things not bought yet are shown locked with their price; tapping one offers to buy it. */
+  var WEAR = ['straw', 'lion', 'crown', 'doppi', 'scarf', 'bell', 'glasses', 'shades', 'bow', 'flower', 'jacket'];
+  var HOMES = ['', 'hut', 'tea', 'pagoda', 'palace'], DECOS = ['lantern', 'grove', 'kite', 'blossom', 'pond'];
+  function closet(kind) {
+    var Z = window.zhShop; if (!Z) return;
+    var sh = mk('div', 'pdsheet'), box = mk('div', 'in pzcl'); sh.appendChild(box);
+    sh.addEventListener('click', function (e) { if (e.target === sh) close(); });
+    var pv = mk('div', 'pv'), say = mk('div', 'say'), body = mk('div', 'body');
+    box.append(mk('h3', '', kind === 'wear' ? f(t2('pd_wd_t'), { t: name() }) : t2('pd_dc_t')), pv, say, body);
+    var ok = mk('button', 'start', t2('pd_done')); ok.addEventListener('click', close); box.appendChild(ok);
+    function close() { sh.remove(); if (current === 'panda') renderPage(false); }
+    function talk(m) { say.textContent = pick(m); say.classList.remove('pop'); void say.offsetWidth; say.classList.add('pop'); }
+    function tile(label, art, state, price, onTap) {
+      var b = mk('button', 'tl ' + state); b.innerHTML = art; b.appendChild(mk('span', 'nm', label));
+      if (state === 'on') b.appendChild(mk('i', 'ck', '✓'));
+      if (state === 'lock') b.appendChild(mk('i', 'pr', '🔒 ' + price + ' ⭐'));
+      b.addEventListener('click', onTap); return b;
+    }
+    function buyThen(id, after) { if (Z.buy(id)) { after(); paint2(); } }
+    function paint2() {
+      var e = Z.state().eq || {}; body.textContent = '';
+      if (kind === 'wear') {
+        var w = wearing(); pv.innerHTML = pandaSvg({ mood: 'joy', wear: w });
+        var g = mk('div', 'grid');
+        WEAR.forEach(function (id) {
+          var it = Z.ITEMS[id], has = Z.count(id) > 0, on = e[it.slot] === id, one = {}; one[it.slot] = id;
+          g.appendChild(tile(Z.name(id), pandaSvg({ mood: 'happy', wear: one, noshadow: true }), on ? 'on' : has ? 'own' : 'lock', it.p, function () {
+            if (!has) { buyThen(id, function () { Z.setWear(it.slot, id); talk('nice'); }); return; }
+            Z.setWear(it.slot, on ? '' : id); paint2(); if (!on) talk('nice');
+          }));
+        });
+        body.appendChild(g);
+      } else {
+        var dd = decos();
+        pv.innerHTML = sceneSvg({ mood: 'happy', wear: wearing(), house: e.house || '', deco: dd });
+        body.appendChild(mk('h4', '', t2('pd_houses')));
+        var g1 = mk('div', 'grid');
+        HOMES.forEach(function (id) {
+          var it = Z.ITEMS[id], has = !id || Z.count(id) > 0, on = (e.house || '') === id;
+          g1.appendChild(tile(id ? Z.name(id) : t2('pd_meadow'), sceneSvg({ mood: 'happy', house: id, deco: [], nopanda: true }), on ? 'on' : has ? 'own' : 'lock', it ? it.p : 0, function () {
+            if (!has) { buyThen(id, function () { Z.setHouse(id); talk('home'); }); return; }
+            if (!on) { Z.setHouse(id); paint2(); talk('home'); }
+          }));
+        });
+        body.appendChild(g1);
+        body.appendChild(mk('h4', '', t2('pd_decos')));
+        var g2 = mk('div', 'grid');
+        DECOS.forEach(function (id) {
+          var it = Z.ITEMS[id], has = Z.count(id) > 0, on = dd.indexOf(id) >= 0;
+          g2.appendChild(tile(Z.name(id), sceneSvg({ mood: 'happy', house: '', deco: [id], nopanda: true }), on ? 'on' : has ? 'own' : 'lock', it.p, function () {
+            if (!has) { buyThen(id, function () { Z.setDeco(id, true); talk('home'); }); return; }
+            Z.setDeco(id, !on); paint2(); if (!on) talk('home');
+          }));
+        });
+        body.appendChild(g2);
+      }
+    }
+    paint2();
+    box.insertBefore(mk('p', 'tip', t2(kind === 'wear' ? 'pd_wd_tip' : 'pd_dc_tip')), ok);
+    talk(kind === 'wear' ? 'nice' : 'home');
+    document.body.appendChild(sh);
   }
 
   /* the food tray: drag a piece into the world, or tap it to drop it next to the panda (food is optional) */

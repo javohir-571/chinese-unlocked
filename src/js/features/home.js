@@ -3,7 +3,7 @@
    - The home buttons are a compact grid of tiles instead of long rows: Levels across the top, then
      Review, Practice, Games, Writing, Translator and Store. Search stays a slim row above them.
    - Practice moved here from the side menu, so everything for learning is on the home screen.
-   - The side menu no longer repeats Settings and Profile (they are in the bottom bar).
+   - The side menu keeps Settings and Profile; Practice is a home tile instead.
    Nothing about the data changes: the tiles are the same buttons as before, only arranged differently. */
 (function () {
   S2('hm_go', 'Continue learning', 'Продолжить обучение');
@@ -32,7 +32,7 @@
     '.hmgo:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--seal) 60%,black)}' +
     '.hmgo .pl{flex:none;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:20px}' +
     '.hmgo b{display:block;font-size:19px}.hmgo small{display:block;font-size:13px;opacity:.9;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hmgo .tx{min-width:0;flex:1}' +
-    '#drawer .dr-item[data-go="settings"],#drawer .dr-item[data-go="profile"],#drawer .dr-item[data-go="practice"]{display:none}';
+    '#drawer .dr-item[data-go="practice"]{display:none}';
   document.head.appendChild(css);
 
   /* ---------- the next lesson ---------- */

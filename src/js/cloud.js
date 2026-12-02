@@ -509,7 +509,7 @@
     ];
     var a = document.createElement('a'), d = new Date();
     a.href = URL.createObjectURL(xZip(files));
-    a.download = 'learn-chinese-users-' + d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) + '.xlsx';
+    a.download = 'chinese-unlocked-users-' + d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) + '.xlsx';
     document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
     return files;
