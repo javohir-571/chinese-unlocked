@@ -27,7 +27,7 @@
   S2('sh_gift', '🎁 Gift a friend', '🎁 Подарок другу');
   S2('sh_have', 'You have: %n%', 'У вас: %n%');
   S2('sh_max', 'Maximum reached', 'Достигнут максимум');
-  S2('sh_need', 'Need %n% more ⭐', 'Не хватает %n% ⭐');
+  S2('sh_need', 'Not enough ⭐ yet', 'Пока не хватает ⭐');
   S2('sh_buy_q', 'Buy “%t%” for %n% ⭐?', 'Купить «%t%» за %n% ⭐?');
   S2('sh_bought', 'Bought: %t%', 'Куплено: %t%');
   S2('sh_owned', 'Owned', 'Куплено');
@@ -285,7 +285,7 @@
     inn.firstChild.style.fontSize = '44px';
     var btns = mk('div', 'btns');
     ['hint', 'hint5'].forEach(function (id) {
-      var b = mk('button', 'start', nm(id) + ' · ' + ITEMS[id].p + ' ⭐'); b.disabled = balance() < ITEMS[id].p;
+      var b = mk('button', 'start', nm(id) + ' · ' + ITEMS[id].p + ' ⭐');   /* never greyed out: buy() says when stars are not enough */
       b.addEventListener('click', function () { if (buy(id, false)) { sh.remove(); if (after) after(); } }); btns.appendChild(b);
     });
     var x = mk('button', 'start ghost', t2('sh_close')); x.addEventListener('click', function () { sh.remove(); }); btns.appendChild(x);
@@ -335,7 +335,7 @@
     } else {
       b.textContent = it.p ? it.p + ' ⭐' : t2('sh_free');
       if (it.max && have >= it.max) { b.textContent = t2('sh_max'); b.disabled = true; }
-      else if (bal < it.p) { b.disabled = true; b.textContent = f(t2('sh_need'), { n: it.p - bal }); }
+      /* not enough stars: the button still shows the price and looks normal; tapping it just says so (buy() refuses) */
       b.addEventListener('click', function () { buy(id); });
     }
     c.appendChild(b);
