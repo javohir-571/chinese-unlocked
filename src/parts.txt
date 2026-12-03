@@ -53,4 +53,5 @@ vendor/firebase-sdk.html
 page/07-firebase-config.html
 js/cloud.js
 js/friends.js
+js/push.js
 page/08-end.html

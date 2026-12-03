@@ -1,0 +1,21 @@
+# Chinese Unlocked notification sender (free Cloudflare Worker). Deploy: npx wrangler deploy (from this folder).
+name = "chinese-unlocked-push"
+main = "src/index.js"
+compatibility_date = "2025-11-01"
+workers_dev = true
+preview_urls = false
+
+[triggers]
+crons = ["0 * * * *"]   # every hour: daily reminders
+
+[[d1_databases]]
+binding = "DB"
+database_name = "chinese-unlocked-push"
+database_id = "bcf12792-d940-48e9-850a-d7268833c8d2"
+
+[vars]
+PROJECT = "learn-chinese-57861"
+VAPID_PUBLIC = "BD7pLmddi7IW8SJqiY1_Zt1k0Wef-IRQp41HHb9HGqUZAc43D7_wxXM5hMI-J6Tah-bFqehLJWLiItyyMLDrs8Q"
+VAPID_SUBJECT = "https://javohir-571.github.io/chinese-unlocked/"
+ORIGINS = "https://javohir-571.github.io,http://localhost:8765,http://localhost:8766"
+# secret (not in this file): VAPID_PRIVATE  ->  npx wrangler secret put VAPID_PRIVATE

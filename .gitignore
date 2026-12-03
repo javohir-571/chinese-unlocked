@@ -2,3 +2,7 @@ node_modules/
 .claude/
 firestore-debug.log
 firebase-debug.log
+
+# notification sender: local secrets and build files
+.dev.vars
+.wrangler/

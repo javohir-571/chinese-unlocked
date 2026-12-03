@@ -213,6 +213,7 @@
         return F.setDoc(F.doc(db, 'requests', x.uid, 'in', me().uid), { name: nm(), code: code, t: Date.now() });
       }).then(function () {
         var sent = jget('zh-fr-sent'); sent[x.uid] = { name: String(x.name || '?').slice(0, 60), t: Date.now() }; jset('zh-fr-sent', sent);
+        try { if (window.__zhPush) __zhPush.friend(x.uid, code); } catch (e) {}   /* a notification on their phone (push.js) */
         sh.remove(); say2(f(t2('fr_sent'), { t: x.name })); if (current === 'friends') page();
       },
         function (e) { console.warn('add friend', e); yes.disabled = false; say2(t2('fr_fail')); });

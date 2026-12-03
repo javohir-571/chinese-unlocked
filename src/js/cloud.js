@@ -239,7 +239,7 @@
     F.getDoc(userRef()).then(function (us) {
       var first = !us.exists();
       applyStatus(first ? 'student' : us.data().status);
-      return (first ? saveSummary(true) : Promise.resolve()).then(pull);
+      return (first ? saveSummary(true).then(function () { try { if (window.__zhPush) __zhPush.joined(); } catch (e) {} }) : Promise.resolve()).then(pull);   /* new account: the owner gets a notification (push.js) */
     }).then(function (changed) {
       var tries = +(sessionStorage.getItem('zh-cloud-rl') || 0);
       if (changed && tries < 3) {

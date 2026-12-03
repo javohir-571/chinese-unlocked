@@ -1,0 +1,12 @@
+{
+  "name": "chinese-unlocked-push",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test/crypto.test.mjs",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.170.0"
+  }
+}

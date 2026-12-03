@@ -18,6 +18,24 @@ self.addEventListener('activate', function (e) {
   }).then(function () { return self.clients.claim(); }));
 });
 
+/* phone notifications (sent by push-server/, shown here even when the app is closed) */
+self.addEventListener('push', function (e) {
+  var d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { b: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.t || 'Chinese Unlocked', {
+    body: d.b || '', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: d.tag || undefined, data: { u: d.u || '' }
+  }));
+});
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var u = (e.notification.data && e.notification.data.u) || '', m = u.match(/go=([a-z]+)/), url = new URL(u || './', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
+    for (var i = 0; i < cs.length; i++) {
+      if (cs[i].url.indexOf(self.registration.scope) === 0 && 'focus' in cs[i]) { if (m) cs[i].postMessage({ zhGo: m[1] }); return cs[i].focus(); }
+    }
+    return self.clients.openWindow(url);
+  }));
+});
+
 self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET' || req.headers.get('range')) return;
