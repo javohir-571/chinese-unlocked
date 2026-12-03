@@ -253,7 +253,7 @@
     '.frrow .frans .frok{background:var(--seal);color:#fff;border-color:var(--seal)}' +
     '.frbadge{display:inline-block;min-width:20px;height:20px;padding:0 6px;margin-left:8px;border-radius:10px;background:var(--seal);color:#fff;font-size:12px;font-weight:800;line-height:20px;text-align:center;vertical-align:middle}';
   document.head.appendChild(css);
-  var el = mk('div'); el.hidden = true; document.getElementById('page').appendChild(el);
+  var el = mk('div', 'frwrap'); el.hidden = true; document.getElementById('page').appendChild(el);
   function page() {
     el.textContent = '';
     if (!me()) {
@@ -285,7 +285,7 @@
     }
     paintReqs(); collectRequests().then(function () { if (rq.isConnected) paintReqs(); });
     var sent = jget('zh-fr-sent'), wt = mk('div');
-    var h = mk('h3', 'shh', f(t2('fr_list'), { n: '…' })), list = mk('div'); list.appendChild(mk('p', 'kv', t2('fr_load'))); el.append(h, list, wt);
+    var h = mk('h3', 'shh', f(t2('fr_list'), { n: '…' })), list = mk('div', 'frlist'); list.appendChild(mk('p', 'kv', t2('fr_load'))); el.append(h, list, wt);
     function paintWaiting(friendIds) {
       wt.textContent = ''; var changed = false;
       Object.keys(sent).forEach(function (id) { if (friendIds.indexOf(id) >= 0) { var n = sent[id].name; delete sent[id]; changed = true; notify('fa' + id, NOTE.aen, NOTE.aru, n); say2(f(t2('fr_added'), { t: n })); } });

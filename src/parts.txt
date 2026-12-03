@@ -48,6 +48,7 @@ js/features/stars.js
 js/features/shop.js
 js/features/panda.js
 js/features/home.js
+js/features/desktop.js
 page/06c-features-close.html
 vendor/firebase-sdk.html
 page/07-firebase-config.html

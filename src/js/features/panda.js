@@ -365,7 +365,7 @@
   miniTick();
 
   /* ---------- the panda page: a little world where the panda lives on its own ---------- */
-  var pg = mk('div'); pg.hidden = true; document.getElementById('page').appendChild(pg);
+  var pg = mk('div', 'pzpage'); pg.hidden = true; document.getElementById('page').appendChild(pg);
   var GY = 190, PW = 92, PH = PW * 124 / 120, FOOT = 121 / 124, G = 900;   /* scene units (360 x 200), ground line, panda size, gravity */
   var XMIN = PW / 2 - 4, XMAX = 360 - PW / 2 + 4, YMAX = GY + TOP - PH * FOOT;
   var stage = null, act = null, flip = null, tilt = null, inn = null, shadow = null, fly = null, bub = null, bubT = null, statEl = null, raf = 0, last = 0;

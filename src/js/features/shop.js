@@ -343,33 +343,37 @@
   }
   function grid(ids) { var g = mk('div', 'shgrid'); ids.forEach(function (id) { g.appendChild(itemCard(id)); }); return g; }
   function home() {
-    var y = window.scrollY; el.textContent = '';
+    var y = window.scrollY; el.textContent = ''; el.className = 'shwrap';
+    /* each part is its own block (shsec), so a computer screen can put them side by side (desktop.js) */
+    function sec(wide) { var d = mk('div', 'shsec' + (wide ? ' wide' : '')); el.appendChild(d); return d; }
     var top = mk('div', 'tcard shbal'); top.append(mk('span', 'tem', '⭐'), mk('div', 'big', fmt(balance()))); if (testOn()) top.appendChild(mk('div', 'bub', t2('sh_test_bar'))); el.appendChild(top);
     /* no panda yet: the adoption offer is pinned at the very top */
     if (count('panda') < 1) { var pin = mk('div', 'shgrid shpin'); pin.appendChild(itemCard('panda', true)); pin.firstChild.insertBefore(mk('div', 'shnew', t2('sh_pd_new')), pin.firstChild.firstChild); el.appendChild(pin); }
     /* streak */
-    el.appendChild(mk('h3', 'shh', t2('sh_streak')));
+    var s1 = sec(); s1.appendChild(mk('h3', 'shh', t2('sh_streak')));
     var sg = mk('div', 'shgrid'); sg.appendChild(itemCard('freeze'));
     var rp = itemCard('repair'), g = repairable(), rb = rp.querySelector('.shbuy');
     var rb2 = rb.cloneNode(true); rb.parentNode.replaceChild(rb2, rb);
     if (g) rp.querySelector('.tx').appendChild(mk('small', '', f(t2('sh_repair_yes'), { n: g.len })));   /* only says something when a streak can be repaired */
     if (!g) { rb2.disabled = true; rb2.textContent = ITEMS.repair.p + ' ⭐'; } else rb2.addEventListener('click', repair);
-    sg.appendChild(rp); el.appendChild(sg);
+    sg.appendChild(rp); s1.appendChild(sg);
     /* lessons */
-    el.appendChild(mk('h3', 'shh', t2('sh_lessons'))); el.appendChild(grid(['hint', 'hint5']));
+    var s2 = sec(); s2.appendChild(mk('h3', 'shh', t2('sh_lessons'))); s2.appendChild(grid(['hint', 'hint5']));
     /* panda */
     if (count('panda') > 0) {
-      el.appendChild(mk('h3', 'shh', t2('sh_panda')));
-      el.appendChild(mk('h4', 'shh4', t2('sh_food'))); el.appendChild(grid(['bamboo', 'tangerine', 'baozi', 'mooncake']));
-      var hw = mk('h4', 'shh4', t2('sh_wear')); hw.id = 'shWear'; el.appendChild(hw); el.appendChild(grid(['scarf', 'bell', 'straw', 'lion', 'crown', 'doppi', 'glasses', 'shades', 'bow', 'flower', 'jacket']));
-      el.appendChild(mk('h4', 'shh4', t2('sh_house'))); el.appendChild(grid(['hut', 'tea', 'pagoda', 'palace']));
-      el.appendChild(mk('h4', 'shh4', t2('sh_deco'))); el.appendChild(grid(['lantern', 'grove', 'kite', 'blossom', 'pond']));
+      var s3 = sec(true);
+      s3.appendChild(mk('h3', 'shh', t2('sh_panda')));
+      s3.appendChild(mk('h4', 'shh4', t2('sh_food'))); s3.appendChild(grid(['bamboo', 'tangerine', 'baozi', 'mooncake']));
+      var hw = mk('h4', 'shh4', t2('sh_wear')); hw.id = 'shWear'; s3.appendChild(hw); s3.appendChild(grid(['scarf', 'bell', 'straw', 'lion', 'crown', 'doppi', 'glasses', 'shades', 'bow', 'flower', 'jacket']));
+      s3.appendChild(mk('h4', 'shh4', t2('sh_house'))); s3.appendChild(grid(['hut', 'tea', 'pagoda', 'palace']));
+      s3.appendChild(mk('h4', 'shh4', t2('sh_deco'))); s3.appendChild(grid(['lantern', 'grove', 'kite', 'blossom', 'pond']));
     }
     /* gifts */
-    el.appendChild(mk('h3', 'shh', t2('sh_gift')));
+    var s4 = sec(true);
+    s4.appendChild(mk('h3', 'shh', t2('sh_gift')));
     var gc = mk('div', 'shit shgift');
     var fb = mk('button', 'shbuy', '👥 ' + t2('sh_gift_go') + ' · 🧊 ' + ITEMS.freeze.p + ' ⭐'); fb.addEventListener('click', function () { show('friends'); }); gc.appendChild(fb);
-    el.appendChild(gc);
+    s4.appendChild(gc);
     window.scrollTo(0, y);
   }
   function refresh() { paintBadge(); if (typeof current !== 'undefined' && current === 'shop') home(); try { if (window.zhPanda) zhPanda.paint(false); } catch (e) {} try { if (window.zhStarsPaint) zhStarsPaint(); } catch (e) {} }
