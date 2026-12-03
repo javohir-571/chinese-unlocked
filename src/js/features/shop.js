@@ -7,7 +7,10 @@
        eq: { hat, neck, eyes, ear, body, house, deco },     what the panda wears / where it lives /
                                                             which decorations are shown ("a,b" text; missing = all owned)
        pd: { lf: last fed (ms), nm: { time: the panda's name } } }
-   Balance = stars earned (stars.js) - stars paid. */
+   Balance = stars earned (stars.js) - stars paid.
+   Panda hunger (fullness 0-100) is not stored: it is worked out from the adoption time and the food eaten (entries in u),
+   so it is the same on every device. It goes down HUNGER_DAY points a day; each food fills FOOD_FILL points.
+   Everyone starts full on HUNGER_FROM (when hunger was added). Bonus food after a lesson bite = a free purchase (cost 0). */
 (function () {
   var KEY = 'zh-shop';
   S2('sh', 'Store', 'Магазин');
@@ -17,6 +20,7 @@
   S2('sh_lessons', '💡 Lessons', '💡 Уроки');
   S2('sh_panda', '🐼 Panda friend', '🐼 Друг-панда');
   S2('sh_food', 'Food', 'Еда');
+  S2('bt_bonus', 'Bonus for your panda: %t%!', 'Бонус для панды: %t%!');
   S2('sh_wear', 'Clothes', 'Одежда');
   S2('sh_house', 'Houses', 'Домики');
   S2('sh_deco', 'Decorations', 'Украшения');
@@ -62,7 +66,7 @@
     repair: { p: 400, g: 'streak', ic: '🔧', n: ['Streak repair', 'Ремонт серии'], d: ['Brings back a streak you lost in the last 2 days.', 'Возвращает серию, потерянную за последние 2 дня.'] },
     hint: { p: 20, g: 'lessons', ic: '💡', n: ['Hint', 'Подсказка'], d: ['One hint for a lesson bite.', 'Одна подсказка для части урока.'] },
     hint5: { p: 80, g: 'lessons', ic: '💡', gives: 'hint', q: 5, n: ['5 hints', '5 подсказок'], d: ['Five hints, a little cheaper.', 'Пять подсказок, немного дешевле.'] },
-    panda: { p: 200, g: 'panda', max: 1, ic: '🐼', n: ['Panda friend', 'Друг-панда'], d: ['A pet panda of your own. It lives on your home screen, walks, plays and naps by itself, cheers when you study and gets sad when you skip a day. Give it a name, dress it up and build it a house.', 'Своя панда-питомец. Живёт на главном экране, сама гуляет, играет и спит, радуется, когда вы учитесь, и грустит, когда пропускаете день. Дайте ей имя, наряжайте и постройте ей домик.'] },
+    panda: { p: 200, g: 'panda', max: 1, ic: '🐼', n: ['Panda friend', 'Друг-панда'], d: ['A pet panda of your own. It lives on your home screen, plays by itself and gets hungry: study, earn stars and buy it food. Give it a name, dress it up and build it a house.', 'Своя панда-питомец. Живёт на главном экране, сама играет и проголадывается: учитесь, зарабатывайте звёзды и покупайте ей еду. Дайте ей имя, наряжайте и постройте ей домик.'] },
     bamboo: { p: 15, g: 'food', n: ['Bamboo', 'Бамбук'], d: ['Crunchy and fresh: your panda’s favourite snack.', 'Хрустящий и свежий: любимая еда панды.'] },
     tangerine: { p: 20, g: 'food', n: ['Tangerine', 'Мандарин'], d: ['A lucky fruit. Makes your panda extra happy.', 'Фрукт удачи. Панда будет особенно рада.'] },
     baozi: { p: 30, g: 'food', n: ['Baozi bun', 'Булочка баоцзы'], d: ['A warm steamed bun. Yum!', 'Тёплая паровая булочка. Вкуснятина!'] },
@@ -151,7 +155,27 @@
     save(o); say2(f(t2('sh_bought'), { t: nm(id) })); refresh();
     return true;
   }
-  /* food is optional: it only makes the panda extra happy for a few hours (pd.lf = last fed) */
+  /* ---------- panda hunger ---------- */
+  var HUNGER_FROM = Date.UTC(2026, 11, 3), HUNGER_DAY = 20, DAYMS = 864e5;
+  var FOOD_FILL = { bamboo: 20, tangerine: 25, baozi: 35, mooncake: 60 };
+  function fullness(o) {
+    o = o || load(); var adopt = null;
+    Object.keys(o.b).forEach(function (k) { var e = o.b[k]; if (e[1] === 'panda' && (adopt === null || e[0] < adopt)) adopt = e[0]; });
+    if (adopt === null) return 100;
+    var now = Date.now(), t = Math.min(now, Math.max(adopt, HUNGER_FROM)), h = 100;
+    Object.keys(o.u).map(function (k) { return o.u[k]; }).filter(function (e) { return FOOD_FILL[e[1]] && e[0] > t; })
+      .sort(function (a, b) { return a[0] - b[0]; })
+      .forEach(function (e) { var at = Math.min(now, e[0]); h = Math.max(0, h - Math.max(0, at - t) / DAYMS * HUNGER_DAY); h = Math.min(100, h + FOOD_FILL[e[1]]); t = Math.max(t, at); });   /* a clock set ahead on another device can't eat into the future */
+    h = Math.max(0, h - Math.max(0, now - t) / DAYMS * HUNGER_DAY);
+    return Math.round(h);
+  }
+  /* now and then a finished lesson bite brings a free piece of food (only when there is a panda) */
+  function bonusFood() {
+    var o = load(); if (count('panda', o) < 1 || Math.random() >= 0.3) return null;
+    var r = Math.random(), id = r < .5 ? 'bamboo' : r < .8 ? 'tangerine' : r < .95 ? 'baozi' : 'mooncake';
+    record(o, id, 1, 0); save(o); refresh(); return id;
+  }
+  /* food fills the panda's tummy (pd.lf = last fed) */
   function feed(item) {
     var it = ITEMS[item]; if (!it || !use(item)) return false;
     var o = load(); o.pd.lf = Date.now(); save(o);
@@ -380,7 +404,8 @@
   window.zhShop = {
     ITEMS: ITEMS, name: nm, count: function (i) { return count(i); }, ownedOf: ownedOf, buy: buy, use: use, feed: feed, balance: balance, spent: function () { return spent(load()); },
     state: load, offerHints: offerHints, realBalance: realBalance, testOn: testOn, receive: receive, giftTo: giftTo, repairable: repairable, autoFreeze: autoFreeze, petName: petName, setPetName: setPetName, receiveGrant: receiveGrant, grants: grants, fmt: fmt,
-    decoShown: function () { return decoShown(); }, setDeco: setDeco, setWear: setWear, setHouse: setHouse
+    decoShown: function () { return decoShown(); }, setDeco: setDeco, setWear: setWear, setHouse: setHouse,
+    fullness: function () { return fullness(); }, bonusFood: bonusFood, FOOD_FILL: FOOD_FILL
   };
   paintBadge();
   setInterval(paintBadge, 15000);
