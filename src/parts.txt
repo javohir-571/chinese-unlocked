@@ -49,6 +49,7 @@ js/features/shop.js
 js/features/panda.js
 js/features/home.js
 js/features/desktop.js
+js/features/pinyin.js
 page/06c-features-close.html
 vendor/firebase-sdk.html
 page/07-firebase-config.html

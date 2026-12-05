@@ -574,6 +574,7 @@
     host.appendChild(c);
     /* the path */
     var path = mk('div', 'lnpath'), rows = [], doneB = p.b || 0, ckDone = !!p.c, anim = JUST && JUST.n === n && JUST.i === i ? JUST.b : -1; JUST = null;
+    if (anim !== doneB - 1) anim = -1;   /* replayed an older bite: nothing to animate, the path and fog stay as they are */
     if (window.zhPathArt) path.insertAdjacentHTML('afterbegin', zhPathArt.DEFS);   /* shared colours for the scenery */
     var SHAPES = [[0, 60, 0, -60], [-50, 0, 50, 70, 50, 0, -50, -70], [-62, 62], [0, 40, 70, 40, 0, -40, -70, -40], [-70, -35, 0, 35, 70, 35, 0, -35], [0, -60, 0, 60], [55, 0, -55, -55, 0, 55], [-30, 30, 70, 30, -30, -70]];
     var xs = SHAPES[(n * 7 + i * 3) % SHAPES.length], decos = [], order = sceneOrder(n, i);
@@ -596,14 +597,18 @@
       svg.setAttribute('viewBox', '0 0 ' + pr.width + ' ' + pr.height); path.insertBefore(svg, path.firstChild);
       if (window.zhPathArt) path.insertAdjacentHTML('afterbegin', zhPathArt.background(Math.round(pr.width), Math.round(pr.height), n * 131 + i * 17 + 7));
       var gE = document.createElementNS(NS, 'g'), gD = document.createElementNS(NS, 'g'), gL = document.createElementNS(NS, 'g'); svg.append(gE, gD, gL);   /* trail edge, dirt trail, line on top */
-      /* the fog starts just below the bite you are on (or the one you just finished, then it rolls back) */
-      function fogTop(b) { var r = rows[Math.min(b, rows.length - 1)].getBoundingClientRect(); return r.top + r.height / 2 - pr.top + 62; }
+      /* the fog starts just below the bite you are on. Right after finishing the newest bite it starts at that bite and
+         rolls back to the next one; after replaying an older bite it simply stays where it is (it never moves up) */
+      /* measured against the path's position now: the page scrolls to the next bite while the fog moves, and a stale
+         position made the fog land higher than it started (it looked like it was rising) */
+      function fogTop(b) { var r = rows[Math.min(b, rows.length - 1)].getBoundingClientRect(), q = path.getBoundingClientRect(); return r.top + r.height / 2 - q.top + 62; }
       var allDone = doneB >= nb && ckDone;
-      if (!allDone || anim >= 0) {
+      if (!allDone) {   /* everything done (checkpoint passed): no fog, even after replaying a bite */
         var fog = mk('div', 'lnfog'), puff = '<svg viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><g fill="#fbf9f4"><ellipse cx="40" cy="44" rx="60" ry="24"/><ellipse cx="120" cy="34" rx="70" ry="30"/><ellipse cx="210" cy="42" rx="64" ry="26"/><ellipse cx="300" cy="32" rx="72" ry="30"/><ellipse cx="380" cy="44" rx="56" ry="24"/></g></svg>';
         fog.innerHTML = puff + puff.replace('<svg ', '<svg class="b" ');
-        fog.style.top = fogTop(anim >= 0 ? anim : doneB) + 'px'; path.appendChild(fog);
-        if (anim >= 0) setTimeout(function () { if (allDone) fog.classList.add('gone'); fog.style.top = (allDone ? pr.height : fogTop(doneB)) + 'px'; }, 1300);
+        var rolls = anim >= 0;
+        fog.style.top = fogTop(rolls ? anim : doneB) + 'px'; path.appendChild(fog);
+        if (rolls) setTimeout(function () { if (allDone) fog.classList.add('gone'); fog.style.top = (allDone ? pr.height : fogTop(doneB)) + 'px'; }, 1300);
       }
       for (var k = 0; k < rows.length - 1; k++) {
         var a = rows[k].getBoundingClientRect(), z = rows[k + 1].getBoundingClientRect();
@@ -660,4 +665,5 @@
   window.zhBitePlan = bitePlan;
   window.zhPlayBite = play;
   window.zhCheckPlan = checkPlan;
+  window.__zhJust = function (o) { JUST = o; };   /* (for tests) pretend a bite was just finished */
 })();

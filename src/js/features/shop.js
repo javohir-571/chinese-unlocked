@@ -53,7 +53,7 @@
   S2('sh_close', 'Close', 'Закрыть');
   S2('sh_pd_new', '🐼 New: adopt your own pet panda!', '🐼 Новинка: заведите свою панду!');
   S2('sh_menu', 'Store', 'Магазин');
-  S2('sh_test', '🧪 Test mode (owner only)', '🧪 Тестовый режим (только владелец)');
+  S2('sh_test', '🧪 Test mode (owner and admins)', '🧪 Тестовый режим (владелец и админы)');
   S2('sh_test_d', 'Infinite stars for testing. Turn off to undo everything.', 'Бесконечные звёзды для проверки. Выключите, чтобы всё отменить.');
   S2('sh_test_on', '🧪 Test mode is on: infinite stars.', '🧪 Тестовый режим включён: бесконечные звёзды.');
   S2('sh_test_off', 'Test mode is off. Your real stars and items are back.', 'Тестовый режим выключен. Ваши настоящие звёзды и покупки вернулись.');
@@ -97,10 +97,10 @@
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
   /* ---------- data ---------- */
-  /* owner test mode: infinite stars; purchases go to a separate copy ('zh-shop-test', never synced) that is thrown away
+  /* test mode (owner and admins): infinite stars; purchases go to a separate copy ('zh-shop-test', never synced) that is thrown away
      when test mode is turned off, together with any streak days a test repair marked. Real stars and items stay untouched. */
   var TKEY = 'zh-shop-test', TDAYS = 'zh-test-fdays', INF = 999999;
-  function isOwner() { return typeof CLOUD_ROLE !== 'undefined' && CLOUD_ROLE === 'owner'; }
+  function isOwner() { return typeof CLOUD_ROLE !== 'undefined' && (CLOUD_ROLE === 'owner' || CLOUD_ROLE === 'admin'); }   /* may use test mode */
   function testOn() { try { return isOwner() && localStorage.getItem('zh-testmode') === '1'; } catch (e) { return false; } }
   function setTest(on) {
     try {
@@ -395,10 +395,15 @@
   };
   document.addEventListener('click', function (e) { if (e.target === back && current === 'shop') { e.stopImmediatePropagation(); show(null); window.scrollTo(0, 0); } }, true);
 
-  /* settings row, shown only to the owner */
+  /* settings row, shown only to the owner and admins */
   var trow = mk('div', 'set'), tl = mk('span', 'setl'), tsw = mk('button', 'switch'), td = mk('p', 'kv'); tl.id = 'testLbl';
   tsw.setAttribute('role', 'switch'); tsw.setAttribute('aria-labelledby', 'testLbl'); trow.append(tl, tsw); td.style.cssText = 'font-size:13px;margin:-4px 0 14px';
   tsw.addEventListener('click', function () { if (isOwner()) setTest(!testOn()); });
+  /* lost the admin role while testing: undo the test (its streak-day marks too) as if it was switched off */
+  setInterval(function () {
+    var C = window.__zhCloud;
+    try { if (localStorage.getItem('zh-testmode') === '1' && !isOwner() && C && C.ready && C.ready()) setTest(false); } catch (e) {}
+  }, 5000);
   function paintTest() {
     var tr0 = document.getElementById('trialRow'); if (!tr0) return;
     if (trow.parentNode !== tr0.parentNode) { tr0.parentNode.insertBefore(trow, tr0.nextSibling); trow.parentNode.insertBefore(td, trow.nextSibling); }
