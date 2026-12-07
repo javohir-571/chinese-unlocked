@@ -19,6 +19,11 @@
   S2('nt_fail', 'Could not turn on notifications.', 'Не удалось включить уведомления.');
   S2('nt_ask', 'Get a daily reminder to study?', 'Напоминать об учёбе каждый день?');
   S2('nt_yes', 'Turn on', 'Включить');
+  S2('nt_how', 'The reminder comes at this time only on days you have not studied yet.', 'Напоминание приходит в это время только в дни, когда вы ещё не занимались.');
+  S2('nt_test', 'Send a test notification', 'Отправить пробное уведомление');
+  S2('nt_sent', 'Sent. It should appear on this device in a few seconds.', 'Отправлено. Через несколько секунд оно должно появиться на этом устройстве.');
+  S2('nt_nodev', 'This device is not registered yet. Turn notifications off and on again.', 'Это устройство ещё не подключено. Выключите и снова включите уведомления.');
+  S2('nt_wait', 'Too many tests. Try again in an hour.', 'Слишком много проверок. Попробуйте через час.');
 
   function st() { try { return JSON.parse(localStorage.getItem('zh-push')) || {}; } catch (e) { return {}; } }
   function save(o) { try { localStorage.setItem('zh-push', JSON.stringify(o)); } catch (e) {} }
@@ -98,6 +103,15 @@
   tl.style.cssText = 'font-size:15px;font-weight:500';
   sel.style.cssText = 'font:inherit;font-size:15px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)';
   var note = mk('p', 'kv'); note.style.cssText = 'font-size:13px;margin:-4px 0 14px';
+  var how = mk('p', 'kv'); how.style.cssText = 'font-size:13px;margin:-4px 0 8px;opacity:.8';
+  var tb = mk('button', 'start ghost'); tb.type = 'button'; tb.style.cssText = 'margin:0 0 14px;width:auto;padding:8px 16px;font-size:14px';
+  tb.addEventListener('click', function () {
+    tb.disabled = true;
+    subscription(true).then(function (s) { return send(s, false); }).then(function () { return call('/test', {}); })
+      .then(function (j) { say2(t2(j && j.ok ? ((j.sent || []).some(function (x) { return x >= 200 && x < 300; }) ? 'nt_sent' : 'nt_nodev') : j && j.err === 'wait' ? 'nt_wait' : 'nt_fail')); },
+        function (e) { console.warn('push test', e); say2(t2(e && e.err === 'wait' ? 'nt_wait' : 'nt_fail')); })
+      .then(function () { tb.disabled = false; });
+  });
   sw.addEventListener('click', function () {
     var on = sw.getAttribute('aria-checked') === 'true'; sw.disabled = true;
     (on ? disable() : enable()).then(function () { paintSet(); paintAsk(); }, function (e) { console.warn('push', e); failSay(e); paintSet(); })
@@ -108,11 +122,12 @@
   });
   function paintSet() {
     var dk = document.getElementById('darkSwitch'); dk = dk && dk.parentNode; if (!dk) return;
-    if (row.parentNode !== dk.parentNode) { dk.parentNode.insertBefore(row, dk.nextSibling); row.parentNode.insertBefore(trow, row.nextSibling); trow.parentNode.insertBefore(note, trow.nextSibling); }
+    if (row.parentNode !== dk.parentNode) { dk.parentNode.insertBefore(row, dk.nextSibling); row.parentNode.insertBefore(trow, row.nextSibling); trow.parentNode.insertBefore(how, trow.nextSibling); how.parentNode.insertBefore(tb, how.nextSibling); tb.parentNode.insertBefore(note, tb.nextSibling); }
     var o = st(), can = supported(), on = !!o.on && can && Notification.permission === 'granted';
     lbl.textContent = t2('nt_on'); tl.textContent = t2('nt_time');
     sw.setAttribute('aria-checked', String(on)); sw.disabled = !can;
-    trow.style.display = on ? '' : 'none';
+    trow.style.display = on ? '' : 'none'; tb.style.display = on ? '' : 'none'; how.style.display = on && hourOf(o) >= 0 ? '' : 'none';
+    how.textContent = t2('nt_how'); tb.textContent = '🔔 ' + t2('nt_test');
     var h = hourOf(o), opts = [-1, 7, 8, 9, 10, 12, 14, 16, 17, 18, 19, 20, 21, 22];
     if (opts.indexOf(h) < 0) opts.push(h);
     sel.textContent = '';

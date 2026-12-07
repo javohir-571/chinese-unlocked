@@ -52,6 +52,7 @@ js/features/desktop.js
 js/features/pinyin.js
 js/features/grammar.js
 js/features/notes-tools.js
+js/features/levelprog.js
 page/06c-features-close.html
 vendor/firebase-sdk.html
 page/07-firebase-config.html

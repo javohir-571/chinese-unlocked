@@ -108,7 +108,7 @@ function renderLessons() {
     var b = mk('button', 'item'), box = mk('span', 'lbox'), pc = lessonPct(i), trk = mk('span', 'mini'), f = mk('span', 'minif'); f.style.width = pc + '%'; trk.appendChild(f);
     box.append(mk('span', 'name', T[lang === 'ru' ? 2 : 1]), mk('span', 'desc', tr('words_n', T[5].split(' ').length) + ' · ' + pc + '%'), trk);
     b.append(mk('span', 'licon', topicIcon(T, i)), box);
-    if (pc >= 100 || TB[tbk(i)] != null) b.appendChild(mk('span', 'tick'));
+    if (pc >= 100 || TB[tbk(i)] >= 0.8) b.appendChild(mk('span', 'tick'));
     b.addEventListener('click', function () { show('topic:' + i); });
     lessonsEl.appendChild(b);
   });

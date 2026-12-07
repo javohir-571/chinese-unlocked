@@ -32,7 +32,8 @@
   S2('bt_write', 'Write the character', 'Напишите иероглиф');
   S2('bt_tip', 'Tip', 'Подсказка');
   S2('bt_fix', 'Let’s fix your mistakes', 'Исправим ошибки');
-  S2('bt_combo', '%n% in a row!', '%n% подряд!');
+  S2('bt_combo', '%n% correct answers in a row!', '%n% правильных ответов подряд!');
+  S2('bt_combo_t', 'Correct answers in a row', 'Правильных ответов подряд');
   S2('bt_done', 'Bite complete!', 'Часть пройдена!');
   S2('bt_ckdone', 'Checkpoint: %n%%', 'Проверка: %n%%');
   S2('bt_ckpass', 'Passed! The lesson is complete.', 'Сдано! Урок пройден.');
@@ -112,11 +113,17 @@
     else for (k = 0; k < words.length; k += per) B.push({ words: words.slice(k, k + per), ex: [] });
     if (B.length > 1 && B[B.length - 1].words.length < 2) { var last = B.pop(); B[B.length - 1].words = B[B.length - 1].words.concat(last.words); }
     if (!B.length) B.push({ words: words.slice(0, 4), ex: [] });
-    /* each example goes to the first bite after which all of its lesson words are known */
-    var spare = [];
-    exs.forEach(function (e) {
-      var at = 0; e.toks.forEach(function (t) { B.forEach(function (b, bi) { if (b.words.indexOf(t) >= 0) at = Math.max(at, bi); }); });
-      if (B[at].ex.length < 3) B[at].ex.push(e); else spare.push(e);
+    /* each example goes to the first bite after which every word in it has been taught;
+       a sentence with a word the learner has not met (not in an earlier lesson, not in this one) is left out */
+    var prior = pool.filter(function (w) { return words.indexOf(w) < 0; }), spare = [], setAt = [], acc = {};
+    prior.forEach(function (w) { acc[w] = 1; });
+    B.forEach(function (b) { b.words.forEach(function (w) { acc[w] = 1; }); setAt.push(Object.assign({}, acc)); });
+    exs = exs.filter(function (e) {
+      for (var bi = 0; bi < B.length; bi++) if (e.toks.every(function (t) { return taught(t, setAt[bi]); })) {
+        if (B[bi].ex.length < 3) B[bi].ex.push(e); else spare.push(e);
+        return true;
+      }
+      return false;
     });
     B.forEach(function (b, bi) { b.tip = tips.length ? tips[bi % tips.length] : null; });
     /* hand-written dialogues (HSK 1-2): each goes to the first bite where every character is known */
@@ -132,7 +139,7 @@
       (B[at].dl = B[at].dl || []).push(x); dls.push(x);
     });
     curLv = keep; TOPICS = keepT;
-    return (CACHE[ck] = { n: n, i: i, words: words, bites: B, spare: spare, pool: pool, allEx: exs, dls: dls, dlSkip: dlSkip });
+    return (CACHE[ck] = { n: n, i: i, words: words, bites: B, spare: spare, pool: pool, prior: prior, allEx: exs, dls: dls, dlSkip: dlSkip });
   }
   /* a dialogue entry from dialogues.js as an exercise: lines [speaker, zh, pinyin, {en, ru}] */
   function talkItem(d) {
@@ -142,9 +149,18 @@
       a: ans.zh, apy: ans.py, atr: ans.tr, o: d[2].slice(), why: { en: d[3], ru: d[4] } };
   }
   function uniqWords(ws) { var s = {}; return ws.filter(function (w) { if (s[w]) return false; s[w] = 1; return true; }); }
+  /* a word of a sentence counts as taught if it is a known word, or made only of known one-character words */
+  function taught(t, set) { if (set[t] || !/[㐀-鿿]/.test(t)) return true; return t.length > 1 && [].every.call(t, function (c) { return set[c]; }); }
+  /* ALLOW: while a bite or checkpoint is built, only these words may appear as wrong answers */
+  var ALLOW = null;
   /* wrong answers: first from the words just learned (prefer), then from other words the learner knows */
   function others(ans, k, P, prefer) {
     var a = distract(ans, k, prefer || []);
+    if (ALLOW) {
+      var big = ALLOW.length > 400 ? (function () { var o = []; for (var q = 0; q < 400; q++) o.push(ALLOW[Math.floor(Math.random() * ALLOW.length)]); return o; })() : ALLOW;   /* a sample is enough and much faster */
+      if (a.length < k) a = a.concat(distract(ans, k, big).filter(function (w) { return a.indexOf(w) < 0; }).slice(0, k - a.length));
+      return a.slice(0, k);
+    }
     if (a.length < k) a = a.concat(distract(ans, k, P.pool).filter(function (w) { return a.indexOf(w) < 0; }).slice(0, k - a.length));
     if (a.length < k) a = a.concat(distract(ans, k, P.words).filter(function (w) { return a.indexOf(w) < 0; }).slice(0, k - a.length));
     if (a.length < k) a = a.concat(distract(ans, k, LVW[P.n] || []).filter(function (w) { return a.indexOf(w) < 0; }).slice(0, k - a.length));
@@ -157,6 +173,10 @@
     return parts.join(' + ') + ' = ' + w + ' «' + mean(w) + '»';
   }
   function bitePlan(P, b) {
+    ALLOW = (P.prior || P.pool).concat(P.bites.slice(0, b + 1).reduce(function (a, x) { return a.concat(x.words); }, []));
+    try { return bitePlan0(P, b); } finally { ALLOW = null; }
+  }
+  function bitePlan0(P, b) {
     var B = P.bites[b], W = B.words, out = [], prev = P.bites.slice(0, b).reduce(function (a, x) { return a.concat(x.words); }, []);
     W.forEach(function (w, j) {
       var seen = prev.concat(W.slice(0, j));
@@ -184,6 +204,10 @@
   }
   var MINCK = 12;
   function checkPlan(P) {
+    ALLOW = (P.prior || P.pool).concat(P.words);
+    try { return checkPlan0(P); } finally { ALLOW = null; }
+  }
+  function checkPlan0(P) {
     var W = shuf(P.words.slice()), out = [];
     W.slice(0, 3).forEach(function (w) { out.push({ t: 'listen', a: w, o: [w].concat(others(w, 3, P, P.words)) }); });
     W.slice(3, 6).forEach(function (w) { out.push({ t: 'pick', w: w, o: [w].concat(others(w, 3, P, P.words)) }); });
@@ -225,6 +249,7 @@
   function prog(n, i, P) {
     var k = key(n, i), p = PROG[k], nb = P.bites.length;
     if (!p) return { b: 0, c: 0 };
+    if (p.c && p.b != null && p.b < nb) { p.b = nb; p.t = nb + 1; p.d = p.t; sv2(); }   /* checkpoint passed earlier: the lesson is done */
     if (p.b == null) {   /* progress from the old lesson style: carry it over */
       var full = p.t && p.d >= p.t; p.b = full ? nb : Math.min(nb, Math.floor(nb * (p.d || 0) / (p.t || 1))); p.c = full ? 1 : 0;
       p.t = nb + 1; p.d = p.b + p.c; sv2();
@@ -235,9 +260,23 @@
     var k = key(n, i), p = PROG[k] || (PROG[k] = { b: 0, c: 0, d: 0, t: P.bites.length + 1 });
     prog(n, i, P);
     if (b != null) p.b = Math.max(p.b || 0, b);
-    if (passed) p.c = 1;
+    if (passed) { p.c = 1; p.b = Math.max(p.b || 0, P.bites.length); }   /* passing the checkpoint finishes the whole lesson */
     p.t = P.bites.length + 1; p.d = Math.min(p.t, (p.b || 0) + (p.c ? 1 : 0)); sv2();
   }
+
+  /* a checkpoint passed before this fix only counted as one step: mark those lessons fully done */
+  (function () {
+    var ch = false;
+    var tb = {}; try { tb = JSON.parse(localStorage.getItem('zh-tests')) || {}; } catch (e) {}
+    try { Object.keys(PROG).forEach(function (k) {
+      var p = PROG[k]; if (!p || typeof p !== 'object' || !(p.t > 1)) return;
+      var ok = p.c || tb[k] >= 0.8;   /* checkpoint (or the old lesson test) passed with 80%+ */
+      if (!ok) return;
+      if (p.b == null) { if (p.d < p.t) { p.d = p.t; ch = true; } return; }   /* old style: prog() turns it into a full lesson */
+      if (!p.c || p.b < p.t - 1 || p.d < p.t) { p.c = 1; p.b = p.t - 1; p.d = p.t; ch = true; }
+    }); } catch (e) {}
+    if (ch) sv2();
+  })();
 
   /* ---------- the player (full screen) ---------- */
   var W = null, JUST = null, HINT = null;   /* HINT: what the 💡 button does for the current exercise */
@@ -265,7 +304,7 @@
     W.addEventListener('click', function () { try { document.getElementById('page').dispatchEvent(new Event('click')); } catch (e) {} }, true);
     x.addEventListener('click', function () { if (window.zhPanda) zhPanda.askLeave(close); else if (confirm(t2('bt_quit'))) close(); });
     nb.addEventListener('click', openNotes);
-    function pr() { fill.style.width = Math.round(100 * solved / Math.max(1, total)) + '%'; cmb.textContent = combo >= 2 ? '🔥 ' + combo : ''; }
+    function pr() { fill.style.width = Math.round(100 * solved / Math.max(1, total)) + '%'; cmb.textContent = combo >= 2 ? '⚡ ' + combo + ' ✓' : ''; cmb.title = t2('bt_combo_t'); }
     function next() {
       pr(); body.textContent = ''; foot.className = 'btfoot'; foot.textContent = ''; body.scrollTop = 0;
       if (!Q.length) { end(); return; }
@@ -281,7 +320,7 @@
           pr(); beep(ok);
         }
         foot.className = 'btfoot ' + (skipped ? 'skip' : ok ? 'ok' : 'bad'); foot.textContent = '';
-        var fb = mk('div', 'btfb'); fb.appendChild(mk('b', '', skipped ? t2('bt_cantmsg') : ok ? (combo >= 5 ? '🔥 ' + f(t2('bt_combo'), { n: combo }) : t2(['bt_ok', 'bt_ok2', 'bt_ok3'][asked % 3])) : t2('bt_bad')));
+        var fb = mk('div', 'btfb'); fb.appendChild(mk('b', '', skipped ? t2('bt_cantmsg') : ok ? (combo >= 5 ? '⚡ ' + f(t2('bt_combo'), { n: combo }) : t2(['bt_ok', 'bt_ok2', 'bt_ok3'][asked % 3])) : t2('bt_bad')));
         if (msg) fb.appendChild(mk('div', '', msg)); if (info) fb.appendChild(mk('div', '', info));
         var go = mk('button', 'btgo', t2('bt_cont')); go.addEventListener('click', next);
         foot.append(fb, go);
@@ -524,7 +563,7 @@
     '.bthead{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 8px}' +
     '.bthint{height:38px;padding:0 10px;border-radius:19px;border:1px solid var(--line);background:var(--surface);font:inherit;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer;flex:none;white-space:nowrap}.btx,.btnote{width:38px;height:38px;border-radius:50%;border:0;background:none;font-size:26px;line-height:1;color:var(--muted);cursor:pointer;flex:none}.btnote{font-size:21px;border:1px solid var(--line);background:var(--surface)}' +
     '.btbar{flex:1;height:14px;border-radius:7px;background:var(--line);overflow:hidden}.btbar i{display:block;height:100%;width:0;border-radius:7px;background:var(--seal);transition:width .35s}' +
-    '.btcombo{font-weight:700;color:var(--seal);font-size:14px;min-width:40px;text-align:right}' +
+    '.btcombo{font-weight:800;color:#2F9A5C;font-size:14px;min-width:40px;text-align:right;white-space:nowrap}' +
     '.btbody{flex:1;overflow-y:auto;padding:8px 20px 20px;max-width:560px;width:100%;margin:0 auto;box-sizing:border-box}' +
     '.btq{font-size:20px;font-weight:700;margin:10px 0 16px}.btsoon{font-size:13px;color:var(--muted);text-align:center}' +
     '.btbig{text-align:center;margin:18px 0}.btbig .z{font-family:var(--serif);font-size:60px;font-weight:700;line-height:1.1;word-break:break-all}.btbig .p{font-size:20px;color:var(--muted);margin-top:6px}.btbig .m{font-size:19px;margin-top:6px}' +

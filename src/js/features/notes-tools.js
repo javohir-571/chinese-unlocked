@@ -9,24 +9,24 @@
   var Z = window.__zh, desk = sheet.querySelector('.ndesk');
   if (!desk) return;
 
-  S2('nt_list', 'My notes', 'Мои заметки');
-  S2('nt_new', 'New note', 'Новая заметка');
-  S2('nt_none', 'No saved notes yet', 'Пока нет сохранённых заметок');
-  S2('nt_hl', 'Highlight', 'Маркер');
-  S2('nt_hl_tip', 'Select some text, then tap a colour', 'Выделите текст и нажмите на цвет');
-  S2('nt_hl_off', 'Remove', 'Убрать');
-  S2('nt_pen', 'Pen', 'Ручка');
-  S2('nt_pen_tip', 'Draw with your finger or mouse. Tap Pen again to type or scroll.', 'Рисуйте пальцем или мышкой. Нажмите «Ручка» ещё раз, чтобы печатать или листать.');
-  S2('nt_erase', 'Eraser', 'Ластик');
-  S2('nt_undo', 'Undo', 'Отменить');
-  S2('nt_clear', 'Clear', 'Стереть всё');
-  S2('nt_cleared', 'Drawing cleared. Tap Undo to bring it back.', 'Рисунок стёрт. Нажмите «Отменить», чтобы вернуть.');
-  S2('nt_full', 'This note has no more room for drawing', 'В этой заметке больше нет места для рисунка');
-  S2('nt_marks', 'Marks', 'Значки');
-  S2('nt_m_study', 'Study marks', 'Учебные значки');
-  S2('nt_m_tones', 'Pinyin with tones', 'Пиньинь с тонами');
-  S2('nt_split', 'Split screen', 'Разделить экран');
-  S2('nt_split_on', 'Split screen: open a lesson or any page, your note stays here', 'Разделённый экран: откройте урок или любую страницу, заметка останется здесь');
+  S2('nk_list', 'My notes', 'Мои заметки');
+  S2('nk_new', 'New note', 'Новая заметка');
+  S2('nk_none', 'No saved notes yet', 'Пока нет сохранённых заметок');
+  S2('nk_hl', 'Highlight', 'Маркер');
+  S2('nk_hl_tip', 'Select some text, then tap a colour', 'Выделите текст и нажмите на цвет');
+  S2('nk_hl_off', 'Remove', 'Убрать');
+  S2('nk_pen', 'Pen', 'Ручка');
+  S2('nk_pen_tip', 'Draw with your finger or mouse. Tap Pen again to type or scroll.', 'Рисуйте пальцем или мышкой. Нажмите «Ручка» ещё раз, чтобы печатать или листать.');
+  S2('nk_erase', 'Eraser', 'Ластик');
+  S2('nk_undo', 'Undo', 'Отменить');
+  S2('nk_clear', 'Clear', 'Стереть всё');
+  S2('nk_cleared', 'Drawing cleared. Tap Undo to bring it back.', 'Рисунок стёрт. Нажмите «Отменить», чтобы вернуть.');
+  S2('nk_full', 'This note has no more room for drawing', 'В этой заметке больше нет места для рисунка');
+  S2('nk_marks', 'Marks', 'Значки');
+  S2('nk_m_study', 'Study marks', 'Учебные значки');
+  S2('nk_m_tones', 'Pinyin with tones', 'Пиньинь с тонами');
+  S2('nk_split', 'Split screen', 'Разделить экран');
+  S2('nk_split_on', 'Split screen: open a lesson or any page, your note stays here', 'Разделённый экран: откройте урок или любую страницу, заметка останется здесь');
 
   var HLC = ['rgba(255,208,0,.5)', 'rgba(70,215,110,.42)', 'rgba(255,110,165,.42)', 'rgba(80,165,255,.42)'];
   var HLD = ['rgba(255,208,0,.38)', 'rgba(70,215,110,.32)', 'rgba(255,110,165,.34)', 'rgba(80,165,255,.36)'];
@@ -93,11 +93,11 @@
   }
   /* buttons must not take the cursor or the selected text away from the note */
   function keep(b) { b.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'touch') e.preventDefault(); }); b.addEventListener('mousedown', function (e) { e.preventDefault(); }); }
-  var bList = tbtn('☰', 'nt_list', function () { side.classList.toggle('open'); if (side.classList.contains('open')) renderList(); }, 'ntl');
-  var bHl = tbtn('🖍️', 'nt_hl', function () { setMode(mode === 'hl' ? null : 'hl'); });
-  var bPen = tbtn('✏️', 'nt_pen', function () { setMode(mode === 'pen' ? null : 'pen'); });
-  var bMk = tbtn('📌', 'nt_marks', function () { setMode(mode === 'mk' ? null : 'mk'); });
-  var bSplit = tbtn('◧', 'nt_split', function () { setSplit(!SPLIT); if (SPLIT) try { toast(t2('nt_split_on')); } catch (e) {} });
+  var bList = tbtn('☰', 'nk_list', function () { side.classList.toggle('open'); if (side.classList.contains('open')) renderList(); }, 'ntl');
+  var bHl = tbtn('🖍️', 'nk_hl', function () { setMode(mode === 'hl' ? null : 'hl'); });
+  var bPen = tbtn('✏️', 'nk_pen', function () { setMode(mode === 'pen' ? null : 'pen'); });
+  var bMk = tbtn('📌', 'nk_marks', function () { setMode(mode === 'mk' ? null : 'mk'); });
+  var bSplit = tbtn('◧', 'nk_split', function () { setSplit(!SPLIT); if (SPLIT) try { toast(t2('nk_split_on')); } catch (e) {} });
   function labels() {
     [].forEach.call(tools.querySelectorAll('.ntb'), function (b) { b.lastChild.textContent = t2(b.dataset.k); b.title = t2(b.dataset.k); b.setAttribute('aria-label', t2(b.dataset.k)); });
   }
@@ -151,7 +151,7 @@
   }
   function highlight(c) {
     var s = ta.selectionStart, e = ta.selectionEnd;
-    if (s === e) { try { toast(t2('nt_hl_tip')); } catch (x) {} return; }
+    if (s === e) { try { toast(t2('nk_hl_tip')); } catch (x) {} return; }
     cut(s, e); if (c >= 0) HL.push([s, e, c]);
     HL.sort(function (a, b) { return a[0] - b[0]; });
     paintHL();
@@ -222,7 +222,7 @@
     e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {}
     var pt = pos(e);
     if (eraser) { UNDO.push(INK.slice()); erasing = true; eraseAt(pt); return; }
-    if (inkSize() > NOTE_MAX || others + inkSize() > ALL_MAX) { try { toast(t2('nt_full')); } catch (x) {} return; }
+    if (inkSize() > NOTE_MAX || others + inkSize() > ALL_MAX) { try { toast(t2('nk_full')); } catch (x) {} return; }
     cur = { c: penC, p: [pt.x, pt.y] }; redraw();
   });
   cv.addEventListener('pointermove', function (e) {
@@ -245,19 +245,19 @@
   function fillTray() {
     tray.textContent = ''; tray.hidden = !mode;
     if (mode === 'hl') {
-      tray.appendChild(mk('div', 'ntip', t2('nt_hl_tip')));
+      tray.appendChild(mk('div', 'ntip', t2('nk_hl_tip')));
       HLC.forEach(function (c, i) { tray.appendChild(swatch(c.replace(/,[.\d]+\)$/, ',.9)'), false, function () { highlight(i); })); });
-      tray.appendChild(small('⌫ ' + t2('nt_hl_off'), function () { highlight(-1); }));
+      tray.appendChild(small('⌫ ' + t2('nk_hl_off'), function () { highlight(-1); }));
     } else if (mode === 'pen') {
-      tray.appendChild(mk('div', 'ntip', t2('nt_pen_tip')));
+      tray.appendChild(mk('div', 'ntip', t2('nk_pen_tip')));
       PEN.forEach(function (c, i) { tray.appendChild(swatch(penCol(i), !eraser && penC === i, function () { penC = i; eraser = false; fillTray(); })); });
-      tray.appendChild(small('🧽 ' + t2('nt_erase'), function () { eraser = !eraser; fillTray(); }, eraser));
-      tray.appendChild(small('↶ ' + t2('nt_undo'), function () { if (UNDO.length) { INK = UNDO.pop(); redraw(); } }));
-      tray.appendChild(small('🗑 ' + t2('nt_clear'), function () { if (!INK.length) return; UNDO.push(INK.slice()); INK = []; redraw(); try { toast(t2('nt_cleared')); } catch (x) {} }));
+      tray.appendChild(small('🧽 ' + t2('nk_erase'), function () { eraser = !eraser; fillTray(); }, eraser));
+      tray.appendChild(small('↶ ' + t2('nk_undo'), function () { if (UNDO.length) { INK = UNDO.pop(); redraw(); } }));
+      tray.appendChild(small('🗑 ' + t2('nk_clear'), function () { if (!INK.length) return; UNDO.push(INK.slice()); INK = []; redraw(); try { toast(t2('nk_cleared')); } catch (x) {} }));
     } else if (mode === 'mk') {
-      tray.appendChild(mk('h5', '', t2('nt_m_study')));
+      tray.appendChild(mk('h5', '', t2('nk_m_study')));
       STUDY.forEach(function (m) { tray.appendChild(markBtn(m, '')); });
-      tray.appendChild(mk('h5', '', t2('nt_m_tones')));
+      tray.appendChild(mk('h5', '', t2('nk_m_tones')));
       TONES.forEach(function (m) { tray.appendChild(markBtn(m, ' t')); });
     }
   }
@@ -284,10 +284,10 @@
   function renderList() {
     side.textContent = '';
     var ED = Z.noteED(), L = ((Z.NS && Z.NS.list) || []).slice().sort(function (a, b) { return (b.upd || 0) - (a.upd || 0); });
-    side.appendChild(mk('h4', '', t2('nt_list')));
-    var nb = mk('button', 'nsitem new' + (ED.id ? '' : ' on'), '＋ ' + t2('nt_new')); nb.type = 'button';
+    side.appendChild(mk('h4', '', t2('nk_list')));
+    var nb = mk('button', 'nsitem new' + (ED.id ? '' : ' on'), '＋ ' + t2('nk_new')); nb.type = 'button';
     nb.addEventListener('click', function () { go(null); }); side.appendChild(nb);
-    if (!L.length) side.appendChild(mk('div', 'nsnone', t2('nt_none')));
+    if (!L.length) side.appendChild(mk('div', 'nsnone', t2('nk_none')));
     L.forEach(function (n) {
       var b = mk('button', 'nsitem' + (n.id === ED.id ? ' on' : '')); b.type = 'button';
       var first = String(n.body || '').split('\n').filter(function (x) { return x.trim(); })[0] || '';

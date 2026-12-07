@@ -27,6 +27,7 @@ function concat(...a) { const o = new Uint8Array(a.reduce((n, x) => n + x.length
 const TXT = {
   friend: [['👥 Friend request', '%n% wants to be your friend'], ['👥 Заявка в друзья', '%n% хочет добавить вас в друзья']],
   joined: [['🎉 New learner', '%n% just joined Chinese Unlocked'], ['🎉 Новый ученик', '%n% теперь учится в Chinese Unlocked']],
+  test: [['🔔 Test notification', 'Notifications work on this device.'], ['🔔 Проверка уведомлений', 'Уведомления на этом устройстве работают.']],
   hello: [['🔔 Notifications are on', 'You will get reminders and friend requests here.'], ['🔔 Уведомления включены', 'Сюда будут приходить напоминания и заявки в друзья.']],
   remind: [
     [['🐼 Time for Chinese!', 'A few minutes today keeps your streak alive.'], ['🐼 Время для китайского!', 'Несколько минут сегодня — и серия не прервётся.']],
@@ -166,6 +167,12 @@ async function handle(path, q, env) {
     if (q.hello && (!old || old.uid !== me.uid)) st = await push(env, { endpoint: s.endpoint, p256dh: k.p256dh, auth: k.auth }, Object.assign(text('hello', lang), { tag: 'hello' }));
     return { ok: true, owner, sent: st };
   }
+  if (path === '/test') {   /* "send me a test notification" from Settings */
+    if (await limited(env, 't:' + me.uid, 5, 3600)) return { ok: false, err: 'wait' };
+    const r = await pushToUid(env, me.uid, row => Object.assign(text('test', row.lang), { tag: 'test' }));
+    const c = await env.DB.prepare("SELECT n, until FROM rl WHERE k = 'cron:last'").first();
+    return { ok: true, sent: r, cron: c ? c.until - 2 * 86400 : 0 };
+  }
   if (path === '/unsub') {
     await env.DB.prepare('DELETE FROM subs WHERE endpoint = ? AND uid = ?').bind(String(q.endpoint || ''), me.uid).run();
     return { ok: true };
@@ -215,6 +222,8 @@ async function reminders(env) {
       await push(env, r, Object.assign(text('remind', r.lang, '', pick), { tag: 'remind' }));
     }));
   }
+  /* note when the hourly timer last ran (kept for 2 days; shown by /test) */
+  await env.DB.prepare('INSERT OR REPLACE INTO rl (k, n, until) VALUES (?, ?, ?)').bind('cron:last', due.length, Math.floor(Date.now() / 1000) + 2 * 86400).run();
   /* forget devices the app has not checked in from for 60 days */
   await env.DB.prepare('DELETE FROM subs WHERE seen < ?').bind(Date.now() - 60 * 86400e3).run();
   await env.DB.prepare('DELETE FROM rl WHERE until < ?').bind(Math.floor(Date.now() / 1000)).run();

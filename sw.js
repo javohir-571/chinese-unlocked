@@ -1,5 +1,5 @@
 /* Chinese Unlocked: offline helper. Bump VERSION when data or audio files change. */
-var VERSION = 'v1';
+var VERSION = 'v2';
 var CORE = 'cu-core-' + VERSION, BIG = 'cu-big-' + VERSION;   /* 'lc-' caches are from before the rename and get removed */
 var PRECACHE_SMALL = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 var PRECACHE_BIG = ['data/db.bin?v=1', 'data/sk.bin?v=1', 'data/sl.bin?v=1', 'data/ex.bin?v=1'];

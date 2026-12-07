@@ -1,0 +1,83 @@
+/* ===== Level page (HSK n): progress at a glance =====
+   A summary card on top (the whole level) and a bar in every tile: lessons, grammar, vocabulary, final exam. */
+(function () {
+  S2('lp_title', 'Your progress in HSK %n%', 'Ваш прогресс в HSK %n%');
+  S2('lp_less', 'Lessons', 'Уроки');
+  S2('lp_gram', 'Grammar', 'Грамматика');
+  S2('lp_words', 'Words', 'Слова');
+  S2('lp_exam', 'Exam', 'Экзамен');
+  S2('lp_ldone', '%a% of %b% lessons done', 'Пройдено уроков: %a% из %b%');
+  S2('lp_wdone', '%a% of %b% words learned', 'Выучено слов: %a% из %b%');
+  function f(s, o) { return s.replace(/%(\w+)%/g, function (_, k) { return o[k] == null ? '' : o[k]; }); }
+
+  var css = document.createElement('style');
+  css.textContent =
+    '.lpcard{grid-column:1/-1;padding:16px 18px;margin:0 0 14px}' +
+    '.lpcard .top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-weight:800;font-size:16px}' +
+    '.lpcard .top b{font-size:26px;color:var(--seal)}' +
+    '.lpcard .big{height:12px;border-radius:7px;background:var(--line);overflow:hidden;margin:10px 0 12px}.lpcard .big i{display:block;height:100%;border-radius:7px;background:var(--seal);transition:width .8s}' +
+    '.lpcard .parts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}' +
+    '.lpcard .parts div{font-size:12px;color:var(--muted);font-weight:600}.lpcard .parts b{display:block;font-size:15px;color:var(--ink);margin-bottom:4px}' +
+    '.lpcard .sm{display:block;height:5px;border-radius:3px;background:var(--line);overflow:hidden}.lpcard .sm i{display:block;height:100%;background:var(--seal)}' +
+    '#hub .lpbar{display:block;height:5px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden;max-width:260px}' +
+    '#hub .lpbar i{display:block;height:100%;border-radius:3px;background:var(--seal);transition:width .7s}' +
+    '@media (max-width:420px){.lpcard .parts{grid-template-columns:repeat(2,1fr)}}';
+  document.head.appendChild(css);
+
+  function pct(a, b) { return b ? Math.min(100, Math.round(100 * a / b)) : 0; }
+  function stats(n) {
+    var T = TOPS[n] || [], ld = 0, lsum = 0;
+    T.forEach(function (x, i) { var p = PROG[n > 1 ? n + ':' + i : i]; if (p && p.t) { lsum += Math.min(1, p.d / p.t); if (p.d >= p.t) ld++; } });
+    var G = (typeof GRAM === 'object' && GRAM[n]) || [], gd = G.length ? Object.keys((PROG.gram && PROG.gram[n]) || {}).length : 0;
+    var W = (LVW[n] || []).length, seen = {}, wl = 0;
+    try { ((learned && learned[n]) || []).forEach(function (w) { seen[w] = 1; }); } catch (e) {}
+    /* words met in finished bites count as learned too */
+    T.forEach(function (x, i) {
+      var p = PROG[n > 1 ? n + ':' + i : i]; if (!p || !p.b) return;
+      try { var P = window.zhLessonPlan && zhLessonPlan(n, i); (P && P.bites || []).forEach(function (bt, j) { if (j < p.b) (bt.words || []).forEach(function (w) { seen[w] = 1; }); }); } catch (e) {}
+    });
+    var inLv = {}; (LVW[n] || []).forEach(function (w) { inLv[w] = 1; });
+    Object.keys(seen).forEach(function (w) { if (inLv[w]) wl++; });
+    var ex = (PROG.exam || {})[n] || 0, passed = !!((typeof PASSED === 'object' && PASSED[n]) || ex >= 0.8);
+    var o = {
+      l: { a: ld, b: T.length, p: T.length ? Math.round(100 * lsum / T.length) : 0 },
+      g: { a: gd, b: G.length, p: pct(gd, G.length) },
+      w: { a: wl, b: W, p: pct(wl, W) },
+      e: { p: passed ? 100 : Math.round(ex * 100) }
+    };
+    var parts = [o.l.p, o.w.p, o.e.p], wts = [5, 2, 2];   /* lessons count most */
+    if (G.length) { parts.push(o.g.p); wts.push(2); }
+    var s = 0, ws = 0; parts.forEach(function (v, i) { s += v * wts[i]; ws += wts[i]; });
+    o.all = Math.round(s / ws);
+    return o;
+  }
+  function bar(p, cls) { var b = mk('span', cls || 'lpbar'), i = mk('i'); i.style.width = p + '%'; b.appendChild(i); return b; }
+
+  function paint() {
+    var hub = document.getElementById('hub'); if (!hub || !/^hsk\d$/.test(current || '')) return;
+    var n = curLv, s = stats(n);
+    /* summary card */
+    var old = document.getElementById('lpcard'); if (old) old.remove();
+    var c = mk('div', 'tcard lpcard'); c.id = 'lpcard';
+    var top = mk('div', 'top'); top.append(mk('span', '', f(t2('lp_title'), { n: n })), mk('b', '', s.all + '%'));
+    var big = mk('div', 'big'), bi = mk('i'); bi.style.width = s.all + '%'; big.appendChild(bi);
+    var parts = mk('div', 'parts');
+    [['lp_less', s.l.p, s.l.a + '/' + s.l.b], (s.g.b ? ['lp_gram', s.g.p, s.g.a + '/' + s.g.b] : null), ['lp_words', s.w.p, s.w.a + '/' + s.w.b], ['lp_exam', s.e.p, s.e.p >= 100 ? '✓' : s.e.p ? s.e.p + '%' : '—']]
+      .forEach(function (x) { if (!x) return; var d = mk('div'); d.append(mk('b', '', x[2]), document.createTextNode(t2(x[0])), bar(x[1], 'sm')); d.lastChild.style.marginTop = '5px'; parts.appendChild(d); });
+    c.append(top, big, parts);
+    hub.parentNode.insertBefore(c, hub);
+    /* a bar in every tile */
+    [].forEach.call(hub.querySelectorAll(':scope > .item'), function (b) {
+      var z = b.querySelector('.zh'), box = z && z.nextSibling; if (!z || !box) return;
+      var old2 = box.querySelector('.lpbar'); if (old2) old2.remove();
+      var k = z.textContent, p = null, d = box.querySelector('.desc');
+      if (k === '课程') { p = s.l.p; if (d) d.textContent = 'kèchéng · ' + f(t2('lp_ldone'), { a: s.l.a, b: s.l.b }); }
+      else if (k === '语法') p = s.g.p;
+      else if (k === '词汇') { p = s.w.p; if (d) d.textContent = 'cíhuì · ' + f(t2('lp_wdone'), { a: s.w.a, b: s.w.b }); }
+      else if (k === '考试') p = s.e.p;
+      if (p != null) box.appendChild(bar(p));
+    });
+  }
+  var _sh = show;
+  show = function (v) { _sh.apply(this, arguments); var o = document.getElementById('lpcard'); if (o && !/^hsk\d$/.test(v || '')) o.remove(); if (/^hsk\d$/.test(v || '')) setTimeout(paint, 0); };
+})();
