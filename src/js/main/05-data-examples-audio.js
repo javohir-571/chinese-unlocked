@@ -586,6 +586,6 @@
   }
   if ('speechSynthesis' in window) speechSynthesis.addEventListener('voiceschanged', function () { if (current === 'settings') paintVoice(); });
   document.getElementById('voiceTest').addEventListener('click', function () { speak('你好', 'zh-CN'); paintVoice(); });
-  STR.en.vrec = 'No Chinese voice on this device, so the app plays its own built-in recordings.'; STR.ru.vrec = 'На устройстве нет китайского голоса, поэтому приложение воспроизводит собственные записи.';
+  STR.en.vrec = 'Built-in recordings'; STR.ru.vrec = 'Встроенные записи';
   STR.en.tkhint = 'Tap any piece under an example to open its full breakdown.';
   STR.ru.tkhint = 'Нажмите на любую часть под примером, чтобы открыть её подробный разбор.';

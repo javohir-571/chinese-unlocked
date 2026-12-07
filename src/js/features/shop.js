@@ -53,10 +53,10 @@
   S2('sh_close', 'Close', 'Закрыть');
   S2('sh_pd_new', '🐼 New: adopt your own pet panda!', '🐼 Новинка: заведите свою панду!');
   S2('sh_menu', 'Store', 'Магазин');
-  S2('sh_test', '🧪 Test mode (owner and admins)', '🧪 Тестовый режим (владелец и админы)');
+  S2('sh_test', '🧪 Test mode', '🧪 Тестовый режим');
   S2('sh_test_d', 'Infinite stars for testing. Turn off to undo everything.', 'Бесконечные звёзды для проверки. Выключите, чтобы всё отменить.');
-  S2('sh_test_on', '🧪 Test mode is on: infinite stars.', '🧪 Тестовый режим включён: бесконечные звёзды.');
-  S2('sh_test_off', 'Test mode is off. Your real stars and items are back.', 'Тестовый режим выключен. Ваши настоящие звёзды и покупки вернулись.');
+  S2('sh_test_on', '🧪 Test mode is on: everything is unlocked, infinite stars.', '🧪 Тестовый режим включён: всё открыто, бесконечные звёзды.');
+  S2('sh_test_off', 'Test mode is off. You see the app as a student again; your real stars and items are back.', 'Тестовый режим выключен. Приложение снова как у студента; ваши настоящие звёзды и покупки вернулись.');
   S2('sh_test_bar', '🧪 Test mode', '🧪 Тестовый режим');
   S2('sh_test_gift', 'Gifts are off in test mode.', 'В тестовом режиме подарки отключены.');
 
@@ -112,6 +112,7 @@
       }
     } catch (e) {}
     say2(t2(on ? 'sh_test_on' : 'sh_test_off')); refresh(); paintTest();
+    try { paintLevels(); } catch (e) {}   /* level locks follow test mode */
   }
   function load() { var o = null; try { o = JSON.parse(localStorage.getItem(testOn() ? TKEY : KEY)); } catch (e) {} o = o && typeof o === 'object' ? o : {}; o.b = o.b || {}; o.u = o.u || {}; o.eq = o.eq || {}; o.pd = o.pd || {}; return o; }
   function save(o) { try { localStorage.setItem(testOn() ? TKEY : KEY, JSON.stringify(o)); } catch (e) {} }
@@ -407,7 +408,7 @@
   function paintTest() {
     var tr0 = document.getElementById('trialRow'); if (!tr0) return;
     if (trow.parentNode !== tr0.parentNode) { tr0.parentNode.insertBefore(trow, tr0.nextSibling); trow.parentNode.insertBefore(td, trow.nextSibling); }
-    var ok = isOwner(); trow.style.display = ok ? '' : 'none'; td.style.display = ok ? '' : 'none';
+    var ok = isOwner(); trow.style.display = ok ? '' : 'none'; td.style.display = 'none';
     tl.textContent = t2('sh_test'); td.textContent = t2('sh_test_d'); tsw.setAttribute('aria-checked', String(testOn()));
   }
   window.zhShop = {

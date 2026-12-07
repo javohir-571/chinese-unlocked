@@ -209,8 +209,7 @@ STR.en.ttl_gram = 'Grammar'; STR.ru.ttl_gram = 'Грамматика';
 
 var roleBtns = mk('div'); document.getElementById('profile').appendChild(roleBtns);
 function roleLabel() {
-  if (ADM_OK && ROLE === 'student') return t2('studentTrial');
-  if (isAdm()) return CLOUD_ROLE === 'owner' ? t2('owner') : t2('admin');
+  if (ADM_OK) return CLOUD_ROLE === 'owner' ? t2('owner') : t2('admin');
   return t2('student');
 }
 function openStatus() {
@@ -226,7 +225,7 @@ function paintRole() {
   roleBtns.textContent = '';
   var tRow = document.getElementById('trialRow'), tSw = document.getElementById('trialSwitch');
   if (tRow) {
-    tRow.hidden = !ADM_OK; tRow.style.display = ADM_OK ? '' : 'none';
+    tRow.hidden = true; tRow.style.display = 'none';   /* the old student-view switch: student view is now the default, Test mode unlocks */
     document.getElementById('trialLbl').textContent = t2('trial');
     tSw.setAttribute('aria-checked', String(ADM_OK && ROLE === 'student'));
   }

@@ -341,7 +341,7 @@
       c.appendChild(mk('p', 'kv', tr('cl_as', who)));
       if (offline) c.appendChild(mk('p', 'kv', tr('cl_off')));
       var row = mk('div'); row.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap;margin-top:10px';
-      if (cloudStatus !== 'student' && isAdm()) {
+      if (cloudStatus !== 'student' && ADM_OK) {
         var ab = mk('button', 'start', tr('ad_btn')); ab.style.cssText = 'width:auto;margin:0;padding-left:18px;padding-right:18px';
         ab.addEventListener('click', openAdmin); row.appendChild(ab);
       }
@@ -605,7 +605,7 @@
   }
 
   function openAdmin() {
-    if (!user || cloudStatus === 'student' || !isAdm()) return; /* the database rules also check this */
+    if (!user || cloudStatus === 'student' || !ADM_OK) return; /* the database rules also check this */
     var ov = mk('div', 'ov'), m = mk('div', 'mdl'); ov.appendChild(m);
     m.style.cssText = 'width:min(1040px,96vw);max-width:96vw;max-height:92vh;overflow-y:auto';
     function close() { ov.remove(); }

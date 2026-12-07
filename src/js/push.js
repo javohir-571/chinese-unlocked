@@ -103,15 +103,6 @@
   tl.style.cssText = 'font-size:15px;font-weight:500';
   sel.style.cssText = 'font:inherit;font-size:15px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)';
   var note = mk('p', 'kv'); note.style.cssText = 'font-size:13px;margin:-4px 0 14px';
-  var how = mk('p', 'kv'); how.style.cssText = 'font-size:13px;margin:-4px 0 8px;opacity:.8';
-  var tb = mk('button', 'start ghost'); tb.type = 'button'; tb.style.cssText = 'margin:0 0 14px;width:auto;padding:8px 16px;font-size:14px';
-  tb.addEventListener('click', function () {
-    tb.disabled = true;
-    subscription(true).then(function (s) { return send(s, false); }).then(function () { return call('/test', {}); })
-      .then(function (j) { say2(t2(j && j.ok ? ((j.sent || []).some(function (x) { return x >= 200 && x < 300; }) ? 'nt_sent' : 'nt_nodev') : j && j.err === 'wait' ? 'nt_wait' : 'nt_fail')); },
-        function (e) { console.warn('push test', e); say2(t2(e && e.err === 'wait' ? 'nt_wait' : 'nt_fail')); })
-      .then(function () { tb.disabled = false; });
-  });
   sw.addEventListener('click', function () {
     var on = sw.getAttribute('aria-checked') === 'true'; sw.disabled = true;
     (on ? disable() : enable()).then(function () { paintSet(); paintAsk(); }, function (e) { console.warn('push', e); failSay(e); paintSet(); })
@@ -122,12 +113,11 @@
   });
   function paintSet() {
     var dk = document.getElementById('darkSwitch'); dk = dk && dk.parentNode; if (!dk) return;
-    if (row.parentNode !== dk.parentNode) { dk.parentNode.insertBefore(row, dk.nextSibling); row.parentNode.insertBefore(trow, row.nextSibling); trow.parentNode.insertBefore(how, trow.nextSibling); how.parentNode.insertBefore(tb, how.nextSibling); tb.parentNode.insertBefore(note, tb.nextSibling); }
+    if (row.parentNode !== dk.parentNode) { dk.parentNode.insertBefore(row, dk.nextSibling); row.parentNode.insertBefore(trow, row.nextSibling); }
     var o = st(), can = supported(), on = !!o.on && can && Notification.permission === 'granted';
     lbl.textContent = t2('nt_on'); tl.textContent = t2('nt_time');
     sw.setAttribute('aria-checked', String(on)); sw.disabled = !can;
-    trow.style.display = on ? '' : 'none'; tb.style.display = on ? '' : 'none'; how.style.display = on && hourOf(o) >= 0 ? '' : 'none';
-    how.textContent = t2('nt_how'); tb.textContent = '🔔 ' + t2('nt_test');
+    trow.style.display = on ? '' : 'none';
     var h = hourOf(o), opts = [-1, 7, 8, 9, 10, 12, 14, 16, 17, 18, 19, 20, 21, 22];
     if (opts.indexOf(h) < 0) opts.push(h);
     sel.textContent = '';
