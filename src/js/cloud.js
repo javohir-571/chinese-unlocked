@@ -166,6 +166,14 @@
     } catch (e) {}
     return m;
   }
+  /* a learner's streak as it is today: the saved number, or 0 if they have not studied since the day before yesterday */
+  function liveStreak(x) {
+    var n = +x.streak || 0, Z = window.__zh; if (!n || !Z) return n;
+    var y = Z.dkey(Z.addD(new Date(), -1)), sd = x.stats && x.stats.sd;
+    if (typeof sd === 'string') return sd && sd >= y ? n : 0;
+    var la = x.lastActive && x.lastActive.toMillis ? x.lastActive.toMillis() : 0;   /* older copies of the app: judge by the last visit */
+    return la ? (Z.dkey(new Date(la)) >= y ? n : 0) : n;
+  }
   function myStreak() { try { return window.__zh.streakNow().n || 0; } catch (e) { return 0; } }
   function myName() {
     var p = parse(getLS('zh-profile'));
@@ -193,6 +201,8 @@
   function saveSummary(create) {
     var d = { name: myName(), email: user.email || '', level: myLevel(), streak: myStreak(), lastActive: F.serverTimestamp() };
     try { if (window.__zhStats) d.stats = window.__zhStats(); } catch (e) {}
+    /* sd = the last day the streak counts (today if studied today, else yesterday), so the admin panel can tell a streak that has since ended */
+    try { var Z = window.__zh, sn = Z.streakNow(); d.stats = d.stats || {}; d.stats.sd = sn.reached ? Z.dkey(new Date()) : sn.n ? Z.dkey(Z.addD(new Date(), -1)) : ''; } catch (e) {}
     if (create) { d.status = 'student'; d.createdAt = F.serverTimestamp(); }
     return F.setDoc(userRef(), d, { merge: true });
   }
@@ -679,7 +689,7 @@
         '   ·   ' + tr('ad_week') + ': ' + rows.filter(function (r) { return r.last > wk; }).length;
     }
     function toRow(id, x) {
-      return { id: id, name: x.name || '', email: x.email || '', status: (x.status === 'admin' || x.status === 'owner') ? x.status : 'student', level: x.level || 0, streak: x.streak || 0, last: tms(x.lastActive), created: tms(x.createdAt), stats: (x.stats && typeof x.stats === 'object') ? x.stats : null, stars: (x.stats && (x.stats.starsNow != null ? +x.stats.starsNow : +x.stats.stars)) || 0 };   /* what they have now */
+      return { id: id, name: x.name || '', email: x.email || '', status: (x.status === 'admin' || x.status === 'owner') ? x.status : 'student', level: x.level || 0, streak: liveStreak(x), last: tms(x.lastActive), created: tms(x.createdAt), stats: (x.stats && typeof x.stats === 'object') ? x.stats : null, stars: (x.stats && (x.stats.starsNow != null ? +x.stats.starsNow : +x.stats.stars)) || 0 };   /* what they have now */
     }
     function load() {
       msg.textContent = tr('ad_load'); list.textContent = '';

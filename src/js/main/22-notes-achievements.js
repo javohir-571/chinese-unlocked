@@ -70,9 +70,14 @@
     sheet.hidden = false; document.body.style.overflow = 'hidden';
     if (!n) { try { ta.focus(); } catch (e) {} }
     ta.scrollTop = 0;
+    try { document.dispatchEvent(new CustomEvent('zh-note-open')); } catch (e) {}
   }
-  function closeNote() { sheet.hidden = true; document.body.style.overflow = ''; ED = { id: null, orig: '' }; if (current === 'notes') renderNotes(); }
-  function dirty() { return ta.value !== ED.orig; }
+  function closeNote() { sheet.hidden = true; document.body.style.overflow = ''; ED = { id: null, orig: '' }; if (current === 'notes') renderNotes(); try { document.dispatchEvent(new CustomEvent('zh-note-close')); } catch (e) {} }
+  /* extras (highlights, drawing) kept by notes-tools.js */
+  function XT() { return window.__zhNoteX || null; }
+  var AFTER = null;   /* what to do once the note is saved or let go: close it, or open another one */
+  function dirty() { return ta.value !== ED.orig || !!(XT() && XT().dirty()); }
+  function empty() { return !ta.value.trim() && !(XT() && XT().has()); }
   ta.addEventListener('input', function () { if (!ED.id) { NS.draft = ta.value; saveNotes(); } });
   $('noteBtn').addEventListener('click', function () { $('drawer').classList.contains('on') && $('menuBtn').click(); openNote(null); });
   fab.addEventListener('click', function () { openNote(null); });
@@ -96,21 +101,27 @@
     var inp = $('nmInput'), n = ED.id ? byId(ED.id) : null, title = inp.value.trim() || (n ? n.title : defName()), now = Date.now();
     if (n) { n.title = title; n.body = ta.value; n.upd = now; }
     else { var useDef = title === defName(); NS.list.push({ id: now.toString(36) + Math.random().toString(36).slice(2, 6), title: title, body: ta.value, ts: now, upd: now }); if (useDef) NS.n++; NS.draft = ''; }
+    var saved = n || NS.list[NS.list.length - 1];
+    try { if (XT()) XT().put(saved); } catch (e) {}
     saveNotes(); modal('nmModal', false);
-    ED.orig = ta.value; closeNote();
+    ED.orig = ta.value;
+    var f = AFTER; AFTER = null;
+    if (f) f(); else if (XT() && XT().stay()) openNote(saved.id); else closeNote();
     try { toast(tr('n_saved') + ': ' + title); } catch (e) {}
     checkAch();
   }
-  $('nSave').addEventListener('click', function () { if (!ta.value.trim()) { try { toast(tr('n_nothing')); } catch (e) {} ta.focus(); return; } askName(); });
+  $('nSave').addEventListener('click', function () { if (empty()) { try { toast(tr('n_nothing')); } catch (e) {} ta.focus(); return; } askName(); });
   $('nmOk').addEventListener('click', commitSave);
-  $('nmNo').addEventListener('click', function () { modal('nmModal', false); });
+  $('nmNo').addEventListener('click', function () { AFTER = null; modal('nmModal', false); });
   $('nmInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); commitSave(); } });
-  function tryClose() {
-    if (!dirty() || !ta.value.trim()) { if (!ED.id) { NS.draft = ''; saveNotes(); } closeNote(); return; }
+  /* leave the open note; then = what comes next (default: close the editor) */
+  function tryClose(then) {
+    var go = typeof then === 'function' ? then : closeNote;
+    if (!dirty() || empty()) { if (!ED.id) { NS.draft = ''; saveNotes(); } go(); return; }
     ask({ icon: '📝', title: tr('n_leave_t'), text: tr('n_leave_d'),
-      a: [tr('n_save'), function () { askName(); }], b: [tr('n_discard'), function () { if (!ED.id) { NS.draft = ''; saveNotes(); } closeNote(); }], c: [tr('n_keep')] });
+      a: [tr('n_save'), function () { AFTER = typeof then === 'function' ? then : null; askName(); }], b: [tr('n_discard'), function () { if (!ED.id) { NS.draft = ''; saveNotes(); } go(); }], c: [tr('n_keep')] });
   }
-  $('nBack').addEventListener('click', tryClose);
+  $('nBack').addEventListener('click', function () { tryClose(); });
   function renderNotes() {
     notesEl.textContent = '';
     if (!NS.list.length) { var e = mk('div', 'nempty'); e.append(mk('span', 'big', '📝'), document.createTextNode(tr('n_empty'))); notesEl.appendChild(e); return; }
@@ -262,6 +273,6 @@
   setInterval(checkAch, 5000);
   setTimeout(checkAch, 1500);
   paintProfAch();
-  Object.assign(window.__zh, { NS: NS, AS: AS, DEFS: DEFS, checkAch: checkAch, openNote: openNote, renderAch: renderAch, openCert: openCert, metric: metric });
+  Object.assign(window.__zh, { NS: NS, AS: AS, DEFS: DEFS, checkAch: checkAch, openNote: openNote, noteED: function () { return ED; }, noteLeave: tryClose, noteSave: saveNotes, noteDate: fdt, renderAch: renderAch, openCert: openCert, metric: metric });
 })();
 
