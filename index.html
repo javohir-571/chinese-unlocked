@@ -13061,8 +13061,8 @@ window.zhDialogues = {
   function addCss() { var s = document.createElement('style'); s.id = 'desktopCss'; s.textContent = CSS; document.head.appendChild(s); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addCss); else addCss();
 })();
-/* ===== Pinyin typing in Notes (for devices without a Chinese keyboard) =====
-   A "拼" button in the note editor opens a small bar under the top bar: type pinyin (no tones needed, v = ü),
+/* ===== Pinyin typing in Notes and the Translator (for devices without a Chinese keyboard) =====
+   A "拼" button in the note editor (and in the Translator while the text to translate is Chinese) opens a small bar under the top bar: type pinyin (no tones needed, v = ü),
    pick a character or word, and it goes into the note where the cursor was. Space picks the first choice, 1-9 pick by
    number, Enter adds the letters as they are; with nothing typed, Backspace / Enter / punctuation act on the note itself.
    Choices come from the app's own data: the HSK words (WORDS, most common first) and the character dictionary
@@ -13149,9 +13149,7 @@ window.zhDialogues = {
     return out.slice(0, 80);
   }
 
-  /* ---------- the bar in the note editor ---------- */
-  var sheet = document.getElementById('noteSheet'), ta = document.getElementById('nText'), nbar = sheet && sheet.querySelector('.nbar');
-  if (!sheet || !ta || !nbar) return;
+  /* ---------- the pinyin bar: one for the note editor, one for the Translator ---------- */
   var css = document.createElement('style');
   css.textContent =
     '.pybtn{flex:none;height:40px;min-width:40px;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:4px;font:inherit;font-size:14px;font-weight:800;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:14px;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
@@ -13167,94 +13165,121 @@ window.zhDialogues = {
     '.pyc .pyn{font:13px/1.4 var(--sans);color:var(--muted);padding:4px 2px}' +
     '@media (min-width:1024px){.pybar{padding-left:max(24px,calc(50% - 480px));padding-right:max(24px,calc(50% - 480px))}.pyc{max-height:150px}}';
   document.head.appendChild(css);
+  /* in the Translator the bar sits inside the white box */
+  css.textContent += '.pybar.pyin-tr{padding:8px 0 4px;margin-top:8px;background:none;border-bottom:0;border-top:1px solid var(--line)}@media (min-width:1024px){.pybar.pyin-tr{padding-left:0;padding-right:0}}';
+  var PAINT = [];   /* every bar's "show / hide the button" painter */
+  function paintBtn() { PAINT.forEach(function (f) { f(); }); }
+  /* ta = the text box to type into; o.place(btn, bar) puts them on the page; o.ok() = may the button show; o.enter() = Enter with nothing typed */
+  function attach(ta, o) {
+    var btn = mk('button', 'pybtn'); btn.type = 'button'; btn.innerHTML = '<b>拼</b><span>Pinyin</span>';
+    var bar = mk('div', 'pybar' + (o.cls ? ' ' + o.cls : '')), row = mk('div', 'pyrow'), inp = document.createElement('input'), x = mk('button', 'pyx', '×'), list = mk('div', 'pyc');
+    inp.className = 'pyin'; inp.type = 'text'; inp.lang = 'en';
+    ['autocomplete', 'autocorrect', 'autocapitalize'].forEach(function (a) { inp.setAttribute(a, 'off'); }); inp.spellcheck = false; inp.setAttribute('enterkeyhint', o.enter ? 'go' : 'done');
+    x.type = 'button'; row.append(inp, x); bar.append(row, list); bar.hidden = true;
+    o.place(btn, bar);
 
-  var btn = mk('button', 'pybtn'); btn.type = 'button'; btn.innerHTML = '<b>拼</b><span>Pinyin</span>';
-  nbar.insertBefore(btn, document.getElementById('nSave'));
-  var bar = mk('div', 'pybar'), row = mk('div', 'pyrow'), inp = document.createElement('input'), x = mk('button', 'pyx', '×'), list = mk('div', 'pyc');
-  inp.className = 'pyin'; inp.type = 'text'; inp.lang = 'en';
-  ['autocomplete', 'autocorrect', 'autocapitalize'].forEach(function (a) { inp.setAttribute(a, 'off'); }); inp.spellcheck = false; inp.setAttribute('enterkeyhint', 'done');
-  x.type = 'button'; row.append(inp, x); bar.append(row, list); bar.hidden = true;
-  nbar.parentNode.insertBefore(bar, nbar.nextSibling);
+    var sel = [0, 0];   /* where the text box's cursor was */
+    function keepSel() { sel = [ta.selectionStart || 0, ta.selectionEnd || 0]; }
+    ta.addEventListener('select', keepSel); ta.addEventListener('keyup', keepSel); ta.addEventListener('mouseup', keepSel); ta.addEventListener('blur', keepSel); ta.addEventListener('input', keepSel); ta.addEventListener('touchend', function () { setTimeout(keepSel, 0); });
 
-  var sel = [0, 0];   /* where the note's cursor was */
-  function keepSel() { sel = [ta.selectionStart || 0, ta.selectionEnd || 0]; }
-  ta.addEventListener('select', keepSel); ta.addEventListener('keyup', keepSel); ta.addEventListener('mouseup', keepSel); ta.addEventListener('blur', keepSel); ta.addEventListener('input', keepSel); ta.addEventListener('touchend', function () { setTimeout(keepSel, 0); });
-
-  function paintBtn() {
-    var hide = hasIme();
-    btn.hidden = hide; if (hide && !bar.hidden) close();
-    btn.title = t2('py_btn'); btn.setAttribute('aria-label', t2('py_btn')); btn.classList.toggle('on', !bar.hidden);
-    inp.placeholder = t2('py_ph'); x.setAttribute('aria-label', t2('py_close'));
-  }
-  function put(text) {
-    var a = Math.min(sel[0], ta.value.length), b = Math.min(sel[1], ta.value.length);
-    ta.setRangeText(text, a, b, 'end'); sel = [a + text.length, a + text.length];
-    ta.dispatchEvent(new Event('input', { bubbles: true }));   /* the editor saves the draft on input */
-  }
-  function backspace() {
-    var a = Math.min(sel[0], ta.value.length), b = Math.min(sel[1], ta.value.length);
-    if (a === b) { if (!a) return; var s = a - 1, c = ta.value.charCodeAt(s); if (c >= 0xdc00 && c <= 0xdfff && s > 0) s--; a = s; }
-    ta.setRangeText('', a, b, 'end'); sel = [a, a]; ta.dispatchEvent(new Event('input', { bubbles: true }));
-  }
-  var PUNCT = { ',': '，', '.': '。', '?': '？', '!': '！', ':': '：', ';': '；', '(': '（', ')': '）', '"': '“', '\\': '、', '<': '《', '>': '》', '~': '～' };
-  var cur = [];
-  function paint() {
-    list.textContent = '';
-    var q = norm(inp.value);
-    if (!q) { list.appendChild(mk('div', 'pyn', t2('py_tip'))); cur = []; return; }
-    if (!LOADING) load();
-    cur = choices(q);
-    if (!cur.length) { list.appendChild(mk('div', 'pyn', t2(EX && Object.keys(EX).length ? 'py_none' : 'py_load'))); return; }
-    cur.forEach(function (c, i) {
-      var b = mk('button'); b.type = 'button'; b.lang = 'zh';
-      if (i < 9) b.appendChild(mk('i', '', String(i + 1)));
-      b.appendChild(document.createTextNode(c[0]));
-      b.addEventListener('pointerdown', function (e) { e.preventDefault(); });   /* keep the phone keyboard open */
-      b.addEventListener('click', function () { pick(i); });
-      list.appendChild(b);
-    });
-    list.scrollTop = 0;
-  }
-  function pick(i) {
-    var c = cur[i]; if (!c) return;
-    put(c[0]);
-    var letters = inp.value.replace(/[^a-zA-ZüÜ]/g, ''), used = 0, k = 0;
-    while (k < letters.length && used < c[1]) { used += norm(letters[k]).length; k++; }   /* drop the letters this choice used */
-    inp.value = letters.slice(k); paint(); try { inp.focus(); } catch (e) {}
-  }
-  /* typing in the pinyin box: letters build the pinyin; anything else is a command */
-  inp.addEventListener('input', function () {
-    var v = inp.value, letters = '';
-    for (var i = 0; i < v.length; i++) {
-      var ch = v[i];
-      if (/[a-zA-ZüÜ']/.test(ch)) { if (ch !== "'") letters += ch; continue; }
-      inp.value = letters;
-      if (ch === ' ') { if (norm(letters)) { paint(); if (cur.length) { pick(0); letters = inp.value; } } else put(' '); }
-      else if (/[1-9]/.test(ch) && norm(letters)) { paint(); if (cur[+ch - 1]) { pick(+ch - 1); letters = inp.value; } }
-      else {   /* punctuation or another sign: first finish the pinyin with the first choices, then add the sign */
-        for (var t = 0; t < 12 && norm(letters); t++) { inp.value = letters; paint(); if (!cur.length) break; pick(0); letters = inp.value; }
-        if (norm(letters)) { put(letters); letters = ''; }
-        put(PUNCT[ch] || ch);
-      }
+    function put(text) {
+      var a = Math.min(sel[0], ta.value.length), b = Math.min(sel[1], ta.value.length);
+      ta.setRangeText(text, a, b, 'end'); sel = [a + text.length, a + text.length];
+      ta.dispatchEvent(new Event('input', { bubbles: true }));   /* the editor saves the draft on input */
     }
-    inp.value = letters; paint();
-  });
-  inp.addEventListener('keydown', function (e) {
-    if (e.isComposing) return;
-    if (e.key === 'Enter') { e.preventDefault(); if (inp.value) { put(inp.value); inp.value = ''; paint(); } else put('\n'); }
-    else if (e.key === 'Backspace' && !inp.value) { e.preventDefault(); backspace(); }
-    else if (e.key === 'Escape') { e.preventDefault(); close(); }
-  });
-  function open() {
-    keepSel(); bar.hidden = false; paintBtn(); load().then(paint); paint();
-    try { inp.focus(); } catch (e) {}
+    function backspace() {
+      var a = Math.min(sel[0], ta.value.length), b = Math.min(sel[1], ta.value.length);
+      if (a === b) { if (!a) return; var s = a - 1, c = ta.value.charCodeAt(s); if (c >= 0xdc00 && c <= 0xdfff && s > 0) s--; a = s; }
+      ta.setRangeText('', a, b, 'end'); sel = [a, a]; ta.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    var PUNCT = { ',': '，', '.': '。', '?': '？', '!': '！', ':': '：', ';': '；', '(': '（', ')': '）', '"': '“', '\\': '、', '<': '《', '>': '》', '~': '～' };
+    var cur = [];
+    function paint() {
+      list.textContent = '';
+      var q = norm(inp.value);
+      if (!q) { list.appendChild(mk('div', 'pyn', t2('py_tip'))); cur = []; return; }
+      if (!LOADING) load();
+      cur = choices(q);
+      if (!cur.length) { list.appendChild(mk('div', 'pyn', t2(EX && Object.keys(EX).length ? 'py_none' : 'py_load'))); return; }
+      cur.forEach(function (c, i) {
+        var b = mk('button'); b.type = 'button'; b.lang = 'zh';
+        if (i < 9) b.appendChild(mk('i', '', String(i + 1)));
+        b.appendChild(document.createTextNode(c[0]));
+        b.addEventListener('pointerdown', function (e) { e.preventDefault(); });   /* keep the phone keyboard open */
+        b.addEventListener('click', function () { pick(i); });
+        list.appendChild(b);
+      });
+      list.scrollTop = 0;
+    }
+    function pick(i) {
+      var c = cur[i]; if (!c) return;
+      put(c[0]);
+      var letters = inp.value.replace(/[^a-zA-ZüÜ]/g, ''), used = 0, k = 0;
+      while (k < letters.length && used < c[1]) { used += norm(letters[k]).length; k++; }   /* drop the letters this choice used */
+      inp.value = letters.slice(k); paint(); try { inp.focus(); } catch (e) {}
+    }
+    /* typing in the pinyin box: letters build the pinyin; anything else is a command */
+    inp.addEventListener('input', function () {
+      var v = inp.value, letters = '';
+      for (var i = 0; i < v.length; i++) {
+        var ch = v[i];
+        if (/[a-zA-ZüÜ']/.test(ch)) { if (ch !== "'") letters += ch; continue; }
+        inp.value = letters;
+        if (ch === ' ') { if (norm(letters)) { paint(); if (cur.length) { pick(0); letters = inp.value; } } else put(' '); }
+        else if (/[1-9]/.test(ch) && norm(letters)) { paint(); if (cur[+ch - 1]) { pick(+ch - 1); letters = inp.value; } }
+        else {   /* punctuation or another sign: first finish the pinyin with the first choices, then add the sign */
+          for (var t = 0; t < 12 && norm(letters); t++) { inp.value = letters; paint(); if (!cur.length) break; pick(0); letters = inp.value; }
+          if (norm(letters)) { put(letters); letters = ''; }
+          put(PUNCT[ch] || ch);
+        }
+      }
+      inp.value = letters; paint();
+    });
+    inp.addEventListener('keydown', function (e) {
+      if (e.isComposing) return;
+      if (e.key === 'Enter') { e.preventDefault(); if (inp.value) { put(inp.value); inp.value = ''; paint(); } else if (o.enter) o.enter(); else put('\n'); }
+      else if (e.key === 'Backspace' && !inp.value) { e.preventDefault(); backspace(); }
+      else if (e.key === 'Escape') { e.preventDefault(); close(); }
+    });
+    function open() {
+      keepSel(); bar.hidden = false; vis(); load().then(paint); paint();
+      try { inp.focus(); } catch (e) {}
+    }
+    function close() { bar.hidden = true; inp.value = ''; vis(); }
+    function vis() {
+      var hide = hasIme() || (o.ok && !o.ok());
+      btn.hidden = hide; if (hide && !bar.hidden) close();
+      btn.title = t2('py_btn'); btn.setAttribute('aria-label', t2('py_btn')); btn.classList.toggle('on', !bar.hidden);
+      inp.placeholder = t2('py_ph'); x.setAttribute('aria-label', t2('py_close'));
+    }
+    PAINT.push(vis);
+    btn.addEventListener('click', function () { if (bar.hidden) open(); else close(); });
+    x.addEventListener('click', close);
+    vis();
+    return { close: close, paint: vis, isOpen: function () { return !bar.hidden; } };
   }
-  function close() { bar.hidden = true; inp.value = ''; paintBtn(); }
-  btn.addEventListener('click', function () { if (bar.hidden) open(); else close(); });
-  x.addEventListener('click', close);
-  /* closing the note also closes the bar; language changes relabel it */
-  new MutationObserver(function () { if (sheet.hidden && !bar.hidden) close(); if (!sheet.hidden) paintBtn(); }).observe(sheet, { attributes: true, attributeFilter: ['hidden'] });
-  paintBtn();
+
+  /* the note editor: the button sits before Save, the bar under the top bar */
+  var sheet = document.getElementById('noteSheet'), nta = document.getElementById('nText'), nbar = sheet && sheet.querySelector('.nbar');
+  if (sheet && nta && nbar) {
+    var NB = attach(nta, { place: function (btn, bar) { nbar.insertBefore(btn, document.getElementById('nSave')); nbar.parentNode.insertBefore(bar, nbar.nextSibling); } });
+    /* closing the note also closes the bar; language changes relabel it */
+    new MutationObserver(function () { if (sheet.hidden && NB.isOpen()) NB.close(); if (!sheet.hidden) NB.paint(); }).observe(sheet, { attributes: true, attributeFilter: ['hidden'] });
+  }
+
+  /* the Translator: the button sits left of Clear / Translate, the bar inside the box under the text;
+     only while the text to translate is Chinese; Enter with nothing typed translates */
+  var tin = document.getElementById('trIn'), tview = document.getElementById('transEl'), tbox = tin && tin.closest('.tbox'), tact = tbox && tbox.querySelector('.tact');
+  if (tin && tview && tact) {
+    var TB = attach(tin, {
+      cls: 'pyin-tr',
+      ok: function () { return tin.lang === 'zh'; },
+      enter: function () { var g = document.getElementById('trGo'); if (g) g.click(); },
+      place: function (btn, bar) { tact.insertBefore(btn, tact.firstChild); tact.parentNode.insertBefore(bar, tact); }
+    });
+    new MutationObserver(function () { TB.paint(); }).observe(tin, { attributes: true, attributeFilter: ['lang'] });
+    new MutationObserver(function () { if (tview.hidden && TB.isOpen()) TB.close(); if (!tview.hidden) TB.paint(); }).observe(tview, { attributes: true, attributeFilter: ['hidden'] });
+  }
 })();
 /* ===== Grammar pattern pages: pinyin on every Chinese word, tap a word for its full page, more practice =====
    Works on top of renderGram (main/17-grammar-games.js); only the page of one pattern (GS != null) is changed:
