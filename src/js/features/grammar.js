@@ -87,7 +87,9 @@
   }
 
   /* ---------- words the learner has not learned yet: purple, tappable ---------- */
-  function knows(w) { try { return !window.zhKnowsWord || zhKnowsWord(w); } catch (e) { return true; } }
+  var CUR = {};   /* the grammar words the open pattern teaches (把, 如果 …): never "new", never needed beforehand */
+  function knows(w) { if (CUR[w]) return true; try { return !window.zhKnowsWord || zhKnowsWord(w); } catch (e) { return true; } }
+  function teach(g) { var o = {}; keysOf(g).concat(String(g[1][0]).match(HANS) || []).forEach(function (w) { o[w] = 1; segment(w).forEach(function (x) { o[x] = 1; }); }); return o; }
   function newWord(w) { var b = mk('button', 'gzw gnew', w); b.type = 'button'; b.lang = 'zh'; b.addEventListener('click', function (e) { e.stopPropagation(); openWord(w); }); return b; }
   /* a sentence as plain text, with the new words purple */
   function markToks(el, toks) { toks.forEach(function (t) { el.appendChild(HAN.test(t) && !knows(t) ? newWord(t) : document.createTextNode(t)); }); }
@@ -101,13 +103,14 @@
   }
   /* the latest lesson (of this level or below) that teaches a word of the pattern's examples */
   function recOf(n, g) {
-    var W = where(), best = null;
-    function look(t) { var x = W[t]; if (!x || x[0] > n) return; if (!best || x[0] > best[0] || (x[0] === best[0] && x[1] > best[1])) best = x; }
+    var W = where(), best = null, T = teach(g);
+    function look(t) { var x = W[t]; if (T[t] || !x || x[0] > n) return; if (!best || x[0] > best[0] || (x[0] === best[0] && x[1] > best[1])) best = x; }
     g[4].forEach(function (e) { parseEx(e).toks.forEach(function (t) { if (W[t]) look(t); else segment(t).forEach(look); }); });
     keysOf(g).forEach(look);
     return best;
   }
   function lessonDone(n, i) {
+    if ((typeof PASSED === 'object' && PASSED[n]) || ((PROG.exam || {})[n] || 0) >= 0.8) return true;   /* the whole level is passed */
     var p = PROG[n > 1 ? n + ':' + i : i]; if (!p) return false;
     if (p.t && p.d >= p.t) return true;
     try { var P = window.zhLessonPlan && zhLessonPlan(n, i); return !!(P && P.bites && p.b >= P.bites.length); } catch (e) { return false; }
@@ -268,7 +271,14 @@
 
   /* ---------- the practice set ---------- */
   function buildSet(n, g) {
-    var own = g[4].map(parseEx), keys = keysOf(g), B = shuffle(bank(n, g, own)), set = [];
+    /* extra sentences: only words taught by the recommended lesson (or known to the learner, or taught by this pattern) */
+    var W = where(), T = teach(g), r = recOf(n, g), lim = r && r[0] === n ? r[1] : -1;
+    function fine(t) {
+      if (!HAN.test(t) || T[t] || knows(t)) return true;
+      var x = W[t]; if (x) return x[0] < n || (x[0] === n && x[1] <= lim);
+      return t.length > 1 && segment(t).every(function (y) { return y !== t && fine(y); });
+    }
+    var own = g[4].map(parseEx), keys = keysOf(g), B = shuffle(bank(n, g, own).filter(function (e) { return e.toks.every(fine); })), set = [];
     /* extra sentences with only learned words come first */
     function unk(e) { return e.toks.filter(function (t) { return HAN.test(t) && !knows(t); }).length; }
     B.forEach(function (e) { e.u = unk(e); }); B.sort(function (a, b) { return a.u - b.u; });
@@ -365,7 +375,7 @@
       return;
     }
     if (!G[GS]) return;
-    var g = G[GS], el = gramEl, card = el.querySelector('.tcard');
+    var g = G[GS], el = gramEl, card = el.querySelector('.tcard'); CUR = teach(g);
     if (card) {
       [].forEach.call(card.querySelectorAll('.frow .gp'), function (c) { chipPy(c); });
       [].forEach.call(card.querySelectorAll('.bub, h3.sec'), annotate);
