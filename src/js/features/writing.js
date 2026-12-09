@@ -79,10 +79,12 @@
     });
   }
 
-  /* host: where to draw (default: the Writing screen); onDone(mistakes): called when used inside a lesson */
-  function pad(ch, D, host, onDone) {
-    host = host || el;
-    var N = D.m.length, k = 0, miss = 0, missHere = 0, outline = true;
+  /* host: where to draw (default: the Writing screen); onDone(mistakes): called when used inside a lesson
+     o (optional, the Finish the Character game): from = strokes already written, outline = show the outline at start,
+     onMiss() = called for every wrong stroke and every hint, noRedo = no "Again" button */
+  function pad(ch, D, host, onDone, o) {
+    host = host || el; o = o || {};
+    var N = D.m.length, k = 0, miss = 0, missHere = 0, outline = o.outline !== false, from = Math.min(o.from || 0, N - 1);
     var hd = mk('div', 'wrhd'), py = (D.p && D.p[0]) || (WORDS[ch] && WORDS[ch][1]) || '', mean = (lang === 'ru' && RU[ch]) || (WORDS[ch] && WORDS[ch][2]) || D.d || '';
     hd.append(mk('b', '', py), mk('span', '', String(mean).split(';')[0]));
     var wrap = mk('div', 'wrpad'), NS = 'http://www.w3.org/2000/svg';
@@ -101,6 +103,7 @@
       var p = document.createElementNS(NS, 'path');
       if (D.s && D.s[i]) { p.setAttribute('d', D.s[i]); p.setAttribute('fill', 'var(--ink)'); }
       else { p.setAttribute('d', med(D.m[i])); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'var(--ink)'); p.setAttribute('stroke-width', '60'); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round'); }
+      if (i >= from && from) { p.setAttribute('fill', D.s && D.s[i] ? 'var(--seal)' : 'none'); if (!(D.s && D.s[i])) p.setAttribute('stroke', 'var(--seal)'); }   /* the learner's own strokes */
       gI.appendChild(p);
     }
     function hint() {
@@ -111,16 +114,17 @@
       setTimeout(function () { if (p.parentNode) p.remove(); }, 2600);
     }
     drawOutline();
+    for (; k < from; k++) ink(k);   /* the strokes already given */
     var cv = mk('canvas'); wrap.append(svg, cv);
-    var msg = mk('div', 'wrmsg', f(t2('wr_stroke'), { a: 1, b: N }));
+    var msg = mk('div', 'wrmsg', f(t2('wr_stroke'), { a: k + 1, b: N }));
     var tools = mk('div', 'wrtools'), bO = mk('button', '', t2('wr_outline')), bH = mk('button', '', t2('wr_hint')), bR = mk('button', '', t2('wr_again'));
-    bO.setAttribute('aria-pressed', 'true'); tools.append(bO, bH, bR);
+    bO.setAttribute('aria-pressed', String(outline)); if (!from) tools.appendChild(bO); tools.appendChild(bH); if (!o.noRedo) tools.appendChild(bR);   /* in the game the full outline would give the answer away */
     bO.addEventListener('click', function () { outline = !outline; bO.setAttribute('aria-pressed', String(outline)); drawOutline(); });
-    bH.addEventListener('click', function () { hint(); });
+    bH.addEventListener('click', function () { if (o.onMiss && k < N) o.onMiss(); hint(); });   /* in the game a hint costs like a mistake */
     bR.addEventListener('click', function () { pad0(); });
     if (!onDone) { var head = mk('div', 'rvtop'); head.append(mk('span', '', (POS + 1) + ' / ' + LIST.length), mk('span', '', '')); host.appendChild(head); }
     host.append(hd, wrap, msg, tools);
-    function pad0() { host.textContent = ''; pad(ch, D, host, onDone); }
+    function pad0() { host.textContent = ''; pad(ch, D, host, onDone, o); }
 
     /* ---- drawing ---- */
     var ctx = cv.getContext('2d'), pts = null, dpr = window.devicePixelRatio || 1;
@@ -152,7 +156,7 @@
           nb.addEventListener('click', function () { POS++; step(); }); el.appendChild(nb);
         } else { msg.className = 'wrmsg'; msg.textContent = f(t2('wr_stroke'), { a: k + 1, b: N }); }
       } else {
-        miss++; missHere++; msg.className = 'wrmsg bad';
+        miss++; missHere++; msg.className = 'wrmsg bad'; if (o.onMiss) o.onMiss();
         msg.textContent = missHere >= 2 ? t2('wr_hintm') : t2('wr_try');
         if (missHere >= 2) hint();
         wrap.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 220 });
@@ -186,8 +190,8 @@
   }
   window.zhWriteFits = fits;   /* used by tests */
   /* a writing pad inside another screen (lessons): onDone(mistakes), or onDone(null) when there is no stroke data */
-  window.zhWritePad = function (host, ch, onDone) {
-    ensureDB().then(function () { var D = info(ch); if (!D || !D.m || !D.m.length) onDone(null); else pad(ch, D, host, onDone); });
+  window.zhWritePad = function (host, ch, onDone, o) {
+    ensureDB().then(function () { var D = info(ch); if (!D || !D.m || !D.m.length) onDone(null); else pad(ch, D, host, onDone, o); });
   };
   function matches(user, median) {
     var A = resample(user, 16), B = resample(median, 16), sum = 0;

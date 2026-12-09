@@ -120,12 +120,14 @@ STR.en.games = 'Games'; STR.ru.games = 'Игры'; STR.en.ttl_games = 'Games'; S
 S2('g1', 'Find the character', 'Найди иероглиф'); S2('g1d', 'You get pinyin and meaning. Pick the right character from 3 options.', 'Даны пиньинь и значение. Выберите правильный иероглиф из 3 вариантов.');
 S2('g2', 'Find the meaning', 'Найди значение'); S2('g2d', 'You get a character. Pick its pinyin and meaning from 3 options.', 'Дан иероглиф. Выберите его пиньинь и значение из 3 вариантов.');
 S2('g3', 'Build the character', 'Собери иероглиф'); S2('g3d', 'You get the keys, the pinyin and the meaning. Put every key in its correct position.', 'Даны ключи, пиньинь и значение. Поставьте каждый ключ на правильное место.');
+S2('g4', 'Finish the character', 'Допиши иероглиф'); S2('g4d', 'Part of a character is already written. Write the missing strokes in the right order. A wrong stroke or a wrong order counts as a mistake.', 'Часть иероглифа уже написана. Допишите недостающие черты в правильном порядке. Неверная черта или неверный порядок считаются ошибкой.');
+S2('gfin', 'Write the missing strokes in order', 'Допишите недостающие черты по порядку'); S2('gfin2', 'Strokes to write: %n%. A hint costs +3 s.', 'Осталось написать черт: %n%. Подсказка стоит +3 с.');
 S2('gstart', 'Start', 'Начать'); S2('gpr', 'Personal record', 'Личный рекорд'); S2('gnone', 'No record yet', 'Рекорда пока нет'); S2('gpen', 'Timer starts at Start. +3 s for every mistake.', 'Таймер запускается кнопкой «Начать». +3 с за каждую ошибку.');
 S2('gtime', 'Time', 'Время'); S2('gmist', 'Mistakes', 'Ошибки'); S2('gnew', '🏆 New personal record!', '🏆 Новый личный рекорд!'); S2('gagain', 'Play again', 'Играть снова'); S2('gback', 'Back to games', 'К играм');
 S2('gfind', 'Which character is this?', 'Какой это иероглиф?'); S2('gpick', 'Pick the pinyin and meaning', 'Выберите пиньинь и значение'); S2('gtap', 'Tap a key, then tap where it belongs', 'Нажмите на ключ, затем на место, куда он подходит'); S2('gtasks', 'tasks', 'заданий'); S2('gnoq', 'Not enough characters yet. Unlock more levels.', 'Пока мало иероглифов. Откройте больше уровней.');
 S2('glevel', 'Choose your level. Earlier levels are included.', 'Выберите уровень. Предыдущие уровни тоже включены.'); S2('gnolv', 'pick a level first', 'сначала выберите уровень');
 var gamesEl = mk('div'); gamesEl.hidden = true; document.getElementById('page').appendChild(gamesEl);
-var GT = null, GNUM = [0, 10, 10, 6];
+var GT = null, GNUM = [0, 10, 10, 6, 6], GICO = ['', '🔍', '🧠', '🧩', '✍️'];
 function fmt(ms) { var s = ms / 1000, m = Math.floor(s / 60), r = s - m * 60; return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r.toFixed(1); }
 function prOf(k, lv) { var b = lv ? (PROG.games || {})[k + '_' + lv] : null; return b != null ? fmt(b) : t2('gnone'); }
 function gpool(L) {
@@ -135,9 +137,9 @@ function gpool(L) {
 function mean1(w) { return wm(w).split(';').slice(0, 2).join(';').trim(); }
 function renderGames() {
   clearInterval(GT); GT = null; gamesEl.className = ''; gamesEl.textContent = '';
-  [1, 2, 3].forEach(function (k) {
+  [1, 2, 3, 4].forEach(function (k) {
     var b = mk('button', 'item'), bx = mk('span', 'lbox'); bx.append(mk('span', 'name', t2('g' + k)), mk('span', 'desc', GNUM[k] + ' ' + t2('gtasks')));
-    b.append(mk('span', 'licon', ['', '🔍', '🧠', '🧩'][k]), bx); b.addEventListener('click', function () { playGame(k); window.scrollTo(0, 0); }); gamesEl.appendChild(b);
+    b.append(mk('span', 'licon', GICO[k]), bx); b.addEventListener('click', function () { playGame(k); window.scrollTo(0, 0); }); gamesEl.appendChild(b);
   });
 }
 function gchoose(host, prompt, opts, ans, ok, bad) {
@@ -168,18 +170,32 @@ function buildEx(host, w, ok, bad) {
   host.append(tiles, sb); ruFill(host);
 }
 function playGame(k) {
-  clearInterval(GT); gamesEl.className = ''; gamesEl.textContent = ''; var c = mk('div', 'tcard'); c.append(mk('span', 'tem', ['', '🔍', '🧠', '🧩'][k]), mk('h3', 'sec', t2('g' + k)), mk('div', 'bub', t2('g' + k + 'd')), mk('div', 'bub', GNUM[k] + ' ' + t2('gtasks') + ' · ' + t2('gpen')), mk('p', 'qt', t2('glevel')));
+  clearInterval(GT); gamesEl.className = ''; gamesEl.textContent = ''; var c = mk('div', 'tcard'); c.append(mk('span', 'tem', GICO[k]), mk('h3', 'sec', t2('g' + k)), mk('div', 'bub', t2('g' + k + 'd')), mk('div', 'bub', GNUM[k] + ' ' + t2('gtasks') + ' · ' + t2('gpen')), mk('p', 'qt', t2('glevel')));
   var lvw = mk('div', 'opts'), pl = mk('div', 'bub'), chosen = 0, sb = mk('button', 'start', t2('gstart')); lvw.style.gridTemplateColumns = 'repeat(3,1fr)'; pl.textContent = '🏆 ' + t2('gpr') + ': ' + t2('gnolv'); sb.disabled = true;
   for (var n = 1; n <= 6; n++) (function (n) {
     var ok = !!LVW[n], b = mk('button', 'opt2'); b.appendChild(mk('span', 'ol', 'HSK ' + n)); if (!ok) { b.appendChild(mk('span', 'os', '🔒')); b.style.opacity = '.4'; b.style.filter = 'grayscale(1)'; }
     b.addEventListener('click', function () { if (!ok) { say2(lang === 'ru' ? 'Этот уровень скоро появится' : 'This level is coming soon'); return; } [].forEach.call(lvw.children, function (x) { x.classList.remove('sel'); }); b.classList.add('sel'); chosen = n; pl.textContent = '🏆 ' + t2('gpr') + ' (HSK ' + n + '): ' + prOf(k, n); sb.disabled = false; });
     lvw.appendChild(b);
   })(n);
-  c.append(lvw, pl); sb.addEventListener('click', function () { if (!chosen) return; if (k === 3) ensureDB().then(function () { begin(k, chosen); }); else begin(k, chosen); }); gamesEl.append(c, sb);
+  c.append(lvw, pl); sb.addEventListener('click', function () { if (!chosen) return; if (k === 3 || k === 4) ensureDB().then(function () { begin(k, chosen); }); else begin(k, chosen); }); gamesEl.append(c, sb);
+}
+/* Finish the character: single characters of these levels with 3+ strokes in the stroke data */
+function finPool(pool) {
+  var seen = {}, out = [];
+  pool.forEach(function (w) { for (var i = 0; i < w.length; i++) { var c = w[i], D; if (seen[c]) continue; seen[c] = 1; D = info(c); if (D && D.m && D.m.length >= 3 && D.m.length <= 16) out.push(c); } });
+  return out;
+}
+function finishEx(host, ch, ok, bad) {
+  host.textContent = '';
+  var N = info(ch).m.length, miss = Math.min(N - 1, 2 + Math.floor(Math.random() * Math.max(1, Math.ceil(N * 0.6) - 1))), from = N - miss;
+  var pq = mk('div', 'qp'), sub = mk('p', '', t2('gfin2').replace('%n%', miss)); sub.style.cssText = 'margin:4px 0 0;font-size:14px;color:var(--muted)'; pq.style.cssText = 'min-height:0;height:auto;padding:12px 14px'; pq.append(mk('p', 'qt', t2('gfin')), sub); host.appendChild(pq);
+  var box = mk('div'); box.dataset.ch = ch; host.appendChild(box);
+  window.zhWritePad(box, ch, function () { setTimeout(ok, 900); }, { from: from, outline: false, onMiss: bad, noRedo: true });
 }
 function begin(k, L) {
-  var pool = gpool(L), items = shuf(k === 3 ? pool.filter(function (w) { return w.length === 1 && parseIDS(w); }) : pool.slice()), N = Math.min(GNUM[k], items.length), qi = 0, pen = 0, t0 = Date.now();
-  gamesEl.className = 'gplay' + (k === 3 ? ' g3' : ''); gamesEl.textContent = ''; if (!N) { gamesEl.appendChild(mk('div', 'bub', t2('gnoq'))); return; } items = items.slice(0, N);
+  if (k === 4 && window.zhStrokesOK && !zhStrokesOK()) { gamesEl.className = ''; gamesEl.textContent = ''; gamesEl.appendChild(zhStrokeLock()); return; }
+  var pool = gpool(L), items = shuf(k === 3 ? pool.filter(function (w) { return w.length === 1 && parseIDS(w); }) : k === 4 ? finPool(pool) : pool.slice()), N = Math.min(GNUM[k], items.length), qi = 0, pen = 0, t0 = Date.now();
+  gamesEl.className = 'gplay' + (k === 3 ? ' g3' : k === 4 ? ' g4' : ''); gamesEl.textContent = ''; if (!N) { gamesEl.appendChild(mk('div', 'bub', t2('gnoq'))); return; } items = items.slice(0, N);
   var hdr = mk('div', 'lbar'), tmr = mk('b', '', fmt(0)), trk = mk('span', 'pbt'), fl = mk('span', 'pbf'), cnt = mk('span', 'pc'), host = mk('div'); tmr.style.minWidth = '70px'; trk.appendChild(fl); hdr.append(tmr, trk, cnt);
   var prl = mk('p', 'qt', 'HSK ' + L + ' · 🏆 ' + t2('gpr') + ': ' + prOf(k, L)); prl.style.marginTop = '8px'; gamesEl.append(hdr, prl, host);
   function el() { return Date.now() - t0 + pen * 3000; } clearInterval(GT); GT = setInterval(function () { tmr.textContent = fmt(el()); }, 100);
@@ -195,7 +211,8 @@ function begin(k, L) {
       var big = mk('div', 'exz sent', w); big.lang = 'zh'; big.style.textAlign = 'center'; prompt.append(mk('p', 'qt', t2('gpick')), big);
       var alt2 = shuf(pool.filter(function (x) { return x !== w && norm(WORDS[x][1]) !== norm(WORDS[w][1]); })).slice(0, 2);
       gchoose(host, prompt, shuf([w].concat(alt2)).map(function (x) { return { v: x, l: WORDS[x][1], s: mean1(x) }; }), w, adv, bad);
-    } else buildEx(host, w, adv, bad);
+    } else if (k === 4) finishEx(host, w, adv, bad);
+    else buildEx(host, w, adv, bad);
   }
   function finish() {
     clearInterval(GT); var tot = el(), best = (PROG.games || {})[k + '_' + L], isNew = best == null || tot < best; PROG.games = PROG.games || {}; if (isNew) PROG.games[k + '_' + L] = tot; sv2(); try { if (best != null && tot < best && window.zhStarEvent) window.zhStarEvent('game'); } catch (e) {} gamesEl.className = ''; gamesEl.textContent = '';

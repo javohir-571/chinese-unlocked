@@ -78,6 +78,36 @@
       if (p != null) box.appendChild(bar(p));
     });
   }
+  /* ---------- the words this learner knows (used by Practice and the grammar pages) ----------
+     = words ticked in Vocabulary + words met in finished lesson bites + every word of a level passed
+       (an exam of 80%+, or a level below the one chosen at the start) */
+  var KN = null, KT = 0;
+  window.zhKnown = function () {
+    if (KN && Date.now() - KT < 1500) return KN;
+    var K = {}, C = {};
+    function add(w) { if (!w || K[w]) return; K[w] = 1; for (var i = 0; i < w.length; i++) C[w[i]] = 1; }
+    var ln = {}; try { ln = (typeof learned === 'object' && learned) || JSON.parse(localStorage.getItem('zh-learned')) || {}; } catch (e) {}
+    Object.keys(ln).forEach(function (n) { (ln[n] || []).forEach(add); });
+    for (var n = 1; n <= 6; n++) {
+      var ex = (PROG.exam || {})[n] || 0;
+      if ((typeof PASSED === 'object' && PASSED[n]) || ex >= 0.8) (LVW[n] || []).forEach(add);
+      (TOPS[n] || []).forEach(function (T, i) {
+        var p = PROG[n > 1 ? n + ':' + i : i]; if (!p || !p.b) return;
+        try { var P = window.zhLessonPlan && zhLessonPlan(n, i); (P && P.bites || []).forEach(function (bt, j) { if (j < p.b) (bt.words || []).forEach(add); }); } catch (e) {}
+      });
+    }
+    KN = { w: K, c: C }; KT = Date.now(); return KN;
+  };
+  /* is this word known? An HSK word must be learned itself; another word (a name, a phrase) counts when all its characters are known */
+  var HSKW = null;
+  window.zhKnowsWord = function (w) {
+    var k = zhKnown(); if (k.w[w]) return true;
+    if (!HSKW) { HSKW = {}; for (var n = 1; n <= 6; n++) (LVW[n] || []).forEach(function (x) { HSKW[x] = 1; }); }
+    if (HSKW[w]) return false;
+    for (var i = 0; i < w.length; i++) if (!k.c[w[i]]) return false;
+    return true;
+  };
+
   var _sh = show;
   show = function (v) { _sh.apply(this, arguments); var o = document.getElementById('lpcard'); if (o && !/^hsk\d$/.test(v || '')) o.remove(); if (/^hsk\d$/.test(v || '')) setTimeout(paint, 0); };
 })();

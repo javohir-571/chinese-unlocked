@@ -19,6 +19,13 @@
   S2('gx_done', 'Practice finished: %n% of %t% right on the first try.', 'Практика окончена: %n% из %t% правильно с первого раза.');
   S2('gx_again', 'Practice again', 'Ещё раз');
   S2('gx_tap', 'Tap any Chinese word to see its full breakdown.', 'Нажмите на любое китайское слово, чтобы открыть его разбор.');
+  S2('gx_new', 'Purple words are new for you: tap one to learn it.', 'Фиолетовые слова для вас новые: нажмите, чтобы изучить.');
+  S2('gx_rec', 'Best after Lesson %l%: %t%', 'Лучше после урока %l%: %t%');
+  S2('gx_rec2', 'Best after HSK %n%, Lesson %l%: %t%', 'Лучше после HSK %n%, урок %l%: %t%');
+  S2('gx_recs', 'After Lesson %l%', 'После урока %l%');
+  S2('gx_recs2', 'After HSK %n%, Lesson %l%', 'После HSK %n%, урок %l%');
+  S2('gx_recok', 'done', 'пройден');
+  S2('gx_recno', 'not done yet', 'ещё не пройден');
   function fm(s, o) { return s.replace(/%(\w+)%/g, function (a, k) { return o[k] == null ? '' : o[k]; }); }
 
   var HAN = /[㐀-鿿]/, HANS = /[㐀-鿿]+/g;
@@ -79,6 +86,37 @@
     return out;
   }
 
+  /* ---------- words the learner has not learned yet: purple, tappable ---------- */
+  function knows(w) { try { return !window.zhKnowsWord || zhKnowsWord(w); } catch (e) { return true; } }
+  function newWord(w) { var b = mk('button', 'gzw gnew', w); b.type = 'button'; b.lang = 'zh'; b.addEventListener('click', function (e) { e.stopPropagation(); openWord(w); }); return b; }
+  /* a sentence as plain text, with the new words purple */
+  function markToks(el, toks) { toks.forEach(function (t) { el.appendChild(HAN.test(t) && !knows(t) ? newWord(t) : document.createTextNode(t)); }); }
+
+  /* ---------- which lesson teaches the words of a pattern ---------- */
+  var WHERE = null;
+  function where() {
+    if (WHERE) return WHERE; WHERE = {};
+    for (var n = 1; n <= 6; n++) (TOPS[n] || []).forEach(function (T, i) { String(T[5] || '').split(' ').forEach(function (w) { if (w && !WHERE[w]) WHERE[w] = [n, i]; }); });
+    return WHERE;
+  }
+  /* the latest lesson (of this level or below) that teaches a word of the pattern's examples */
+  function recOf(n, g) {
+    var W = where(), best = null;
+    function look(t) { var x = W[t]; if (!x || x[0] > n) return; if (!best || x[0] > best[0] || (x[0] === best[0] && x[1] > best[1])) best = x; }
+    g[4].forEach(function (e) { parseEx(e).toks.forEach(function (t) { if (W[t]) look(t); else segment(t).forEach(look); }); });
+    keysOf(g).forEach(look);
+    return best;
+  }
+  function lessonDone(n, i) {
+    var p = PROG[n > 1 ? n + ':' + i : i]; if (!p) return false;
+    if (p.t && p.d >= p.t) return true;
+    try { var P = window.zhLessonPlan && zhLessonPlan(n, i); return !!(P && P.bites && p.b >= P.bites.length); } catch (e) { return false; }
+  }
+  function recText(n, r, short) {
+    var T = TOPS[r[0]][r[1]], o = { n: r[0], l: r[1] + 1, t: lang === 'ru' ? T[2] : T[1] };
+    return fm(t2(short ? (r[0] < n ? 'gx_recs2' : 'gx_recs') : (r[0] < n ? 'gx_rec2' : 'gx_rec')), o);
+  }
+
   /* ---------- tapping a word: its character page; Back comes back here ---------- */
   var BACK = null;
   function openWord(w) {
@@ -99,6 +137,7 @@
     var r = document.createElement('ruby'); r.appendChild(document.createTextNode(w));
     var rt = document.createElement('rt'); rt.textContent = p || ''; r.appendChild(rt); b.appendChild(r);
     if (!p) b.dataset.need = w;
+    if (!knows(w)) b.classList.add('gnew');
     b.addEventListener('click', function (e) { e.stopPropagation(); openWord(w); });
     return b;
   }
@@ -122,7 +161,7 @@
   function chipPy(chip, p) {
     var b = chip.querySelector('b'); if (!b || !HAN.test(b.textContent)) return;
     var w = b.textContent, i = mk('i', 'gpy', p || dictPy(w)); if (!i.textContent) i.dataset.need = w;
-    chip.insertBefore(i, b); chip.classList.add('gtap'); chip.setAttribute('role', 'button'); chip.tabIndex = 0;
+    chip.insertBefore(i, b); chip.classList.add('gtap'); if (!knows(w)) chip.classList.add('gnew'); chip.setAttribute('role', 'button'); chip.tabIndex = 0;
     chip.addEventListener('click', function () { openWord(w); });
     chip.addEventListener('keydown', function (e) { if (e.key === 'Enter') openWord(w); });
   }
@@ -138,7 +177,15 @@
     '.gxfb{margin:12px 0 0;padding:12px 14px;border-radius:14px;font-weight:600;line-height:1.5}.gxfb.ok{background:#e7f5ec;color:#1d5e36}.gxfb.bad{background:#fbeaea;color:#8a1f1c}' +
     ':root[data-theme="dark"] .gxfb.ok{background:#1d3a28;color:#bfe8cd}:root[data-theme="dark"] .gxfb.bad{background:#3e1f1f;color:#f3c4c2}' +
     '.gxs{font-size:22px;line-height:1.5;margin:6px 0 2px}.gxs .gap{display:inline-block;min-width:2.2em;border-bottom:2px solid var(--seal);margin:0 3px}.gxpy{color:var(--muted);font-size:14px;margin-bottom:6px}' +
-    '.gxend{text-align:center}.gxend .big{font-size:44px}';
+    '.gxend{text-align:center}.gxend .big{font-size:44px}' +
+    /* new words: purple and underlined */
+    '.gzw.gnew{color:#7C3AED;border-bottom:2px solid #7C3AED;font-weight:700}.gzw.gnew rt{color:#7C3AED}.gzw.gnew:hover{background:rgba(124,58,237,.1)}' +
+    '.gp.gnew b{color:#7C3AED;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}.gp.gnew .gpy{color:#7C3AED}' +
+    ':root[data-theme="dark"] .gzw.gnew,:root[data-theme="dark"] .gzw.gnew rt,:root[data-theme="dark"] .gp.gnew b,:root[data-theme="dark"] .gp.gnew .gpy{color:#B79CFF;border-color:#B79CFF}' +
+    '.grec{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 2px 10px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:14px;font-weight:600}' +
+    '.grec em{font-style:normal;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--line);color:var(--muted)}.grec em.ok{background:#e7f5ec;color:#1d5e36}' +
+    ':root[data-theme="dark"] .grec em.ok{background:#1d3a28;color:#bfe8cd}' +
+    '.grecs{display:block;margin-top:5px;font-size:12px;font-weight:600;color:var(--muted)}.grecs.ok{color:#2F9A5C}';
   document.head.appendChild(css);
 
   /* ---------- the parts of a pattern ---------- */
@@ -222,6 +269,9 @@
   /* ---------- the practice set ---------- */
   function buildSet(n, g) {
     var own = g[4].map(parseEx), keys = keysOf(g), B = shuffle(bank(n, g, own)), set = [];
+    /* extra sentences with only learned words come first */
+    function unk(e) { return e.toks.filter(function (t) { return HAN.test(t) && !knows(t); }).length; }
+    B.forEach(function (e) { e.u = unk(e); }); B.sort(function (a, b) { return a.u - b.u; });
     own.slice(0, 3).forEach(function (e) { set.push({ t: 'order', e: e }); });
     own.slice(0, 2).forEach(function (e) { var w = wrongOrders(e, keys); if (w.length) set.push({ t: 'which', e: e, wrong: w }); });
     var fills = B.slice(0, 3); fills.forEach(function (e) { set.push({ t: 'fill', e: e }); });
@@ -276,13 +326,13 @@
       } else if (x.t === 'fill') {
         var key = e.keys.filter(function (kk) { return e.toks.indexOf(kk) >= 0; })[0], at = e.toks.indexOf(key);
         var p2 = mk('div', 'qp'), s = mk('div', 'gxs'); s.lang = 'zh';
-        e.toks.forEach(function (t, i) { if (i === at) s.appendChild(mk('span', 'gap', ' ')); else s.appendChild(document.createTextNode(t)); });
+        e.toks.forEach(function (t, i) { if (i === at) s.appendChild(mk('span', 'gap', ' ')); else markToks(s, [t]); });
         var al = alignPy(e.toks, e.py), pyl = al ? al.map(function (q, i) { return i === at ? '___' : q; }).join(' ') : '';
         p2.append(mk('p', 'qt', t2('gx_fill')), s); if (pyl) p2.appendChild(mk('div', 'gxpy', pyl)); p2.appendChild(mk('div', 'mean', mean(e)));
         var wrong = otherKeys(n, e.toks).slice(0, 3), ch = shuffle([key].concat(wrong)).map(function (w) { return { l: w, s: dictPy(w), z: true, v: w }; });
         opts(x, p2, ch, key, e.zh);
       } else {
-        var p3 = mk('div', 'qp'), s3 = mk('div', 'gxs', e.zh); s3.lang = 'zh';
+        var p3 = mk('div', 'qp'), s3 = mk('div', 'gxs'); s3.lang = 'zh'; markToks(s3, e.toks);
         p3.append(mk('p', 'qt', t2('gx_mean')), s3, mk('div', 'gxpy', e.py));
         var others = shuffle(x.pool.filter(function (o) { return o.zh !== e.zh && mean(o) && mean(o) !== mean(e); })).slice(0, 2);
         var m = shuffle([{ l: mean(e), v: 'ok' }].concat(others.map(function (o, i) { return { l: mean(o), v: 'w' + i }; })));
@@ -306,12 +356,25 @@
   var _rg = renderGram;
   renderGram = function () {
     _rg.apply(this, arguments);
-    var n = curLv, G = GRAM[n]; if (GS == null || !G || !G[GS]) return;
+    var n = curLv, G = GRAM[n]; if (!G) return;
+    if (GS == null) {   /* the list: which lesson to finish first, under every pattern */
+      [].forEach.call(gramEl.querySelectorAll(':scope > .item'), function (b, i) {
+        var r = G[i] && recOf(n, G[i]), box = b.querySelector('.lbox'); if (!r || !box) return;
+        var ok = lessonDone(r[0], r[1]); box.appendChild(mk('span', 'grecs' + (ok ? ' ok' : ''), (ok ? '✓ ' : '📘 ') + recText(n, r, true)));
+      });
+      return;
+    }
+    if (!G[GS]) return;
     var g = G[GS], el = gramEl, card = el.querySelector('.tcard');
     if (card) {
       [].forEach.call(card.querySelectorAll('.frow .gp'), function (c) { chipPy(c); });
       [].forEach.call(card.querySelectorAll('.bub, h3.sec'), annotate);
       var tip = mk('p', 'gxtap', '👆 ' + t2('gx_tap')); card.parentNode.insertBefore(tip, card.nextSibling);
+      var r = recOf(n, g);
+      if (r) {
+        var ok = lessonDone(r[0], r[1]), rc = mk('div', 'grec'); rc.append(mk('span', '', '📘 ' + recText(n, r)), mk('em', ok ? 'ok' : '', ok ? '✓ ' + t2('gx_recok') : t2('gx_recno')));
+        card.parentNode.insertBefore(rc, card.nextSibling);
+      }
     }
     var own = g[4].map(parseEx);
     [].forEach.call(el.querySelectorAll(':scope > .ex'), function (ex, i) {
@@ -319,6 +382,7 @@
       [].forEach.call(ex.querySelectorAll('.frow .gp'), function (c, j) { chipPy(c, al && al[j]); });
     });
     [].forEach.call(el.querySelectorAll(':scope > .bub'), annotate);   /* the ⚠️ note */
+    if (card && el.querySelector('.gnew')) { var tp = el.querySelector('.gxtap'); if (tp) tp.appendChild(mk('span', 'gxnew', ' ' + t2('gx_new'))); }
     /* the practice: everything after the "Practice" heading is replaced by the longer set */
     var hs = el.querySelectorAll(':scope > h3.sec'), ph = hs[hs.length - 1];
     if (ph && ph.textContent === t2('gramPrac')) {

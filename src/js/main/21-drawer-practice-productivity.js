@@ -8,7 +8,7 @@
     st_label: 'Streak', tm_s: 's', tm_m: 'min', tm_h: 'h',
     pr_sub: 'Choose what you want to practice. The questions never run out: stop whenever you like.',
     pr_hz: 'Hieroglyphs', pr_hz_d: 'Find the right character', pr_py: 'Pinyin', pr_py_d: 'Match words with their sound', pr_tn: 'Tones', pr_tn_d: 'Recognize the tone of a word', pr_tr: 'Translations', pr_tr_d: 'Words and their meanings',
-    pr_finish: 'Finish', pr_next: 'Next', pr_right: 'Correct!', pr_wrong: 'Not quite. Correct answer:', pr_done: 'Nice work!', pr_answered: 'Answered', pr_correct: 'Correct', pr_acc: 'Accuracy', pr_best: 'Best run', pr_more: 'Keep practicing', pr_other: 'Other topics', pr_few: 'Not enough words for this exercise yet.',
+    pr_finish: 'Finish', pr_next: 'Next', pr_right: 'Correct!', pr_wrong: 'Not quite. Correct answer:', pr_done: 'Nice work!', pr_answered: 'Answered', pr_correct: 'Correct', pr_acc: 'Accuracy', pr_best: 'Best run', pr_more: 'Keep practicing', pr_other: 'Other topics', pr_few: 'Not enough learned words yet. Finish a few lesson bites or tick words in Vocabulary, then come back.',
     pr_q_hz1: 'Which characters match this meaning?', pr_q_hz2: 'Which characters are read like this?', pr_q_py: 'Choose the correct pinyin', pr_q_tn1: 'What tone does this syllable have?', pr_q_tn2: 'Which tones does this word have?', pr_q_tr1: 'What does this word mean?', pr_q_tr2: 'Which word means this?',
     tn1: '1st tone · flat', tn2: '2nd tone · rising', tn3: '3rd tone · dipping', tn4: '4th tone · falling', tn5: 'Neutral · light',
     pd_streak: 'day streak', pd_ok: 'Today’s streak is reached. Come back tomorrow!', pd_no: 'Study anything today to keep your streak alive.', pd_zero: 'Study anything today to start your streak.',
@@ -21,7 +21,7 @@
     st_label: 'Серия', tm_s: 'с', tm_m: 'мин', tm_h: 'ч',
     pr_sub: 'Выберите, что хотите потренировать. Вопросы не заканчиваются: остановитесь, когда захотите.',
     pr_hz: 'Иероглифы', pr_hz_d: 'Найдите нужный иероглиф', pr_py: 'Пиньинь', pr_py_d: 'Сопоставьте слова и звучание', pr_tn: 'Тоны', pr_tn_d: 'Определите тон слова', pr_tr: 'Переводы', pr_tr_d: 'Слова и их значения',
-    pr_finish: 'Закончить', pr_next: 'Дальше', pr_right: 'Верно!', pr_wrong: 'Не совсем. Правильный ответ:', pr_done: 'Отличная работа!', pr_answered: 'Ответов', pr_correct: 'Верно', pr_acc: 'Точность', pr_best: 'Лучшая серия', pr_more: 'Продолжить', pr_other: 'Другие темы', pr_few: 'Пока недостаточно слов для этого упражнения.',
+    pr_finish: 'Закончить', pr_next: 'Дальше', pr_right: 'Верно!', pr_wrong: 'Не совсем. Правильный ответ:', pr_done: 'Отличная работа!', pr_answered: 'Ответов', pr_correct: 'Верно', pr_acc: 'Точность', pr_best: 'Лучшая серия', pr_more: 'Продолжить', pr_other: 'Другие темы', pr_few: 'Пока мало выученных слов. Пройдите несколько частей урока или отметьте слова в словаре и возвращайтесь.',
     pr_q_hz1: 'Какие иероглифы подходят к этому значению?', pr_q_hz2: 'Какие иероглифы читаются так?', pr_q_py: 'Выберите правильный пиньинь', pr_q_tn1: 'Какой тон у этого слога?', pr_q_tn2: 'Какие тоны у этого слова?', pr_q_tr1: 'Что означает это слово?', pr_q_tr2: 'Какое слово означает это?',
     tn1: '1-й тон · ровный', tn2: '2-й тон · восходящий', tn3: '3-й тон · нисх.-восх.', tn4: '4-й тон · нисходящий', tn5: 'Нейтральный · лёгкий',
     pd_streak: 'дней подряд', pd_ok: 'Серия на сегодня выполнена. Приходите завтра!', pd_no: 'Позанимайтесь сегодня, чтобы сохранить серию.', pd_zero: 'Позанимайтесь сегодня, чтобы начать серию.',
@@ -141,8 +141,9 @@
   function mean1(w) { return wm(w).split(/[;；]/)[0].trim(); }
   function toneOK(w) { var tk = pyTok(WORDS[w][1]); if (!tk) return false; var s = sylOf(tk); return s.length === w.length && s.length <= 3 && pyBuild(tk) === WORDS[w][1]; }
   function prPool(mode) {
-    var lv = Math.max(1, Math.min(6, +((loadProfile() || {}).level) || 1)), seen = {}, out = [];
-    for (var n = 1; n <= lv; n++) (LVW[n] || []).forEach(function (w) { if (!seen[w] && WORDS[w] && CLEAN.test(WORDS[w][1])) { seen[w] = 1; out.push(w); } });
+    /* only words the learner has learned: ticked in Vocabulary, met in finished lesson bites, or from a passed level */
+    var K = window.zhKnown ? zhKnown().w : null, seen = {}, out = [];
+    for (var n = 1; n <= 6; n++) (LVW[n] || []).forEach(function (w) { if (!seen[w] && WORDS[w] && (!K || K[w]) && CLEAN.test(WORDS[w][1])) { seen[w] = 1; out.push(w); } });
     if (mode === 'tn') out = out.filter(toneOK);
     else if (mode === 'py') out = out.filter(function (w) { var tk = pyTok(WORDS[w][1]); return tk && pyBuild(tk) === WORDS[w][1]; });
     return out;
@@ -233,7 +234,7 @@
   }
   function prStart(mode) {
     var pool = prPool(mode);
-    if (pool.length < 8) { var n = mk('p', 'explain mute', tr('pr_few')); pracEl.appendChild(n); return; }
+    if (pool.length < 8) { var o0 = pracEl.querySelector('.explain.mute'); if (o0) o0.remove(); var n = mk('p', 'explain mute', tr('pr_few')); pracEl.appendChild(n); return; }
     PR = { mode: mode, pool: pool, asked: 0, ok: 0, run: 0, best: 0, token: 0, locked: false, last: null };
     window.scrollTo(0, 0); prAsk();
   }
