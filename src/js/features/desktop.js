@@ -38,7 +38,7 @@
     /* top bar and page width */
     '.topbar{left:var(--side);padding-left:32px!important;padding-right:32px!important}' +
     'main{max-width:1160px!important;padding:84px 40px 56px!important}' +
-    '.toast{left:calc(50% + var(--side) / 2);bottom:28px}' +
+    '.toast{left:calc(50% + var(--side) / 2);top:20px}' +
     /* home: two columns */
     '#menu:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);column-gap:36px;align-items:start;position:relative}' +
     '#menu>*{grid-column:1;min-width:0}#menu>.menu{grid-column:2;grid-row:1/span 40;margin-top:8px}' +

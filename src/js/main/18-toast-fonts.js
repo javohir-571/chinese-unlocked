@@ -5,8 +5,8 @@ S2('aiNA', 'Lao Shi is not available here. Open the app through its claude.ai li
 var _tt = null;
 function toast(msg) {
   var el = document.getElementById('toast'); el.textContent = msg; el.hidden = false; clearTimeout(_tt); if (el._a) el._a.cancel();
-  el._a = motion(el, [{ opacity: 0, transform: 'translateX(-50%) translateY(28px) scale(.9)' }, { opacity: 1, transform: 'translateX(-50%) translateY(0) scale(1)' }], { duration: 520, easing: 'cubic-bezier(.34,1.56,.64,1)' });
-  _tt = setTimeout(function () { var a = motion(el, [{ opacity: 1, transform: 'translateX(-50%) translateY(0) scale(1)' }, { opacity: 0, transform: 'translateX(-50%) translateY(14px) scale(.96)' }], { duration: 320, easing: 'ease-in' }); if (a) a.onfinish = function () { el.hidden = true; }; else el.hidden = true; }, 2600);
+  el._a = motion(el, [{ opacity: 0, transform: 'translateX(-50%) translateY(-28px) scale(.9)' }, { opacity: 1, transform: 'translateX(-50%) translateY(0) scale(1)' }], { duration: 520, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+  _tt = setTimeout(function () { var a = motion(el, [{ opacity: 1, transform: 'translateX(-50%) translateY(0) scale(1)' }, { opacity: 0, transform: 'translateX(-50%) translateY(-14px) scale(.96)' }], { duration: 320, easing: 'ease-in' }); if (a) a.onfinish = function () { el.hidden = true; }; else el.hidden = true; }, 2600);
 }
 var _setHz = setHz;
 setHz = function (v) { _setHz(v); [].forEach.call(document.querySelectorAll('.fopt'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.hz === v)); }); };
