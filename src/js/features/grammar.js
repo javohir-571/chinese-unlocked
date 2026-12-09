@@ -20,12 +20,6 @@
   S2('gx_again', 'Practice again', 'Ещё раз');
   S2('gx_tap', 'Tap any Chinese word to see its full breakdown.', 'Нажмите на любое китайское слово, чтобы открыть его разбор.');
   S2('gx_new', 'Purple words are new for you: tap one to learn it.', 'Фиолетовые слова для вас новые: нажмите, чтобы изучить.');
-  S2('gx_rec', 'Best after Lesson %l%: %t%', 'Лучше после урока %l%: %t%');
-  S2('gx_rec2', 'Best after HSK %n%, Lesson %l%: %t%', 'Лучше после HSK %n%, урок %l%: %t%');
-  S2('gx_recs', 'After Lesson %l%', 'После урока %l%');
-  S2('gx_recs2', 'After HSK %n%, Lesson %l%', 'После HSK %n%, урок %l%');
-  S2('gx_recok', 'done', 'пройден');
-  S2('gx_recno', 'not done yet', 'ещё не пройден');
   function fm(s, o) { return s.replace(/%(\w+)%/g, function (a, k) { return o[k] == null ? '' : o[k]; }); }
 
   var HAN = /[㐀-鿿]/, HANS = /[㐀-鿿]+/g;
@@ -109,16 +103,6 @@
     keysOf(g).forEach(look);
     return best;
   }
-  function lessonDone(n, i) {
-    if ((typeof PASSED === 'object' && PASSED[n]) || ((PROG.exam || {})[n] || 0) >= 0.8) return true;   /* the whole level is passed */
-    var p = PROG[n > 1 ? n + ':' + i : i]; if (!p) return false;
-    if (p.t && p.d >= p.t) return true;
-    try { var P = window.zhLessonPlan && zhLessonPlan(n, i); return !!(P && P.bites && p.b >= P.bites.length); } catch (e) { return false; }
-  }
-  function recText(n, r, short) {
-    var T = TOPS[r[0]][r[1]], o = { n: r[0], l: r[1] + 1, t: lang === 'ru' ? T[2] : T[1] };
-    return fm(t2(short ? (r[0] < n ? 'gx_recs2' : 'gx_recs') : (r[0] < n ? 'gx_rec2' : 'gx_rec')), o);
-  }
 
   /* ---------- tapping a word: its character page; Back comes back here ---------- */
   var BACK = null;
@@ -185,10 +169,7 @@
     '.gzw.gnew{color:#7C3AED;border-bottom:2px solid #7C3AED;font-weight:700}.gzw.gnew rt{color:#7C3AED}.gzw.gnew:hover{background:rgba(124,58,237,.1)}' +
     '.gp.gnew b{color:#7C3AED;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}.gp.gnew .gpy{color:#7C3AED}' +
     ':root[data-theme="dark"] .gzw.gnew,:root[data-theme="dark"] .gzw.gnew rt,:root[data-theme="dark"] .gp.gnew b,:root[data-theme="dark"] .gp.gnew .gpy{color:#B79CFF;border-color:#B79CFF}' +
-    '.grec{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 2px 10px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:14px;font-weight:600}' +
-    '.grec em{font-style:normal;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--line);color:var(--muted)}.grec em.ok{background:#e7f5ec;color:#1d5e36}' +
-    ':root[data-theme="dark"] .grec em.ok{background:#1d3a28;color:#bfe8cd}' +
-    '.grecs{display:block;margin-top:5px;font-size:12px;font-weight:600;color:var(--muted)}.grecs.ok{color:#2F9A5C}';
+    '';
   document.head.appendChild(css);
 
   /* ---------- the parts of a pattern ---------- */
@@ -367,24 +348,12 @@
   renderGram = function () {
     _rg.apply(this, arguments);
     var n = curLv, G = GRAM[n]; if (!G) return;
-    if (GS == null) {   /* the list: which lesson to finish first, under every pattern */
-      [].forEach.call(gramEl.querySelectorAll(':scope > .item'), function (b, i) {
-        var r = G[i] && recOf(n, G[i]), box = b.querySelector('.lbox'); if (!r || !box) return;
-        var ok = lessonDone(r[0], r[1]); box.appendChild(mk('span', 'grecs' + (ok ? ' ok' : ''), (ok ? '✓ ' : '📘 ') + recText(n, r, true)));
-      });
-      return;
-    }
-    if (!G[GS]) return;
+    if (GS == null || !G[GS]) return;
     var g = G[GS], el = gramEl, card = el.querySelector('.tcard'); CUR = teach(g);
     if (card) {
       [].forEach.call(card.querySelectorAll('.frow .gp'), function (c) { chipPy(c); });
       [].forEach.call(card.querySelectorAll('.bub, h3.sec'), annotate);
       var tip = mk('p', 'gxtap', '👆 ' + t2('gx_tap')); card.parentNode.insertBefore(tip, card.nextSibling);
-      var r = recOf(n, g);
-      if (r) {
-        var ok = lessonDone(r[0], r[1]), rc = mk('div', 'grec'); rc.append(mk('span', '', '📘 ' + recText(n, r)), mk('em', ok ? 'ok' : '', ok ? '✓ ' + t2('gx_recok') : t2('gx_recno')));
-        card.parentNode.insertBefore(rc, card.nextSibling);
-      }
     }
     var own = g[4].map(parseEx);
     [].forEach.call(el.querySelectorAll(':scope > .ex'), function (ex, i) {

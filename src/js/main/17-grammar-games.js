@@ -127,14 +127,23 @@ S2('gtime', 'Time', 'Время'); S2('gmist', 'Mistakes', 'Ошибки'); S2('
 S2('gfind', 'Which character is this?', 'Какой это иероглиф?'); S2('gpick', 'Pick the pinyin and meaning', 'Выберите пиньинь и значение'); S2('gtap', 'Tap a key, then tap where it belongs', 'Нажмите на ключ, затем на место, куда он подходит'); S2('gtasks', 'tasks', 'заданий'); S2('gnoq', 'Not enough learned words yet. Finish a few lesson bites or tick words in Vocabulary, then come back.', 'Пока мало выученных слов. Пройдите несколько частей урока или отметьте слова в словаре и возвращайтесь.');
 S2('glevel', 'Choose your level. Earlier levels are included.', 'Выберите уровень. Предыдущие уровни тоже включены.'); S2('gnolv', 'pick a level first', 'сначала выберите уровень');
 var gamesEl = mk('div'); gamesEl.hidden = true; document.getElementById('page').appendChild(gamesEl);
-var GT = null, GNUM = [0, 10, 10, 6, 6], GICO = ['', '🔍', '🧠', '🧩', '✍️'];
+var GT = null, GNUM = [0, 10, 10, 6, 12], GICO = ['', '🔍', '🧠', '🧩', '✍️'];
 function fmt(ms) { var s = ms / 1000, m = Math.floor(s / 60), r = s - m * 60; return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r.toFixed(1); }
 function prOf(k, lv) { var b = lv ? (PROG.games || {})[k + '_' + lv] : null; return b != null ? fmt(b) : t2('gnone'); }
 function gpool(L) {
   var lv = [1, 2, 3, 4, 5, 6].filter(function (n) { return LVW[n] && n <= L; }); var seen = {}, out = [];
-  /* only words the learner has learned (you cannot write or recognise a word you have not met) */
-  var K = window.zhKnown ? zhKnown().w : null;
-  lv.forEach(function (n) { LVW[n].forEach(function (w) { if (WORDS[w] && !seen[w] && (!K || K[w])) { seen[w] = 1; out.push(w); } }); }); return out;
+  /* only words ticked in Vocabulary (you cannot write or recognise a word you have not learned) */
+  lv.forEach(function (n) { ((typeof learned === 'object' && learned[n]) || []).forEach(function (w) { if (WORDS[w] && !seen[w]) { seen[w] = 1; out.push(w); } }); }); return out;
+}
+/* too few ticked words: add easy HSK 1 words (from the first lessons) until there are enough for the game */
+function gtop(pool, pick, min) {
+  var have = pick(pool).length; if (have >= min) return pool;
+  var seen = {}, easy = []; pool.forEach(function (w) { seen[w] = 1; });
+  (TOPS[1] || []).slice(0, 8).forEach(function (T) { shuf(String(T[5] || '').split(' ')).forEach(function (w) { if (w && WORDS[w] && !seen[w]) { seen[w] = 1; easy.push(w); } }); });
+  (LVW[1] || []).forEach(function (w) { if (WORDS[w] && !seen[w]) { seen[w] = 1; easy.push(w); } });
+  var out = pool.slice();
+  for (var i = 0; i < easy.length && pick(out).length < min; i++) out.push(easy[i]);
+  return out;
 }
 function mean1(w) { return wm(w).split(';').slice(0, 2).join(';').trim(); }
 function renderGames() {
@@ -196,7 +205,8 @@ function finishEx(host, ch, ok, bad) {
 }
 function begin(k, L) {
   if (k === 4 && window.zhStrokesOK && !zhStrokesOK()) { gamesEl.className = ''; gamesEl.textContent = ''; gamesEl.appendChild(zhStrokeLock()); return; }
-  var pool = gpool(L), items = shuf(k === 3 ? pool.filter(function (w) { return w.length === 1 && parseIDS(w); }) : k === 4 ? finPool(pool) : pool.slice()), N = (k === 1 || k === 2) && pool.length < 4 ? 0 : Math.min(GNUM[k], items.length), qi = 0, pen = 0, t0 = Date.now();
+  function pick(p) { return k === 3 ? p.filter(function (w) { return w.length === 1 && parseIDS(w); }) : k === 4 ? finPool(p) : p; }
+  var pool = gtop(gpool(L), pick, Math.max(GNUM[k], 8)), items = shuf(pick(pool).slice()), N = Math.min(GNUM[k], items.length), qi = 0, pen = 0, t0 = Date.now();
   gamesEl.className = 'gplay' + (k === 3 ? ' g3' : k === 4 ? ' g4' : ''); gamesEl.textContent = ''; if (!N) { gamesEl.appendChild(mk('div', 'bub', t2('gnoq'))); return; } items = items.slice(0, N);
   var hdr = mk('div', 'lbar'), tmr = mk('b', '', fmt(0)), trk = mk('span', 'pbt'), fl = mk('span', 'pbf'), cnt = mk('span', 'pc'), host = mk('div'); tmr.style.minWidth = '70px'; trk.appendChild(fl); hdr.append(tmr, trk, cnt);
   var prl = mk('p', 'qt', 'HSK ' + L + ' · 🏆 ' + t2('gpr') + ': ' + prOf(k, L)); prl.style.marginTop = '8px'; gamesEl.append(hdr, prl, host);
