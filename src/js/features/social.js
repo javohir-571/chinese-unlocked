@@ -2,7 +2,6 @@
 (function () {
   var IG = 'https://www.instagram.com/chinese_unlocked/';
   S2('ig_t', 'Follow us on Instagram', 'Подписывайтесь в Instagram');
-  S2('ig_d', 'Tips, new words and app news', 'Советы, новые слова и новости приложения');
   S2('ig_m', 'Instagram', 'Instagram');
 
   var css = document.createElement('style');
@@ -21,7 +20,7 @@
   /* Settings */
   var set = document.getElementById('settings');
   var ig = mk('button', 'set igrow'); ig.type = 'button';
-  ig.innerHTML = '<span class="igl"><span class="igico">' + CAM + '</span><span><b class="setl"></b><span class="igh">@chinese_unlocked</span><small></small></span></span><span class="iga">↗</span>';
+  ig.innerHTML = '<span class="igl"><span class="igico">' + CAM + '</span><span><b class="setl"></b><span class="igh">@chinese_unlocked</span></span></span><span class="iga">↗</span>';
   ig.addEventListener('click', openIG);
   if (set) set.appendChild(ig);
 
@@ -38,7 +37,7 @@
   }
 
   function paint() {
-    ig.querySelector('.setl').textContent = t2('ig_t'); ig.querySelector('small').textContent = t2('ig_d');
+    ig.querySelector('.setl').textContent = t2('ig_t');
     if (dm) dm.lastChild.textContent = t2('ig_m');
   }
   var _shSo = show; show = function (v) { _shSo(v); if (v === 'settings') paint(); };
