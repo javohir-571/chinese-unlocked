@@ -775,7 +775,11 @@
   window.__zhSignIn = openPrivacy;
   window.__zhSignOut = signOut;
   window.__zhGoogleBtn = googleBtn;
+  var sawOut = false;
   F.onAuthStateChanged(auth, function (u) {
+    /* signed out -> signed in while the app is open = a real sign-in (a reopened app that was already signed in is not) */
+    if (u && !user && sawOut) { try { sessionStorage.setItem('zh-justin', '1'); } catch (e) {} }
+    if (!u) sawOut = true;
     user = u || null; authKnown = true;
     paint();
     if (user) begin();

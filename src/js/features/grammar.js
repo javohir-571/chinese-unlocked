@@ -104,6 +104,9 @@
     return best;
   }
 
+  /* for the lessons path (coursepath.js): the lesson of this level after which pattern gi fits (-1 = before any) */
+  window.zhGramSlot = function (n, gi) { try { var r = recOf(n, GRAM[n][gi]); return r && r[0] === n ? r[1] : -1; } catch (e) { return -1; } };
+
   /* ---------- tapping a word: its character page; Back comes back here ---------- */
   var BACK = null;
   function openWord(w) {
@@ -336,8 +339,9 @@
       var G = GRAM[n], last = gi >= G.length - 1, c = mk('div', 'tcard gxend');
       c.append(mk('div', 'big', firstTry >= set.length - 1 ? '🏆' : '💪'), mk('div', 'bub', fm(t2('gx_done'), { n: firstTry, t: set.length })));
       var again = mk('button', 'start ghost', t2('gx_again')); again.addEventListener('click', function () { practice(host, n, gi); });
-      var nb = mk('button', 'start', last ? t2('toList') : t2('nextPt'));
-      nb.addEventListener('click', function () { GS = last ? null : gi + 1; renderGram(); window.scrollTo(0, 0); });
+      var cp = window.zhCoursePath && zhCoursePath.from();   /* opened from the lessons path: go back to it */
+      var nb = mk('button', 'start', cp ? t2('cp_cont') : last ? t2('toList') : t2('nextPt'));
+      nb.addEventListener('click', function () { if (cp) { zhCoursePath.back(); return; } GS = last ? null : gi + 1; renderGram(); window.scrollTo(0, 0); });
       host.append(c, nb, again);
     }
     step();

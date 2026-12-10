@@ -10,6 +10,7 @@
   S2('hm_start', 'Start learning', 'Начать обучение');
   S2('hm_intro', 'Introduction: how Chinese works', 'Введение: как устроен китайский');
   S2('hm_lesson', 'HSK %l% · Lesson %n%: %t%', 'HSK %l% · Урок %n%: %t%');
+  S2('hm_gram', 'HSK %l% · Grammar: %t%', 'HSK %l% · Грамматика: %t%');
   S2('hm_exam', 'HSK %l% · Final exam', 'HSK %l% · Итоговый экзамен');
   S2('hm_prac', 'Practice', 'Практика');
   function f(s, o) { return s.replace(/%(\w+)%/g, function (_, k) { return o[k] != null ? o[k] : ''; }); }
@@ -45,6 +46,12 @@
   function nextStep() {
     if (!PROG.intro) return { intro: true };
     var lv = level(), T = TOPS[lv] || [];
+    if (window.zhCoursePath && T.length) {   /* the lessons path order: lessons and grammar */
+      var x = zhCoursePath.next(lv);
+      if (!x) return { lv: lv, exam: true };
+      if (x.k === 'g') return { lv: lv, g: x.i, G: (GRAM[lv] || [])[x.i] };
+      return { lv: lv, i: x.i, T: T[x.i], first: lv === 1 && x.i === 0 };
+    }
     for (var i = 0; i < T.length; i++) if (!done(lv, i)) return { lv: lv, i: i, T: T[i], first: lv === 1 && i === 0 };
     return { lv: lv, exam: true };
   }
@@ -53,13 +60,15 @@
     var n = nextStep();
     if (n.intro) { show('intro'); return; }
     show('hsk' + n.lv);   /* the level's lesson list comes first, so Back leads there */
-    if (!n.exam) setTimeout(function () { show('topic:' + n.i); }, 0);
+    if (n.g != null) setTimeout(function () { show('lessons'); zhCoursePath.openG(n.g); }, 0);
+    else if (!n.exam) setTimeout(function () { show('topic:' + n.i); }, 0);
   });
   function paintGo() {
     var m = $('menu'), g = m && m.querySelector('.greet'); if (!g) return;
     var n = nextStep(), ru = lang === 'ru', sub;
     if (n.intro) sub = t2('hm_intro');
     else if (n.exam) sub = f(t2('hm_exam'), { l: n.lv });
+    else if (n.g != null) sub = f(t2('hm_gram'), { l: n.lv, t: n.G ? L2(n.G[1]) : '' });
     else sub = f(t2('hm_lesson'), { l: n.lv, n: n.i + 1, t: (n.T && n.T[ru ? 2 : 1]) || '' });
     go.innerHTML = '<span class="pl">▶</span><span class="tx"><b></b><small></small></span>';
     go.querySelector('b').textContent = t2(n.intro && !PROG.intro && !Object.keys(PROG).length ? 'hm_start' : 'hm_go');

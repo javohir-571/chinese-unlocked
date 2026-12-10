@@ -118,7 +118,7 @@ async function push(env, row, msg) {
     const body = await encrypt(row.p256dh, row.auth, JSON.stringify(msg));
     const r = await fetch(row.endpoint, {
       method: 'POST', body,
-      headers: { Authorization: await vapidHeader(env, row.endpoint), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '86400', Urgency: 'normal' },
+      headers: { Authorization: await vapidHeader(env, row.endpoint), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '86400', Urgency: msg.hi ? 'high' : 'normal' },   /* high = delivered at once even when the phone sleeps */
     });
     if (r.status === 404 || r.status === 410) await env.DB.prepare('DELETE FROM subs WHERE endpoint = ?').bind(row.endpoint).run();
     return r.status;
@@ -145,6 +145,15 @@ function localNow(tz) {
   if (!f) { try { f = fmts[tz] = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }); } catch (e) { f = fmts[tz] = fmts.UTC || (fmts.UTC = new Intl.DateTimeFormat('en-CA', { timeZone: 'UTC', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' })); } }
   const p = {}; for (const x of f.formatToParts(new Date())) p[x.type] = x.value;
   return { day: p.year + '-' + p.month + '-' + p.day, hour: +p.hour % 24 };
+}
+
+/* a short record of owner alerts (kind, who, what the push service answered), so a missing alert can be traced; last 300 kept */
+async function note(env, kind, uid, st) {
+  try {
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS log (ts INTEGER, kind TEXT, uid TEXT, st TEXT)').run();
+    await env.DB.prepare('INSERT INTO log (ts, kind, uid, st) VALUES (?, ?, ?, ?)').bind(Date.now(), kind, uid, (st || []).join(',')).run();
+    await env.DB.prepare('DELETE FROM log WHERE rowid NOT IN (SELECT rowid FROM log ORDER BY ts DESC LIMIT 300)').run();
+  } catch (e) { console.log('note', String(e)); }
 }
 
 /* ---------- the calls the app makes ---------- */
@@ -191,7 +200,7 @@ async function handle(path, q, env) {
     if (!c || c.uid !== to) return { ok: false, err: 'code' };
     if (await limited(env, 'f:' + me.uid + ':' + to, 1, 12 * 3600) || await limited(env, 'fs:' + me.uid, 30, 24 * 3600)) return { ok: true, sent: 0 };
     const name = String(q.name || me.name || '').slice(0, 40);
-    const r = await pushToUid(env, to, row => Object.assign(text('friend', row.lang, name), { u: '?go=friends', tag: 'friend-' + me.uid }));
+    const r = await pushToUid(env, to, row => Object.assign(text('friend', row.lang, name), { hi: 1, u: '?go=friends', tag: 'friend-' + me.uid }));
     return { ok: true, sent: r.length };
   }
   if (path === '/joined') {   /* my account was just made: tell the owner */
@@ -203,17 +212,19 @@ async function handle(path, q, env) {
     await env.DB.prepare('INSERT INTO users (uid, joined) VALUES (?, 1) ON CONFLICT(uid) DO UPDATE SET joined = 1').bind(me.uid).run();
     const name = String(u.name || me.name || '').slice(0, 40);
     const rows = (await env.DB.prepare('SELECT * FROM subs WHERE owner = 1').all()).results || [];
-    await Promise.all(rows.map(r => push(env, r, Object.assign(text('joined', r.lang, name), { tag: 'joined-' + me.uid }))));
+    const st = await Promise.all(rows.map(r => push(env, r, Object.assign(text('joined', r.lang, name), { hi: 1, tag: 'joined-' + me.uid }))));
+    await note(env, 'joined', me.uid, st);
     return { ok: true, sent: rows.length };
   }
   if (path === '/signin' || path === '/signout') {   /* a learner signed in / out: tell the owner */
     const kind = path.slice(1);
-    if (await limited(env, kind + ':' + me.uid, 6, 3600)) return { ok: true, sent: 0 };
+    if (await limited(env, kind + ':' + me.uid, 6, 3600)) { await note(env, kind, me.uid, ['limit']); return { ok: true, sent: 0 }; }
     const u = await fsGet(env, q.token, 'users/' + me.uid);
     if (!u) return { ok: false };
     const name = String(u.name || me.name || u.email || '').slice(0, 40);
     const rows = (await env.DB.prepare('SELECT * FROM subs WHERE owner = 1').all()).results || [];
-    await Promise.all(rows.map(r => push(env, r, Object.assign(text(kind, r.lang, name), { tag: kind + '-' + me.uid + '-' + Date.now() }))));
+    const st = await Promise.all(rows.map(r => push(env, r, Object.assign(text(kind, r.lang, name), { hi: 1, tag: kind + '-' + me.uid + '-' + Date.now() }))));
+    await note(env, kind, me.uid, st);
     return { ok: true, sent: rows.length };
   }
   return { ok: false, err: 'path' };
