@@ -166,6 +166,8 @@
   window.__zhPush = {
     enable: enable, disable: disable, sync: sync,
     friend: function (to, code) { if (!to || !code) return; call('/friend', { to: to, code: code, name: (C.name && C.name()) || '' }).catch(function (e) { console.warn('push friend', e); }); },
+    signin: function () { return call('/signin', {}, true).catch(function (e) { console.warn('push signin', e); return null; }); },
+    signout: function () { return call('/signout', {}, true).catch(function (e) { console.warn('push signout', e); return null; }); },
     joined: function () { return call('/joined', {}, true).catch(function (e) { console.warn('push joined', e); return null; }); }
   };
 })();

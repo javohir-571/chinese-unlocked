@@ -247,6 +247,12 @@
   /* new account (first 3 days): the owner gets one phone notification (push.js). Tried on every start until the server
      confirms; the server checks the account's age and never sends twice. */
   var createdMs = 0;
+  /* the learner just signed in with the button (not a page reload): the owner gets a phone notification; brand-new accounts get "new learner" instead */
+  function tellSignIn() {
+    var j = null; try { j = sessionStorage.getItem('zh-justin'); } catch (e) {}   /* kept over the reload that may follow the first sync */
+    if (!j || !user) return; try { sessionStorage.removeItem('zh-justin'); } catch (e) {}
+    try { if (Date.now() - createdMs > 10 * 60e3 && window.__zhPush) __zhPush.signin(); } catch (e) {}
+  }
   function tellJoined() {
     try {
       if (!user || cloudStatus === 'owner' || Date.now() - createdMs > 3 * 864e5 || getLS('zh-joined') === user.uid || !window.__zhPush) return;
@@ -289,7 +295,7 @@
       }
       setTimeout(function () { try { sessionStorage.removeItem('zh-cloud-rl'); } catch (e) {} }, 8000);
       ready = true; lastSnap = '';
-      tellJoined(); ownerNews();
+      tellJoined(); tellSignIn(); ownerNews();
       return upload().then(function () { return saveSummary(false).catch(function () {}); });
     }).then(function () {
       if (!timer) timer = setInterval(upload, 15000);
@@ -306,7 +312,7 @@
   /* ---------- sign in / out ---------- */
   function signIn() {
     var prov = new F.GoogleAuthProvider();
-    F.signInWithPopup(auth, prov).catch(function (e) {
+    F.signInWithPopup(auth, prov).then(function () { try { sessionStorage.setItem('zh-justin', '1'); } catch (e) {} if (ready) tellSignIn(); }).catch(function (e) {
       console.warn('sign-in', e);
       var code = (e && e.code) || '';
       if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') { /* user cancelled */ }
@@ -318,7 +324,8 @@
     return upload().catch(function () {}).then(function () {
       if (timer) { clearInterval(timer); timer = null; }
       started = false; ready = false;
-      return F.setDoc(userRef(), { stats: { out: true }, lastActive: F.serverTimestamp() }, { merge: true }).catch(function () {});
+      return F.setDoc(userRef(), { stats: { out: true }, lastActive: F.serverTimestamp() }, { merge: true }).catch(function () {})
+        .then(function () { return window.__zhPush ? __zhPush.signout() : null; });   /* the owner gets a phone notification (needs the sign-in, so before signing out) */
     }).then(function () {
       if (getLS('zh-cloud-adm') === '1') { ADM_OK = false; ROLE = 'admin'; CLOUD_ROLE = 'student'; cloudStatus = 'student'; setLS('zh-cloud-adm', '0'); sv2(); }
       return F.signOut(auth);

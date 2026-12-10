@@ -27,6 +27,8 @@ function concat(...a) { const o = new Uint8Array(a.reduce((n, x) => n + x.length
 const TXT = {
   friend: [['👥 Friend request', '%n% wants to be your friend'], ['👥 Заявка в друзья', '%n% хочет добавить вас в друзья']],
   joined: [['🎉 New learner', '%n% just joined Chinese Unlocked'], ['🎉 Новый ученик', '%n% теперь учится в Chinese Unlocked']],
+  signin: [['🔑 Signed in', '%n% signed in to Chinese Unlocked'], ['🔑 Вход в аккаунт', '%n% вошёл в Chinese Unlocked']],
+  signout: [['🚪 Signed out', '%n% signed out of Chinese Unlocked'], ['🚪 Выход из аккаунта', '%n% вышел из Chinese Unlocked']],
   test: [['🔔 Test notification', 'Notifications work on this device.'], ['🔔 Проверка уведомлений', 'Уведомления на этом устройстве работают.']],
   hello: [['🔔 Notifications are on', 'You will get reminders and friend requests here.'], ['🔔 Уведомления включены', 'Сюда будут приходить напоминания и заявки в друзья.']],
   remind: [
@@ -202,6 +204,16 @@ async function handle(path, q, env) {
     const name = String(u.name || me.name || '').slice(0, 40);
     const rows = (await env.DB.prepare('SELECT * FROM subs WHERE owner = 1').all()).results || [];
     await Promise.all(rows.map(r => push(env, r, Object.assign(text('joined', r.lang, name), { tag: 'joined-' + me.uid }))));
+    return { ok: true, sent: rows.length };
+  }
+  if (path === '/signin' || path === '/signout') {   /* a learner signed in / out: tell the owner */
+    const kind = path.slice(1);
+    if (await limited(env, kind + ':' + me.uid, 6, 3600)) return { ok: true, sent: 0 };
+    const u = await fsGet(env, q.token, 'users/' + me.uid);
+    if (!u) return { ok: false };
+    const name = String(u.name || me.name || u.email || '').slice(0, 40);
+    const rows = (await env.DB.prepare('SELECT * FROM subs WHERE owner = 1').all()).results || [];
+    await Promise.all(rows.map(r => push(env, r, Object.assign(text(kind, r.lang, name), { tag: kind + '-' + me.uid + '-' + Date.now() }))));
     return { ok: true, sent: rows.length };
   }
   return { ok: false, err: 'path' };
