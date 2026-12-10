@@ -198,6 +198,7 @@
     DEFS.forEach(function (a) { if (!AS.got[a.id] && a.cur() >= a.target) { AS.got[a.id] = Date.now(); fresh.push(a); } });
     if (!fresh.length) return;
     saveAch();
+    if (window.__zhCelebrate) { try { __zhCelebrate(fresh); } catch (e) {} } else
     try { toast('🏆 ' + (fresh.length === 1 ? tr('a_new') + ': ' + fresh[0].t[RU_() ? 1 : 0] : fresh.length + ' ' + tr('a_new_n'))); } catch (e) {}
     if (current === 'ach') renderAch();
     paintProfAch();

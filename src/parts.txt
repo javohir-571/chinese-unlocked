@@ -54,6 +54,8 @@ js/features/grammar.js
 js/features/notes-tools.js
 js/features/levelprog.js
 js/features/langpick.js
+js/features/celebrate.js
+js/features/social.js
 page/06c-features-close.html
 vendor/firebase-sdk.html
 page/07-firebase-config.html

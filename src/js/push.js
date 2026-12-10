@@ -166,6 +166,6 @@
   window.__zhPush = {
     enable: enable, disable: disable, sync: sync,
     friend: function (to, code) { if (!to || !code) return; call('/friend', { to: to, code: code, name: (C.name && C.name()) || '' }).catch(function (e) { console.warn('push friend', e); }); },
-    joined: function () { call('/joined', {}, true).catch(function (e) { console.warn('push joined', e); }); }
+    joined: function () { return call('/joined', {}, true).catch(function (e) { console.warn('push joined', e); return null; }); }
   };
 })();

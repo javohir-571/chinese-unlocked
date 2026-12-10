@@ -203,6 +203,7 @@
     try { if (window.__zhStats) d.stats = window.__zhStats(); } catch (e) {}
     /* sd = the last day the streak counts (today if studied today, else yesterday), so the admin panel can tell a streak that has since ended */
     try { var Z = window.__zh, sn = Z.streakNow(); d.stats = d.stats || {}; d.stats.sd = sn.reached ? Z.dkey(new Date()) : sn.n ? Z.dkey(Z.addD(new Date(), -1)) : ''; } catch (e) {}
+    d.stats = d.stats || {}; d.stats.out = false;   /* signed in (the admin list shows "signed out" after Sign out) */
     if (create) { d.status = 'student'; d.createdAt = F.serverTimestamp(); }
     return F.setDoc(userRef(), d, { merge: true });
   }
@@ -243,13 +244,42 @@
     });
   }
 
+  /* new account (first 3 days): the owner gets one phone notification (push.js). Tried on every start until the server
+     confirms; the server checks the account's age and never sends twice. */
+  var createdMs = 0;
+  function tellJoined() {
+    try {
+      if (!user || cloudStatus === 'owner' || Date.now() - createdMs > 3 * 864e5 || getLS('zh-joined') === user.uid || !window.__zhPush) return;
+      var uid = user.uid;
+      __zhPush.joined().then(function (j) { if (j && j.ok) setLS('zh-joined', uid); });
+    } catch (e) {}
+  }
+  /* the owner's own app also notes new learners in the bell list, in case a phone notification was missed */
+  function ownerNews() {
+    if (cloudStatus !== 'owner' || !window.__zhNotify) return;
+    var seen = +(getLS('zh-own-seen') || 0), now = Date.now();
+    if (!seen) { setLS('zh-own-seen', String(now)); return; }
+    F.getDocs(F.collection(db, 'users')).then(function (snap) {
+      var top = seen;
+      snap.forEach(function (d) {
+        var x = d.data(), c = 0; try { c = x.createdAt && x.createdAt.toMillis ? x.createdAt.toMillis() : 0; } catch (e) {}
+        if (!c || c <= seen || x.status === 'owner') return;
+        top = Math.max(top, c);
+        var nm = x.name || x.email || '?';
+        __zhNotify({ id: 'join-' + d.id, ts: c, title: '🎉 New learner: ' + nm, titleRu: '🎉 Новый ученик: ' + nm, text: nm + ' just joined Chinese Unlocked.', textRu: nm + ' теперь учится в Chinese Unlocked.' });
+      });
+      setLS('zh-own-seen', String(top));
+    }).catch(function (e) { console.warn('owner news', e); });
+  }
+
   function begin() {
     if (started) return;
     started = true;
     F.getDoc(userRef()).then(function (us) {
       var first = !us.exists();
+      try { var ca = !first && us.data().createdAt; createdMs = ca && ca.toMillis ? ca.toMillis() : Date.now(); } catch (e) { createdMs = Date.now(); }
       applyStatus(first ? 'student' : us.data().status);
-      return (first ? saveSummary(true).then(function () { try { if (window.__zhPush) __zhPush.joined(); } catch (e) {} }) : Promise.resolve()).then(pull);   /* new account: the owner gets a notification (push.js) */
+      return (first ? saveSummary(true) : Promise.resolve()).then(pull);
     }).then(function (changed) {
       var tries = +(sessionStorage.getItem('zh-cloud-rl') || 0);
       if (changed && tries < 3) {
@@ -259,6 +289,7 @@
       }
       setTimeout(function () { try { sessionStorage.removeItem('zh-cloud-rl'); } catch (e) {} }, 8000);
       ready = true; lastSnap = '';
+      tellJoined(); ownerNews();
       return upload().then(function () { return saveSummary(false).catch(function () {}); });
     }).then(function () {
       if (!timer) timer = setInterval(upload, 15000);
@@ -284,9 +315,11 @@
     });
   }
   function signOut() {
-    upload().catch(function () {}).then(function () {
+    return upload().catch(function () {}).then(function () {
       if (timer) { clearInterval(timer); timer = null; }
       started = false; ready = false;
+      return F.setDoc(userRef(), { stats: { out: true }, lastActive: F.serverTimestamp() }, { merge: true }).catch(function () {});
+    }).then(function () {
       if (getLS('zh-cloud-adm') === '1') { ADM_OK = false; ROLE = 'admin'; CLOUD_ROLE = 'student'; cloudStatus = 'student'; setLS('zh-cloud-adm', '0'); sv2(); }
       return F.signOut(auth);
     }).then(function () { try { paintRole(); paintLevels(); } catch (e) {} });
@@ -384,6 +417,9 @@
 
   /* ----- owner only: give or take away stars. Written to grants/{uid}/in/{id}; the learner's app adds it to the Store
      data the next time it is open (friends.js collects it), so syncing never counts it twice ----- */
+  STR.en.ad_state = 'Signed in?'; STR.ru.ad_state = 'В аккаунте?';   /* column titles use tr() */
+  S2('ad_st_on', '🟢 Signed in', '🟢 В аккаунте');
+  S2('ad_st_off', '⚪ Signed out', '⚪ Вышел');
   S2('ad_st_t', '⭐ Change stars (owner only)', '⭐ Изменить звёзды (только владелец)');
   S2('ad_st_d', 'Type a number of stars. The change reaches the learner the next time they open the app.', 'Введите число звёзд. Изменение дойдёт до ученика, когда он в следующий раз откроет приложение.');
   S2('ad_st_give', '+ Give', '+ Дать');
@@ -626,8 +662,8 @@
     annSection(m);
     document.body.appendChild(ov);
 
-    var rows = [], loadFailed = false, sortKey = 'last', sortDir = -1, shownNow = [];
-    var COLS = [['num', 'ad_num'], ['name', 'ad_name'], ['email', 'ad_email'], ['status', 'ad_status'], ['level', 'ad_lvl'], ['streak', 'ad_streak'], ['stars', 'ad_stars'], ['last', 'ad_last']];
+    var rows = [], loadFailed = false, sortKey = 'num', sortDir = 1, shownNow = [];
+    var COLS = [['num', 'ad_num'], ['name', 'ad_name'], ['email', 'ad_email'], ['status', 'ad_status'], ['level', 'ad_lvl'], ['streak', 'ad_streak'], ['stars', 'ad_stars'], ['last', 'ad_last'], ['state', 'ad_state']];
     function render() {
       var term = q.value.trim().toLowerCase();
       list.textContent = '';
@@ -679,6 +715,7 @@
         td(String(r.streak));
         td('⭐ ' + (r.stars || 0), 'white-space:nowrap');
         var ld = td(ago(r.last), 'white-space:nowrap'); if (r.last) ld.title = new Date(r.last).toLocaleString();
+        td(t2(r.state === 'off' ? 'ad_st_off' : 'ad_st_on'), 'white-space:nowrap;' + (r.state === 'off' ? 'opacity:.6' : 'font-weight:700'));
         tbody.appendChild(tr_);
       });
       tb.appendChild(tbody); wrap.appendChild(tb); list.appendChild(wrap);
@@ -689,7 +726,7 @@
         '   ·   ' + tr('ad_week') + ': ' + rows.filter(function (r) { return r.last > wk; }).length;
     }
     function toRow(id, x) {
-      return { id: id, name: x.name || '', email: x.email || '', status: (x.status === 'admin' || x.status === 'owner') ? x.status : 'student', level: x.level || 0, streak: liveStreak(x), last: tms(x.lastActive), created: tms(x.createdAt), stats: (x.stats && typeof x.stats === 'object') ? x.stats : null, stars: (x.stats && (x.stats.starsNow != null ? +x.stats.starsNow : +x.stats.stars)) || 0 };   /* what they have now */
+      return { id: id, name: x.name || '', email: x.email || '', status: (x.status === 'admin' || x.status === 'owner') ? x.status : 'student', level: x.level || 0, streak: liveStreak(x), last: tms(x.lastActive), created: tms(x.createdAt), stats: (x.stats && typeof x.stats === 'object') ? x.stats : null, state: (x.stats && x.stats.out) ? 'off' : 'on', stars: (x.stats && (x.stats.starsNow != null ? +x.stats.starsNow : +x.stats.stars)) || 0 };   /* what they have now */
     }
     function load() {
       msg.textContent = tr('ad_load'); list.textContent = '';
@@ -729,6 +766,7 @@
   window.__zhUser = function () { return !!user; };
   window.__zhAuthKnown = function () { return authKnown; };
   window.__zhSignIn = openPrivacy;
+  window.__zhSignOut = signOut;
   window.__zhGoogleBtn = googleBtn;
   F.onAuthStateChanged(auth, function (u) {
     user = u || null; authKnown = true;

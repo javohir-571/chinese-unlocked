@@ -195,7 +195,7 @@ async function handle(path, q, env) {
   if (path === '/joined') {   /* my account was just made: tell the owner */
     const u = await fsGet(env, q.token, 'users/' + me.uid);
     if (!u || !u.createdAt || u.status === 'owner') return { ok: false };
-    if (Date.now() - Date.parse(u.createdAt) > 30 * 60e3) return { ok: false, err: 'old' };
+    if (Date.now() - Date.parse(u.createdAt) > 3 * 864e5) return { ok: false, err: 'old' };   /* the app retries for 3 days */
     const seen = await env.DB.prepare('SELECT joined FROM users WHERE uid = ?').bind(me.uid).first();
     if (seen && seen.joined) return { ok: true, sent: 0 };
     await env.DB.prepare('INSERT INTO users (uid, joined) VALUES (?, 1) ON CONFLICT(uid) DO UPDATE SET joined = 1').bind(me.uid).run();
