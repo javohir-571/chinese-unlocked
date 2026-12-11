@@ -203,7 +203,8 @@
     try { if (window.__zhStats) d.stats = window.__zhStats(); } catch (e) {}
     /* sd = the last day the streak counts (today if studied today, else yesterday), so the admin panel can tell a streak that has since ended */
     try { var Z = window.__zh, sn = Z.streakNow(); d.stats = d.stats || {}; d.stats.sd = sn.reached ? Z.dkey(new Date()) : sn.n ? Z.dkey(Z.addD(new Date(), -1)) : ''; } catch (e) {}
-    d.stats = d.stats || {}; d.stats.out = false;   /* signed in (the admin list shows "signed out" after Sign out) */
+    d.stats = d.stats || {}; d.stats.out = false;
+    try { var pf = loadProfile(); if (pf && pf.ob) d.stats.ob = pf.ob; } catch (e) {}   /* first-visit answers (onboard.js) */   /* signed in (the admin list shows "signed out" after Sign out) */
     if (create) { d.status = 'student'; d.createdAt = F.serverTimestamp(); }
     return F.setDoc(userRef(), d, { merge: true });
   }
@@ -424,6 +425,7 @@
 
   /* ----- owner only: give or take away stars. Written to grants/{uid}/in/{id}; the learner's app adds it to the Store
      data the next time it is open (friends.js collects it), so syncing never counts it twice ----- */
+  S2('ad_ob_why', 'Why learning Chinese', 'Зачем учит китайский'); S2('ad_ob_src', 'Heard about us from', 'Откуда узнал о нас'); S2('ad_ob_min', 'Time per day', 'Время в день');
   STR.en.ad_state = 'Signed in?'; STR.ru.ad_state = 'В аккаунте?';   /* column titles use tr() */
   S2('ad_st_on', '🟢 Signed in', '🟢 В аккаунте');
   S2('ad_st_off', '⚪ Signed out', '⚪ Вышел');
@@ -477,6 +479,8 @@
     }
     var card = mk('div'); card.style.marginTop = '10px';
     card.append(item(tr('ad_level_now'), 'HSK ' + (r.level || 1)), item(tr('ad_d_joined'), dstr(r.created)), item(tr('ad_last'), ago(r.last)));
+    var obt = s && s.ob && window.zhOnbText ? zhOnbText(s.ob) : null;   /* what they answered on their first visit */
+    if (obt) { if (obt.why) card.appendChild(item(t2('ad_ob_why'), obt.why)); if (obt.src) card.appendChild(item(t2('ad_ob_src'), obt.src)); if (obt.mins) card.appendChild(item(t2('ad_ob_min'), obt.mins)); }
     m.appendChild(card);
     if (CLOUD_ROLE === 'owner') m.appendChild(starEditor(r));   /* only the owner (the database rules check this too) */
     if (!s || !s.L) { var ns = mk('p', 'kv', tr('ad_d_nostats')); ns.style.marginTop = '12px'; m.appendChild(ns); document.body.appendChild(ov); return; }

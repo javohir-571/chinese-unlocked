@@ -57,6 +57,7 @@ js/features/langpick.js
 js/features/celebrate.js
 js/features/social.js
 js/features/coursepath.js
+js/features/onboard.js
 page/06c-features-close.html
 vendor/firebase-sdk.html
 page/07-firebase-config.html
