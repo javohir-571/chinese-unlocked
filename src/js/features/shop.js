@@ -120,8 +120,10 @@
   function realBalance() { var o = null; try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} o = o || {}; o.b = o.b || {}; return Math.max(0, (window.zhStarsTotal ? zhStarsTotal() : 0) - spent(o)); }
   function balance() { return testOn() ? INF : realBalance(); }
   function fmt(n) { return n >= INF ? '∞' : n.toLocaleString(); }
+  /* every learner starts with 5 free hints (counted here, nothing stored, so syncing can never double them) */
+  var FREE = { hint: 5 };
   function count(item, o) {
-    o = o || load(); var n = 0;
+    o = o || load(); var n = FREE[item] || 0;
     Object.keys(o.b).forEach(function (k) { if (o.b[k][1] === item) n += +o.b[k][2] || 0; });
     Object.keys(o.u).forEach(function (k) { if (o.u[k][1] === item) n--; });
     return Math.max(0, n);

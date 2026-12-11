@@ -53,7 +53,7 @@
     '.cprow.cur .cpn{animation:cppulse 2s ease-in-out infinite}' +
     '@keyframes cppulse{0%,100%{filter:none}50%{filter:brightness(1.12)}}' +
     '#gramEl .item.cplock{opacity:.55}' +
-    '@media (min-width:1024px){#lessonsEl.cpon{display:block!important;max-width:640px;margin-left:auto!important;margin-right:auto!important}}' +
+    '@media (min-width:1024px){#lessonsEl.cpon:not([hidden]){display:block!important;max-width:640px;margin-left:auto!important;margin-right:auto!important}}' +
     '@media (prefers-reduced-motion:reduce){.cpbub,.cprow.cur .cpn{animation:none}}';
   document.head.appendChild(css);
 
