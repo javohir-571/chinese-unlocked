@@ -15115,18 +15115,18 @@ window.zhDialogues = {
 
   var SND = {
     tap:     { en: 'Button tap', ru: 'Нажатие кнопки', w: ['Any button or tile (when it has no own sound)', 'Любая кнопка или плитка (если нет своего звука)'], f: function () { note(620, 0, .07, 'sine', .09, 430); hiss(0, .02, 3000, 1, .03); } },
-    nav:     { en: 'New page', ru: 'Новая страница', w: ['Opening Settings, Profile, a lesson list, a level…', 'Открытие настроек, профиля, списка уроков, уровня…'], f: function () { hiss(0, .16, 1400, .8, .05); note(330, 0, .13, 'sine', .07, 520); } },
-    back:    { en: 'Back', ru: 'Назад', w: ['The Back button (in the app and on the phone)', 'Кнопка «Назад» (в приложении и на телефоне)'], f: function () { note(460, 0, .09, 'sine', .08, 300); hiss(0, .1, 900, .8, .03); } },
+    nav:     { en: 'New page', ru: 'Новая страница', w: ['Opening Settings, Profile, a lesson list, a level…', 'Открытие настроек, профиля, списка уроков, уровня…'], f: function () { note(392, 0, .1, 'sine', .08); note(494, .06, .1, 'sine', .08); note(587, .12, .16, 'sine', .08); } },
+    back:    { en: 'Back', ru: 'Назад', w: ['The Back button (in the app and on the phone)', 'Кнопка «Назад» (в приложении и на телефоне)'], f: function () { note(400, 0, .13, 'sine', .1, 260); } },
     open:    { en: 'Menu / window opens', ru: 'Открытие меню / окна', w: ['Side menu, pop-up windows, the language sheet', 'Боковое меню, всплывающие окна, выбор языка'], f: function () { note(480, 0, .08, 'sine', .08); note(680, .07, .1, 'sine', .08); } },
     close:   { en: 'Menu / window closes', ru: 'Закрытие меню / окна', w: ['Closing the side menu or a window', 'Закрытие меню или окна'], f: function () { note(640, 0, .08, 'sine', .07); note(450, .07, .1, 'sine', .07); } },
     on:      { en: 'Switch on', ru: 'Переключатель включён', w: ['Switches and ticks (Settings, goal…)', 'Переключатели и галочки (настройки, цель…)'], f: function () { note(560, 0, .06, 'triangle', .08); note(840, .05, .09, 'triangle', .08); } },
     off:     { en: 'Switch off', ru: 'Переключатель выключен', w: ['Turning a switch off', 'Выключение переключателя'], f: function () { note(760, 0, .06, 'triangle', .07); note(500, .05, .09, 'triangle', .07); } },
     lock:    { en: 'Locked', ru: 'Закрыто', w: ['Tapping a locked lesson or grammar step', 'Нажатие на закрытый урок или тему грамматики'], f: function () { note(150, 0, .13, 'triangle', .14, 110); note(120, .1, .12, 'triangle', .1, 90); } },
     done:    { en: 'Step finished', ru: 'Шаг завершён', w: ['Finishing a lesson bite', 'Завершение части урока'], f: function () { [523.25, 659.25, 783.99].forEach(function (f, i) { note(f, i * .09, .28, 'triangle', .09); }); note(1046.5, .27, .5, 'sine', .07); } },
-    coin:    { en: 'Coin (purchase)', ru: 'Монетка (покупка)', w: ['Buying something in the Store', 'Покупка в магазине'], f: function () { note(988, 0, .09, 'square', .045); note(1319, .08, .35, 'square', .045); } },
+    coin:    { en: 'Coin (purchase)', ru: 'Монетка (покупка)', w: ['Buying something in the Store', 'Покупка в магазине'], f: function () { note(1175, 0, .7, 'sine', .08); note(2350, 0, .45, 'sine', .03); note(3243, 0, .25, 'sine', .015); } },
     star:    { en: 'Stars received', ru: 'Получены звёзды', w: ['Stars from the owner, a gift, a goal reached', 'Звёзды от владельца, подарок, цель выполнена'], f: function () { [784, 988, 1175, 1568].forEach(function (f, i) { note(f, i * .07, .3, 'sine', .08); note(f * 2, i * .07, .18, 'sine', .025); }); } },
     pop:     { en: 'Panda squeak', ru: 'Писк панды', w: ['Touching the panda', 'Касание панды'], f: function () { note(700, 0, .08, 'sine', .1, 1100); note(900, .07, .06, 'sine', .07, 1300); } },
-    munch:   { en: 'Panda munch', ru: 'Панда жуёт', w: ['The panda eating', 'Панда ест'], f: function () { for (var i = 0; i < 3; i++) { hiss(i * .1, .07, 700 + i * 150, 1.2, .12, 'lowpass'); note(160 - i * 10, i * .1, .06, 'triangle', .06); } } },
+    munch:   { en: 'Panda munch', ru: 'Панда жуёт', w: ['The panda eating', 'Панда ест'], f: function () { for (var i = 0; i < 3; i++) { note(230 - i * 15, i * .12, .1, 'sine', .13, 150); note(460 - i * 30, i * .12, .05, 'sine', .03); } } },
     achieve: { en: 'Achievement!', ru: 'Достижение!', w: ['The certificate with fireworks', 'Сертификат с салютом'], f: function () {
       [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { note(f, i * .12, i === 3 ? 1 : .32, 'triangle', .1); note(f * 2, i * .12, .25, 'sine', .03); });
       note(1318.5, .5, .9, 'sine', .06); note(1568, .62, .9, 'sine', .05);
