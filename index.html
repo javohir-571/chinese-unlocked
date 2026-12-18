@@ -15087,8 +15087,9 @@ window.zhDialogues = {
     if (!AC) {
       try {
         AC = new (window.AudioContext || window.webkitAudioContext)();
-        master = AC.createGain(); master.gain.value = 0.9;
-        var comp = AC.createDynamicsCompressor(); master.connect(comp); comp.connect(AC.destination);
+        master = AC.createGain(); master.gain.value = 0.4;   /* quiet on purpose: it must never be the first thing a learner notices */
+        var soft = AC.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 2600; soft.Q.value = .4;   /* takes the sharp edge off */
+        var comp = AC.createDynamicsCompressor(); master.connect(soft); soft.connect(comp); comp.connect(AC.destination);
       } catch (e) { return null; }
     }
     if (AC.state === 'suspended') { try { AC.resume(); } catch (e) {} }
@@ -15099,7 +15100,7 @@ window.zhDialogues = {
     var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + 0.01 + t0;
     o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
     if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + len);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.1, t + Math.min(0.015, len / 3));
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.1, t + Math.min(0.03, len / 2));
     g.gain.exponentialRampToValueAtTime(0.0001, t + len);
     o.connect(g); g.connect(master); o.start(t); o.stop(t + len + 0.05);
   }
@@ -15113,7 +15114,7 @@ window.zhDialogues = {
   }
 
   var SND = {
-    tap:     { en: 'Button tap', ru: 'Нажатие кнопки', w: ['Any button or tile (when it has no own sound)', 'Любая кнопка или плитка (если нет своего звука)'], f: function () { note(620, 0, .07, 'sine', .09, 430); hiss(0, .02, 3000, 1, .03); } },
+    tap:     { en: 'Button tap', ru: 'Нажатие кнопки', w: ['Any button or tile (when it has no own sound)', 'Любая кнопка или плитка (если нет своего звука)'], f: function () { note(440, 0, .11, 'sine', .07, 340); } },
     nav:     { en: 'New page', ru: 'Новая страница', w: ['Opening Settings, Profile, a lesson list, a level…', 'Открытие настроек, профиля, списка уроков, уровня…'], f: function () { note(392, 0, .1, 'sine', .08); note(494, .06, .1, 'sine', .08); note(587, .12, .16, 'sine', .08); } },
     back:    { en: 'Back', ru: 'Назад', w: ['The Back button (in the app and on the phone)', 'Кнопка «Назад» (в приложении и на телефоне)'], f: function () { note(400, 0, .13, 'sine', .1, 260); } },
     open:    { en: 'Menu / window opens', ru: 'Открытие меню / окна', w: ['Side menu, pop-up windows, the language sheet', 'Боковое меню, всплывающие окна, выбор языка'], f: function () { note(480, 0, .08, 'sine', .08); note(680, .07, .1, 'sine', .08); } },
