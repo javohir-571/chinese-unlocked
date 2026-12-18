@@ -1,10 +1,13 @@
-/* ===== Swipe between the three bottom tabs: Home <-> Settings <-> Profile =====
-   Swipe left = next tab (Home -> Settings -> Profile), swipe right = previous. Only on those three screens, only for
-   clear sideways swipes, and never while something else is open (menu, pop-up, lesson, guide), or when the finger
-   starts on something that moves sideways itself (scrolling rows, sliders, the pen / writing pads, text boxes). */
+/* ===== Swiping =====
+   1) Home <-> Settings <-> Profile: the page follows the finger; let go past a third of the screen (or flick fast) and it
+      slides out while the next one slides in from the side. Not far enough: it springs back.
+   2) On Home, swiping to the right pulls the left side menu out under the finger (Settings, Friends, Productivity...);
+      an open side menu closes by swiping it back to the left.
+   Never while a pop-up, lesson, guide or text box is involved, or when the finger starts on something that scrolls
+   sideways itself (scrolling rows, sliders, writing pads). */
 (function () {
   var ORDER = [null, 'settings', 'profile'];
-  var x0 = 0, y0 = 0, t0 = 0, ok = false;
+  var st = null, W = 375;
 
   function blocked(el) {
     if (!el || !el.closest) return true;
@@ -14,29 +17,106 @@
     }
     return false;
   }
+  function drawerOn() { var d = document.getElementById('drawer'); return !!(d && d.classList.contains('on')); }
   function busy() {
     if (document.querySelector('.ov,.gdov,.btwrap,.gtw,.lgback:not([hidden]),.cert,.pdsheet,.btsheet')) return true;
-    var dr = document.getElementById('drawer'); if (dr && dr.classList.contains('on')) return true;
     var w = document.getElementById('welcome'); if (w && !w.hidden) return true;
     var cm = document.getElementById('certModal'); if (cm && !cm.hidden) return true;
-    if (document.body.classList.contains('nsplit')) return true;
-    return false;
+    return document.body.classList.contains('nsplit');
   }
   function idx() { var c = typeof current === 'undefined' ? null : current; return ORDER.indexOf(c || null); }
+  function main() { return document.querySelector('main'); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  /* ----- the side menu follows the finger ----- */
+  function drawerDrag(dx, opening) {
+    var d = document.getElementById('drawer'), sc = document.getElementById('scrim'); if (!d) return;
+    var dw = d.offsetWidth || 300, p;
+    if (opening) p = clamp(dx / dw, 0, 1); else p = clamp(1 + dx / dw, 0, 1);    /* 0 = closed, 1 = open */
+    d.style.transition = 'none'; d.style.visibility = 'visible'; d.style.transform = 'translateX(' + (-(1 - p) * 105) + '%)';
+    if (sc) { sc.style.transition = 'none'; sc.style.visibility = 'visible'; sc.style.opacity = String(p); }
+  }
+  function drawerEnd(open) {
+    var d = document.getElementById('drawer'), sc = document.getElementById('scrim'); if (!d) return;
+    ['transition', 'visibility', 'transform'].forEach(function (k) { d.style[k] = ''; });
+    if (sc) ['transition', 'visibility', 'opacity'].forEach(function (k) { sc.style[k] = ''; });
+    var is = drawerOn();
+    if (open !== is) { var mb = document.getElementById('menuBtn'); if (mb) mb.click(); }      /* the normal open / close, so everything else stays in step */
+  }
+
+  /* ----- page follows the finger ----- */
+  function pageDrag(dx) {
+    var m = main(); if (!m) return;
+    m.style.transform = 'translate3d(' + dx + 'px,0,0)'; m.style.opacity = String(1 - Math.min(.5, Math.abs(dx) / W * .6));
+  }
+  function pageSpring(dx) {
+    var m = main(); if (!m) return;
+    var a = m.animate([{ transform: 'translate3d(' + dx + 'px,0,0)', opacity: m.style.opacity || 1 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    m.style.transform = ''; m.style.opacity = '';
+    a.onfinish = a.oncancel = function () { document.documentElement.style.overflowX = ''; };
+  }
+  function pageGo(dx, to) {
+    var m = main(); if (!m) return;
+    var dir = dx < 0 ? -1 : 1;
+    var out = m.animate([{ transform: 'translate3d(' + dx + 'px,0,0)', opacity: m.style.opacity || 1 }, { transform: 'translate3d(' + (dir * W) + 'px,0,0)', opacity: .15 }], { duration: 170, easing: 'cubic-bezier(.4,0,.8,.6)', fill: 'forwards' });
+    out.onfinish = function () {
+      show(to);
+      m.style.transform = ''; m.style.opacity = '';
+      out.cancel();
+      var inn = m.animate([{ transform: 'translate3d(' + (-dir * W * .5) + 'px,0,0)', opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 250, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      inn.onfinish = inn.oncancel = function () { document.documentElement.style.overflowX = ''; };
+    };
+  }
 
   document.addEventListener('touchstart', function (e) {
-    ok = false;
-    if (e.touches.length !== 1 || idx() < 0 || busy() || blocked(e.target)) return;
-    var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); ok = true;
+    st = null;
+    if (e.touches.length !== 1) return;
+    var t = e.touches[0], dOn = drawerOn();
+    if (dOn) { st = { x: t.clientX, y: t.clientY, t: Date.now(), mode: null, kind: 'close' }; return; }
+    if (idx() < 0 || busy() || blocked(e.target)) return;
+    W = window.innerWidth || 375;
+    st = { x: t.clientX, y: t.clientY, t: Date.now(), mode: null, kind: 'page' };
   }, { passive: true });
-  document.addEventListener('touchend', function (e) {
-    if (!ok) return; ok = false;
-    var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
-    if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.55 || Date.now() - t0 > 800) return;
-    var i = idx(), j = i + (dx < 0 ? 1 : -1); if (j < 0 || j >= ORDER.length) return;
-    show(ORDER[j]);
-    var m = document.querySelector('main');
-    if (m && m.animate) m.animate([{ opacity: .35, transform: 'translateX(' + (dx < 0 ? 28 : -28) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'ease-out' });
-  }, { passive: true });
-  document.addEventListener('touchcancel', function () { ok = false; }, { passive: true });
+
+  document.addEventListener('touchmove', function (e) {
+    if (!st) return;
+    var t = e.touches[0], dx = t.clientX - st.x, dy = t.clientY - st.y;
+    if (!st.mode) {
+      if (Math.abs(dx) < 9 && Math.abs(dy) < 9) return;
+      if (Math.abs(dx) < Math.abs(dy) * 1.3) { st = null; return; }                 /* mostly vertical: normal scrolling */
+      if (st.kind === 'close') { if (dx > 0) { st = null; return; } st.mode = 'drawerclose'; }
+      else {
+        var i = idx(), j = i + (dx < 0 ? 1 : -1);
+        if (j >= 0 && j < ORDER.length) st.mode = 'page';
+        else if (i === 0 && dx > 0) st.mode = 'draweropen';
+        else { st = null; return; }
+      }
+      document.documentElement.style.overflowX = 'hidden';
+    }
+    if (e.cancelable) e.preventDefault();
+    st.dx = dx; st.last = { x: t.clientX, t: Date.now() };
+    if (st.mode === 'page') pageDrag(dx);
+    else if (st.mode === 'draweropen') drawerDrag(dx, true);
+    else drawerDrag(dx, false);
+  }, { passive: false });
+
+  function finish(cancel) {
+    var s = st; st = null;
+    if (!s || !s.mode) return;
+    var dx = s.dx || 0, dt = Math.max(1, Date.now() - s.t), v = dx / dt;           /* px per ms */
+    var far = Math.abs(dx) > W * 0.28 || (Math.abs(v) > 0.45 && Math.abs(dx) > 40);
+    if (cancel) far = false;
+    if (s.mode === 'page') {
+      var j = idx() + (dx < 0 ? 1 : -1);
+      if (far && j >= 0 && j < ORDER.length) pageGo(dx, ORDER[j]); else pageSpring(dx);
+    } else if (s.mode === 'draweropen') {
+      document.documentElement.style.overflowX = '';
+      drawerEnd(far && dx > 0);
+    } else {
+      document.documentElement.style.overflowX = '';
+      drawerEnd(!(far && dx < 0));
+    }
+  }
+  document.addEventListener('touchend', function () { finish(false); }, { passive: true });
+  document.addEventListener('touchcancel', function () { finish(true); }, { passive: true });
 })();
