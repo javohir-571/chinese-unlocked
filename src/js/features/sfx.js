@@ -1,18 +1,17 @@
 /* ===== Sound effects (TRIAL) =====
    Small synthesized sounds (Web Audio, no files): button taps, page changes, menu, coins, achievements, panda...
-   TRIAL: off for everyone. The owner turns it on with the link  ?sfx=1  (adds a "Sound effects" switch and a
-   "Test all sounds" list to Settings; ?sfx=off removes them again). The switch is stored on the device (zh-sfx: '1' / '0').
+   On for everyone; Settings has a "Sound effects" switch (zh-sfx '0' = off). The owner's "Test all sounds" list shows after opening the app with ?sfx=1 (?sfx=off hides it).
    Other code calls  window.zhSfx && zhSfx.play('name')  - harmless when the trial is off.
    (The old answer beeps in lessons and the old chime are separate and unchanged.) */
 (function () {
   var Q = ''; try { Q = (location.search.match(/[?&]sfx=([^&]*)/) || [])[1] || ''; } catch (e) {}
   try {
-    if (Q === '1') { localStorage.setItem('zh-sfx', '1'); }
-    else if (Q === 'off') { localStorage.removeItem('zh-sfx'); }
+    if (Q === '1') { localStorage.setItem('zh-sfx-dev', '1'); }   /* shows the "Test all sounds" list */
+    else if (Q === 'off') { localStorage.removeItem('zh-sfx-dev'); }
     if (Q) { var u = location.search.replace(/([?&])sfx=[^&]*&?/, '$1').replace(/[?&]$/, ''); history.replaceState(null, '', location.pathname + u + location.hash); }
   } catch (e) {}
   function stored() { try { return localStorage.getItem('zh-sfx'); } catch (e) { return null; } }
-  function on() { return stored() === '1'; }
+  function on() { return stored() !== '0'; }   /* on for everyone unless switched off in Settings */
 
   var AC = null, master = null;
   function ctx() {
@@ -50,8 +49,8 @@
     back:    { en: 'Back', ru: 'Назад', w: ['The Back button (in the app and on the phone)', 'Кнопка «Назад» (в приложении и на телефоне)'], f: function () { note(400, 0, .13, 'sine', .1, 260); } },
     open:    { en: 'Menu / window opens', ru: 'Открытие меню / окна', w: ['Side menu, pop-up windows, the language sheet', 'Боковое меню, всплывающие окна, выбор языка'], f: function () { note(480, 0, .08, 'sine', .08); note(680, .07, .1, 'sine', .08); } },
     close:   { en: 'Menu / window closes', ru: 'Закрытие меню / окна', w: ['Closing the side menu or a window', 'Закрытие меню или окна'], f: function () { note(640, 0, .08, 'sine', .07); note(450, .07, .1, 'sine', .07); } },
-    on:      { en: 'Switch on', ru: 'Переключатель включён', w: ['Switches and ticks (Settings, goal…)', 'Переключатели и галочки (настройки, цель…)'], f: function () { note(560, 0, .06, 'triangle', .08); note(840, .05, .09, 'triangle', .08); } },
-    off:     { en: 'Switch off', ru: 'Переключатель выключен', w: ['Turning a switch off', 'Выключение переключателя'], f: function () { note(760, 0, .06, 'triangle', .07); note(500, .05, .09, 'triangle', .07); } },
+    on:      { en: 'Switch on', ru: 'Переключатель включён', w: ['Switches and ticks (Settings, goal…)', 'Переключатели и галочки (настройки, цель…)'], f: function () { note(520, 0, .1, 'sine', .035); } },
+    off:     { en: 'Switch off', ru: 'Переключатель выключен', w: ['Turning a switch off', 'Выключение переключателя'], f: function () { note(400, 0, .1, 'sine', .03); } },
     lock:    { en: 'Locked', ru: 'Закрыто', w: ['Tapping a locked lesson or grammar step', 'Нажатие на закрытый урок или тему грамматики'], f: function () { note(150, 0, .13, 'triangle', .14, 110); note(120, .1, .12, 'triangle', .1, 90); } },
     done:    { en: 'Step finished', ru: 'Шаг завершён', w: ['Finishing a lesson bite', 'Завершение части урока'], f: function () { [523.25, 659.25, 783.99].forEach(function (f, i) { note(f, i * .09, .28, 'triangle', .09); }); note(1046.5, .27, .5, 'sine', .07); } },
     coin:    { en: 'Coin (purchase)', ru: 'Монетка (покупка)', w: ['Buying something in the Store', 'Покупка в магазине'], f: function () { note(1175, 0, .7, 'sine', .08); note(2350, 0, .45, 'sine', .03); note(3243, 0, .25, 'sine', .015); } },
@@ -112,7 +111,7 @@
 
   /* ----- Settings: switch + test list (only when the trial link was used) ----- */
   var TXT = {
-    t: ['Sound effects (trial)', 'Звуковые эффекты (проба)'], d: ['Taps, pages, coins, achievements…', 'Нажатия, страницы, монетки, достижения…'],
+    t: ['Sound effects', 'Звуковые эффекты'], d: ['Soft sounds for taps, pages and achievements', 'Мягкие звуки нажатий, страниц и достижений'],
     test: ['Test all sounds', 'Проверить все звуки'], testd: ['Play every sound and see where it is used', 'Проиграть каждый звук и где он используется'],
     close: ['Close', 'Закрыть']
   };
@@ -138,12 +137,13 @@
     document.body.appendChild(ov);
   }
   var set = document.getElementById('settings');
-  if (set && stored() !== null) {
+  if (set) {
     var anchor = set.querySelector('.igrow') || null;
     var r1 = row(set, anchor), l1 = lines('sfx_t', 'sfx_d'); var sw = document.createElement('input'); sw.type = 'checkbox'; sw.checked = on(); sw.style.cssText = 'width:24px;height:24px;flex:none';
     sw.addEventListener('change', function () { try { localStorage.setItem('zh-sfx', sw.checked ? '1' : '0'); } catch (e) {} if (sw.checked) play('on', true); });
     r1.append(l1, sw);
-    var r2 = row(set, anchor), l2 = lines('sfx_test', 'sfx_testd'); r2.style.cursor = 'pointer'; r2.append(l2, mk('span', '', '🔊')); r2.addEventListener('click', openTest);
-    var _al = applyLang; applyLang = function () { _al.apply(this, arguments); l1.set(); l2.set(); };
+    var l2 = null;
+    if (localStorage.getItem('zh-sfx-dev') === '1') { var r2 = row(set, anchor); l2 = lines('sfx_test', 'sfx_testd'); r2.style.cursor = 'pointer'; r2.append(l2, mk('span', '', '🔊')); r2.addEventListener('click', openTest); }   /* owner's list: open the app with ?sfx=1 */
+    var _al = applyLang; applyLang = function () { _al.apply(this, arguments); l1.set(); if (l2) l2.set(); };
   }
 })();
