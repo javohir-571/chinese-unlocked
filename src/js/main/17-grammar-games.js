@@ -149,7 +149,7 @@ function mean1(w) { return wm(w).split(';').slice(0, 2).join(';').trim(); }
 function renderGames() {
   clearInterval(GT); GT = null; gamesEl.className = ''; gamesEl.textContent = '';
   [1, 2, 3, 4].forEach(function (k) {
-    var b = mk('button', 'item'), bx = mk('span', 'lbox'); bx.append(mk('span', 'name', t2('g' + k)), mk('span', 'desc', GNUM[k] + ' ' + t2('gtasks')));
+    var b = mk('button', 'item'), bx = mk('span', 'lbox'); bx.append(mk('span', 'name', t2('g' + k)));
     b.append(mk('span', 'licon', GICO[k]), bx); b.addEventListener('click', function () { playGame(k); window.scrollTo(0, 0); }); gamesEl.appendChild(b);
   });
 }

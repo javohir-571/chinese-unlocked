@@ -1,5 +1,6 @@
 /* ===== Sound effects (TRIAL) =====
    Small synthesized sounds (Web Audio, no files): button taps, page changes, menu, coins, achievements, panda...
+   Only for special moments (lesson step finished, purchase, stars, panda, achievement) - never for plain taps or page changes (owner's choice).
    On for everyone; Settings has a "Sound effects" switch (zh-sfx '0' = off). The owner's "Test all sounds" list shows after opening the app with ?sfx=1 (?sfx=off hides it).
    Other code calls  window.zhSfx && zhSfx.play('name')  - harmless when the trial is off.
    (The old answer beeps in lessons and the old chime are separate and unchanged.) */
@@ -45,14 +46,6 @@
   }
 
   var SND = {
-    tap:     { en: 'Button tap', ru: 'Нажатие кнопки', w: ['Any button or tile (when it has no own sound)', 'Любая кнопка или плитка (если нет своего звука)'], f: function () { note(440, 0, .11, 'sine', .07, 340); } },
-    nav:     { en: 'New page', ru: 'Новая страница', w: ['Opening Settings, Profile, a lesson list, a level…', 'Открытие настроек, профиля, списка уроков, уровня…'], f: function () { note(392, 0, .1, 'sine', .08); note(494, .06, .1, 'sine', .08); note(587, .12, .16, 'sine', .08); } },
-    back:    { en: 'Back', ru: 'Назад', w: ['The Back button (in the app and on the phone)', 'Кнопка «Назад» (в приложении и на телефоне)'], f: function () { note(400, 0, .13, 'sine', .1, 260); } },
-    open:    { en: 'Menu / window opens', ru: 'Открытие меню / окна', w: ['Side menu, pop-up windows, the language sheet', 'Боковое меню, всплывающие окна, выбор языка'], f: function () { note(480, 0, .08, 'sine', .08); note(680, .07, .1, 'sine', .08); } },
-    close:   { en: 'Menu / window closes', ru: 'Закрытие меню / окна', w: ['Closing the side menu or a window', 'Закрытие меню или окна'], f: function () { note(640, 0, .08, 'sine', .07); note(450, .07, .1, 'sine', .07); } },
-    on:      { en: 'Switch on', ru: 'Переключатель включён', w: ['Switches and ticks (Settings, goal…)', 'Переключатели и галочки (настройки, цель…)'], f: function () { note(520, 0, .1, 'sine', .035); } },
-    off:     { en: 'Switch off', ru: 'Переключатель выключен', w: ['Turning a switch off', 'Выключение переключателя'], f: function () { note(400, 0, .1, 'sine', .03); } },
-    lock:    { en: 'Locked', ru: 'Закрыто', w: ['Tapping a locked lesson or grammar step', 'Нажатие на закрытый урок или тему грамматики'], f: function () { note(150, 0, .13, 'triangle', .14, 110); note(120, .1, .12, 'triangle', .1, 90); } },
     done:    { en: 'Step finished', ru: 'Шаг завершён', w: ['Finishing a lesson bite', 'Завершение части урока'], f: function () { [523.25, 659.25, 783.99].forEach(function (f, i) { note(f, i * .09, .28, 'triangle', .09); }); note(1046.5, .27, .5, 'sine', .07); } },
     coin:    { en: 'Coin (purchase)', ru: 'Монетка (покупка)', w: ['Buying something in the Store', 'Покупка в магазине'], f: function () { note(1175, 0, .7, 'sine', .08); note(2350, 0, .45, 'sine', .03); note(3243, 0, .25, 'sine', .015); } },
     star:    { en: 'Stars received', ru: 'Получены звёзды', w: ['Stars from the owner, a gift, a goal reached', 'Звёзды от владельца, подарок, цель выполнена'], f: function () { [784, 988, 1175, 1568].forEach(function (f, i) { note(f, i * .07, .3, 'sine', .08); note(f * 2, i * .07, .18, 'sine', .025); }); } },
@@ -64,7 +57,7 @@
       for (var i = 0; i < 14; i++) hiss(.45 + i * .07 + Math.random() * .05, .09, 1800 + Math.random() * 2500, 1.2, .07 + Math.random() * .05);   /* a little applause */
     } }
   };
-  var ORDER = ['tap', 'nav', 'back', 'open', 'close', 'on', 'off', 'lock', 'done', 'coin', 'star', 'pop', 'munch', 'achieve'];
+  var ORDER = ['done', 'coin', 'star', 'pop', 'munch', 'achieve'];
 
   var tapT = 0, lastBack = 0, lastAt = {};
   function play(name, force) {
@@ -76,37 +69,6 @@
   }
   window.zhSfx = { play: play, on: on, names: ORDER };
 
-  /* ----- automatic sounds ----- */
-  var TAPPABLE = 'button,.item,a[href],[role="button"],summary,.goal,.shit,.dr-item';
-  document.addEventListener('click', function (e) {
-    if (!on()) return;
-    var el = e.target.closest && e.target.closest(TAPPABLE);
-    if (!el || el.disabled || el.closest('.sfxlist')) return;
-    if (el.id === 'back' || el.classList.contains('obbk')) { lastBack = Date.now(); play('back'); return; }
-    if (el.matches('input[type=checkbox],.sw,[role=switch]')) return;
-    clearTimeout(tapT); tapT = setTimeout(function () { tapT = 0; play('tap'); }, 0);
-  }, true);
-  document.addEventListener('change', function (e) {
-    var t = e.target; if (on() && t && t.type === 'checkbox' && !(t.closest && t.closest('.sfxlist'))) play(t.checked ? 'on' : 'off');
-  }, true);
-
-  var _show = show;
-  show = function (v) {
-    var changed = v !== current;
-    _show(v);
-    if (changed && Date.now() - lastBack > 150) play('nav');
-  };
-  /* the side menu */
-  var dr = document.getElementById('drawer');
-  if (dr) new MutationObserver(function () { play(dr.classList.contains('on') ? 'open' : 'close'); }).observe(dr, { attributes: true, attributeFilter: ['class'] });
-  /* pop-up windows (.ov) */
-  new MutationObserver(function (list) {
-    if (!on()) return;
-    list.forEach(function (m) {
-      [].forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1 && n.classList && n.classList.contains('ov')) play('open'); });
-      [].forEach.call(m.removedNodes, function (n) { if (n.nodeType === 1 && n.classList && n.classList.contains('ov')) play('close'); });
-    });
-  }).observe(document.body, { childList: true });
   /* the certificate (celebrate.js asks for it; its old chime stays quiet while the trial is on) */
   window.__zhSfxAchieve = function () { if (!on()) return false; play('achieve'); return true; };
 
@@ -141,7 +103,7 @@
   if (set) {
     var anchor = set.querySelector('.igrow') || null;
     var r1 = row(set, anchor), l1 = lines('sfx_t', 'sfx_d'); var sw = document.createElement('input'); sw.type = 'checkbox'; sw.checked = on(); sw.style.cssText = 'width:24px;height:24px;flex:none';
-    sw.addEventListener('change', function () { try { localStorage.setItem('zh-sfx', sw.checked ? '1' : '0'); } catch (e) {} if (sw.checked) play('on', true); });
+    sw.addEventListener('change', function () { try { localStorage.setItem('zh-sfx', sw.checked ? '1' : '0'); } catch (e) {} });
     r1.append(l1, sw);
     var l2 = null;
     if (localStorage.getItem('zh-sfx-dev') === '1') { var r2 = row(set, anchor); l2 = lines('sfx_test', 'sfx_testd'); r2.style.cursor = 'pointer'; r2.append(l2, mk('span', '', '🔊')); r2.addEventListener('click', openTest); }   /* owner's list: open the app with ?sfx=1 */

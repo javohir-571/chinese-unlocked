@@ -26,19 +26,19 @@
     ob_some: ['I already know some Chinese:', 'Я уже немного знаю китайский:'],
     ob_test: ['🧭 I don’t know my level: take a quick test', '🧭 Не знаю свой уровень: пройти быстрый тест'],
     ob_back: ['Back', 'Назад'],
-    g_skip: ['Skip', 'Пропустить'], g_next: ['Next', 'Далее'], g_done: ['Start my first lesson', 'Начать первый урок'], g_ok: ['Got it', 'Понятно'],
-    g_set: ['App guide', 'Гид по приложению'], g_set_d: ['Show the tips again', 'Показать подсказки снова'],
-    g1t: ['Welcome, %n%! 🎉', 'Добро пожаловать, %n%! 🎉'], g1: ['Here is a quick tour of the app. It takes one minute.', 'Небольшая экскурсия по приложению. Это займёт минуту.'],
-    g2t: ['▶ Your next step', '▶ Ваш следующий шаг'], g2: ['Your next step, every day. Tap it and the app takes you straight to your next lesson or grammar step.', 'Ваш следующий шаг каждый день. Нажмите — и приложение откроет следующий урок или тему грамматики.'],
-    g3t: ['Levels', 'Уровни'], g3: ['HSK 1 to HSK 6. Each level has a Lessons path (lessons and grammar in the right order), Vocabulary with all its words, and a Final exam. Pass the exam with 80% to open the next level.', 'От HSK 1 до HSK 6. В каждом уровне есть путь уроков (уроки и грамматика в нужном порядке), Словарь со всеми словами и Итоговый экзамен. Сдайте экзамен на 80%, чтобы открыть следующий уровень.'],
-    g4t: ['How to study 📚', 'Как заниматься 📚'], g4: ['Lessons come in short bites of 2–3 minutes: new words, listening, building sentences and writing characters. Finish a step to unlock the next one. Stuck? Tap 💡 for a hint.', 'Уроки разбиты на короткие части по 2–3 минуты: новые слова, аудирование, составление предложений и письмо иероглифов. Пройдите шаг, чтобы открыть следующий. Застряли? Нажмите 💡 для подсказки.'],
-    g5t: ['Review & practice', 'Повторение и практика'], g5: ['Repeat the words you have learned so you don’t forget them. Smart review picks the right words for today, and games make it fun.', 'Повторяйте выученные слова, чтобы не забывать их. Умное повторение само подбирает слова на сегодня, а игры делают это весело.'],
-    g6t: ['Daily goal & streak 🔥', 'Цель дня и серия 🔥'], g6: ['Study a little every day to keep your streak. Reaching goals earns ⭐ stars.', 'Занимайтесь понемногу каждый день, чтобы не прерывать серию. За выполненные цели вы получаете ⭐ звёзды.'],
-    g7t: ['Store & panda 🐼', 'Магазин и панда 🐼'], g7: ['Spend your stars on hints, streak freezes and your own panda friend. Feed it and dress it up!', 'Тратьте звёзды на подсказки, заморозку серии и собственного друга-панду. Кормите и наряжайте её!'],
-    g8t: ['Profile: save your progress', 'Профиль: сохраните прогресс'], g8: ['Sign in with Google in your Profile to keep your progress safe and continue on any device.', 'Войдите через Google в Профиле, чтобы прогресс сохранился и был доступен на любом устройстве.'],
-    g9t: ['Menu & Feedback', 'Меню и обратная связь'], g9: ['The menu has Notes, Friends, Achievements and more. Found a problem or have an idea? Send it through Feedback: the owner of the app reads every message.', 'В меню есть Заметки, Друзья, Достижения и многое другое. Нашли ошибку или есть идея? Напишите через «Обратную связь» — владелец приложения читает каждое сообщение.'],
-    g10t: ['Settings & Instagram', 'Настройки и Instagram'], g10: ['Dark mode, language and notifications are here. Follow us on Instagram @chinese_unlocked (in Settings) for tips and news.', 'Здесь тёмная тема, язык и уведомления. Подписывайтесь на наш Instagram @chinese_unlocked (в Настройках): советы и новости.'],
-    g11t: ['You’re all set, %n%!', 'Всё готово, %n%!'], g11: ['加油 (jiāyóu): you can do it! You can see this guide again in Settings.', '加油 (jiāyóu) — у вас всё получится! Этот гид можно открыть снова в Настройках.']
+    gd_skip: ['Skip', 'Пропустить'], gd_next: ['Next', 'Далее'], gd_done: ['Start my first lesson', 'Начать первый урок'], gd_ok: ['Got it', 'Понятно'],
+    gd_set: ['App guide', 'Гид по приложению'], gd_set_d: ['Show the tips again', 'Показать подсказки снова'],
+    gd1t: ['Welcome, %n%! 🎉', 'Добро пожаловать, %n%! 🎉'], gd1: ['Here is a quick tour of the app. It takes one minute.', 'Небольшая экскурсия по приложению. Это займёт минуту.'],
+    gd2t: ['▶ Your next step', '▶ Ваш следующий шаг'], gd2: ['Your next step, every day. Tap it and the app takes you straight to your next lesson or grammar step.', 'Ваш следующий шаг каждый день. Нажмите — и приложение откроет следующий урок или тему грамматики.'],
+    gd3t: ['Levels', 'Уровни'], gd3: ['HSK 1 to HSK 6. Each level has a Lessons path (lessons and grammar in the right order), Vocabulary with all its words, and a Final exam. Pass the exam with 80% to open the next level.', 'От HSK 1 до HSK 6. В каждом уровне есть путь уроков (уроки и грамматика в нужном порядке), Словарь со всеми словами и Итоговый экзамен. Сдайте экзамен на 80%, чтобы открыть следующий уровень.'],
+    gd4t: ['How to study 📚', 'Как заниматься 📚'], gd4: ['Lessons come in short bites of 2–3 minutes: new words, listening, building sentences and writing characters. Finish a step to unlock the next one. Stuck? Tap 💡 for a hint.', 'Уроки разбиты на короткие части по 2–3 минуты: новые слова, аудирование, составление предложений и письмо иероглифов. Пройдите шаг, чтобы открыть следующий. Застряли? Нажмите 💡 для подсказки.'],
+    gd5t: ['Review & practice', 'Повторение и практика'], gd5: ['Repeat the words you have learned so you don’t forget them. Smart review picks the right words for today, and games make it fun.', 'Повторяйте выученные слова, чтобы не забывать их. Умное повторение само подбирает слова на сегодня, а игры делают это весело.'],
+    gd6t: ['Daily goal & streak 🔥', 'Цель дня и серия 🔥'], gd6: ['Study a little every day to keep your streak. Reaching goals earns ⭐ stars.', 'Занимайтесь понемногу каждый день, чтобы не прерывать серию. За выполненные цели вы получаете ⭐ звёзды.'],
+    gd7t: ['Store & panda 🐼', 'Магазин и панда 🐼'], gd7: ['Spend your stars on hints, streak freezes and your own panda friend. Feed it and dress it up!', 'Тратьте звёзды на подсказки, заморозку серии и собственного друга-панду. Кормите и наряжайте её!'],
+    gd8t: ['Profile: save your progress', 'Профиль: сохраните прогресс'], gd8: ['Sign in with Google in your Profile to keep your progress safe and continue on any device.', 'Войдите через Google в Профиле, чтобы прогресс сохранился и был доступен на любом устройстве.'],
+    gd9t: ['Menu & Feedback', 'Меню и обратная связь'], gd9: ['The menu has Notes, Friends, Achievements and more. Found a problem or have an idea? Send it through Feedback: the owner of the app reads every message.', 'В меню есть Заметки, Друзья, Достижения и многое другое. Нашли ошибку или есть идея? Напишите через «Обратную связь» — владелец приложения читает каждое сообщение.'],
+    gd10t: ['Settings & Instagram', 'Настройки и Instagram'], gd10: ['Dark mode, language and notifications are here. Follow us on Instagram @chinese_unlocked (in Settings) for tips and news.', 'Здесь тёмная тема, язык и уведомления. Подписывайтесь на наш Instagram @chinese_unlocked (в Настройках): советы и новости.'],
+    gd11t: ['You’re all set, %n%!', 'Всё готово, %n%!'], gd11: ['加油 (jiāyóu): you can do it! You can see this guide again in Settings.', '加油 (jiāyóu) — у вас всё получится! Этот гид можно открыть снова в Настройках.']
   };
   Object.keys(T).forEach(function (k) { S2(k, T[k][0], T[k][1]); });
   var WHY = [['travel', '✈️', 'Travel', 'Путешествия'], ['career', '💼', 'Career & business', 'Карьера и бизнес'], ['study', '🎓', 'Studying abroad', 'Учёба за границей'],
@@ -252,17 +252,17 @@
     return null;
   }
   var G = [
-    [null, 'g1t', 'g1'],
-    [['.hmgo'], 'g2t', 'g2'],
-    [['#lvToggle'], 'g3t', 'g3'],
-    [null, 'g4t', 'g4'],
-    [['#rvBtn', '#pracBtn', '#gmBtn'], 'g5t', 'g5'],
-    [['#menu .dgc', '#streakBtn'], 'g6t', 'g6'],
-    [['#shBtn'], 'g7t', 'g7'],
-    [['#tabProfile', '#drawer .dr-item[data-go="profile"]'], 'g8t', 'g8'],
-    [['#menuBtn', '#drawer .dr-item[data-go="feedback"]'], 'g9t', 'g9'],
-    [['#tabSettings', '#drawer .dr-item[data-go="settings"]'], 'g10t', 'g10'],
-    [null, 'g11t', 'g11']
+    [null, 'gd1t', 'gd1'],
+    [['.hmgo'], 'gd2t', 'gd2'],
+    [['#lvToggle'], 'gd3t', 'gd3'],
+    [null, 'gd4t', 'gd4'],
+    [['#rvBtn', '#pracBtn', '#gmBtn'], 'gd5t', 'gd5'],
+    [['#menu .dgc', '#streakBtn'], 'gd6t', 'gd6'],
+    [['#shBtn'], 'gd7t', 'gd7'],
+    [['#tabProfile', '#drawer .dr-item[data-go="profile"]'], 'gd8t', 'gd8'],
+    [['#menuBtn', '#drawer .dr-item[data-go="feedback"]'], 'gd9t', 'gd9'],
+    [['#tabSettings', '#drawer .dr-item[data-go="settings"]'], 'gd10t', 'gd10'],
+    [null, 'gd11t', 'gd11']
   ];
   var gov = null;
   function guide() {
@@ -293,8 +293,8 @@
       h.append(ic, mk('b', '', t2(g[1]).replace('%n%', name))); tip.append(h, mk('p', '', t2(g[2]).replace('%n%', name)));
       var r = mk('div', 'r'), last = i === G.length - 1;
       r.appendChild(mk('span', 'n', (i + 1) + ' / ' + G.length));
-      if (!last) { var sk = mk('button', 'sk', t2('g_skip')); sk.addEventListener('click', function () { end(false); }); r.appendChild(sk); }
-      var nx = mk('button', 'start nx', last ? t2('g_done') : t2('g_next')); if (last) nx.style.marginLeft = 'auto';
+      if (!last) { var sk = mk('button', 'sk', t2('gd_skip')); sk.addEventListener('click', function () { end(false); }); r.appendChild(sk); }
+      var nx = mk('button', 'start nx', last ? t2('gd_done') : t2('gd_next')); if (last) nx.style.marginLeft = 'auto';
       nx.addEventListener('click', function () { if (last) { end(true); return; } i++; step(); });
       r.appendChild(nx); tip.appendChild(r);
       tip.style.animation = 'none'; void tip.offsetWidth; tip.style.animation = '';
@@ -319,7 +319,7 @@
     l.append(a, d); row.append(l, mk('span', '', '📖'));
     row.addEventListener('click', function () { guide(); });
     var ig = set.querySelector('.igrow'); if (ig) set.insertBefore(row, ig); else set.appendChild(row);
-    var paintRow = function () { a.textContent = t2('g_set'); d.textContent = t2('g_set_d'); };
+    var paintRow = function () { a.textContent = t2('gd_set'); d.textContent = t2('gd_set_d'); };
     paintRow();
     var _alOb = applyLang; applyLang = function () { _alOb.apply(this, arguments); paintRow(); if (wel && wel.classList.contains('obon') && box) draw(); };
   }
