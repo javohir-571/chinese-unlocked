@@ -1,7 +1,7 @@
 /* ===== Sound effects (TRIAL) =====
    Small synthesized sounds (Web Audio, no files): button taps, page changes, menu, coins, achievements, panda...
    Only for special moments (lesson step finished, purchase, stars, panda, achievement) - never for plain taps or page changes (owner's choice).
-   On for everyone; Settings has a "Sound effects" switch (zh-sfx '0' = off). The owner's "Test all sounds" list shows after opening the app with ?sfx=1 (?sfx=off hides it).
+   On for everyone, no switch (owner's choice). The owner's "Test all sounds" list shows after opening the app with ?sfx=1 (?sfx=off hides it).
    Other code calls  window.zhSfx && zhSfx.play('name')  - harmless when the trial is off.
    (The old answer beeps in lessons and the old chime are separate and unchanged.) */
 (function () {
@@ -102,11 +102,8 @@
   var set = document.getElementById('settings');
   if (set) {
     var anchor = set.querySelector('.igrow') || null;
-    var r1 = row(set, anchor), l1 = lines('sfx_t', 'sfx_d'); var sw = document.createElement('input'); sw.type = 'checkbox'; sw.checked = on(); sw.style.cssText = 'width:24px;height:24px;flex:none';
-    sw.addEventListener('change', function () { try { localStorage.setItem('zh-sfx', sw.checked ? '1' : '0'); } catch (e) {} });
-    r1.append(l1, sw);
     var l2 = null;
     if (localStorage.getItem('zh-sfx-dev') === '1') { var r2 = row(set, anchor); l2 = lines('sfx_test', 'sfx_testd'); r2.style.cursor = 'pointer'; r2.append(l2, mk('span', '', '🔊')); r2.addEventListener('click', openTest); }   /* owner's list: open the app with ?sfx=1 */
-    var _al = applyLang; applyLang = function () { _al.apply(this, arguments); l1.set(); if (l2) l2.set(); };
+    var _al = applyLang; applyLang = function () { _al.apply(this, arguments); if (l2) l2.set(); };
   }
 })();
