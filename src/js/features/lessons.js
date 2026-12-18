@@ -357,7 +357,7 @@
         e.append(mk('p', 'qt', t2('bt_words')), ch);
       }
       try { if (window.zhGoalTick) zhGoalTick(); if (window.zhPaintReview) zhPaintReview(); } catch (x) {}
-      beep(true);
+      beep(true); try { window.zhSfx && zhSfx.play('done'); } catch (x) {}
       body.textContent = ''; body.appendChild(e);
       foot.className = 'btfoot'; foot.textContent = ''; var go = mk('button', 'btgo', t2('bt_cont'));
       go.addEventListener('click', function () { if (!isCk) JUST = { n: n, i: i, b: b }; close(); renderTopic(i); window.scrollTo(0, 0); });

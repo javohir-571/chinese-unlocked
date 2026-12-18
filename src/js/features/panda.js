@@ -505,6 +505,7 @@
       fx('text', mouthX + A.face * 14, mouthY + 30, lang === 'ru' ? 'ням!' : 'nom!');
       for (var i = 0; i < 4; i++) fx('crumb', mouthX + rnd(-8, 8), mouthY, '', CRUMB[A.food] || '#7cc35a');
       if (navigator.vibrate) try { navigator.vibrate(8); } catch (x) {}
+      try { window.zhSfx && zhSfx.play('munch'); } catch (x) {}
       if (A.bite >= 4) {   /* all eaten: now it counts (food is only used up once it is eaten) */
         A.done = true; if (window.zhShop) zhShop.feed(A.food); miniKey = '';
         for (var j = 0; j < 6; j++) setTimeout(function () { fx('heart', A.x + rnd(-30, 30), PH * .7, '❤️'); }, j * 120);
@@ -623,6 +624,7 @@
     shadow = mk('div', 'pzshadow'); stage.appendChild(shadow);
     act = mk('div', 'pzact'); flip = mk('div', 'pzflip'); tilt = mk('div', 'pztilt'); inn = mk('div', 'pzin');
     tilt.appendChild(inn); flip.appendChild(tilt); act.appendChild(flip); stage.appendChild(act);
+    act.addEventListener('pointerdown', function () { try { window.zhSfx && zhSfx.play('pop'); } catch (e) {} });
     act.addEventListener('pointerdown', onDown); act.addEventListener('pointermove', onMove);
     act.addEventListener('pointerup', onUp); act.addEventListener('pointercancel', onUp);
     act.addEventListener('lostpointercapture', function (e) { if (grab) onUp(e); });

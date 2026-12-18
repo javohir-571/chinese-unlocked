@@ -231,7 +231,7 @@
       if (x.st === 'lock') b.appendChild(mk('span', 'lk', '🔒'));
       if (x.st === 'cur') { row.appendChild(mk('div', 'cpbub ' + (P[0] > W / 2 ? 'l' : 'r'), t2((x.k === 'l' && lp(n, x.i)) ? 'cp_cont' : 'cp_start'))); curEl = row; }
       b.addEventListener('click', function () {
-        if (x.st === 'lock') { say2(t2('cp_locked')); return; }
+        if (x.st === 'lock') { try { window.zhSfx && zhSfx.play('lock'); } catch (e) {} say2(t2('cp_locked')); return; }
         if (x.k === 'l') show('topic:' + x.i); else openG(x.i);
       });
       row.append(b, lab); path.appendChild(row);

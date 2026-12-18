@@ -193,6 +193,12 @@ test('only the owner can give or take away stars; admins and students cannot', a
   await assertFails(setDoc(doc(as(ADMIN), 'grants', STU, 'in', 'x3'), { n: 100, t: 1 }));
   await assertFails(setDoc(doc(as(STU), 'grants', STU, 'in', 'x4'), { n: 100, t: 1 }));
   await assertFails(setDoc(doc(as(OWNER), 'grants', STU, 'in', 'x5'), { n: 5000000, t: 1 }));
+  await assertSucceeds(setDoc(doc(as(OWNER), 'grants', STU, 'in', 'x6'), { n: 10, t: 1, m: 'Congrats!' }));
+  await assertFails(setDoc(doc(as(OWNER), 'grants', STU, 'in', 'x7'), { n: 10, t: 1, m: '' }));
+  await assertFails(setDoc(doc(as(OWNER), 'grants', STU, 'in', 'x8'), { n: 10, t: 1, m: 'x'.repeat(301) }));
+  await assertFails(setDoc(doc(as(OWNER), 'grants', STU, 'in', 'x9'), { n: 10, t: 1, m: 5 }));
+  await assertFails(setDoc(doc(as(OWNER), 'grants', STU, 'in', 'x10'), { n: 10, t: 1, z: 'extra' }));
+  await assertFails(setDoc(doc(as(ADMIN), 'grants', STU, 'in', 'x11'), { n: 10, t: 1, m: 'hi' }));
   await assertFails(setDoc(doc(as(OWNER), 'grants', STU, 'in', 'x6'), { n: 10, t: 1, note: 'x' }));
 });
 test('only the learner reads and removes their star changes; nobody can edit one', async () => {

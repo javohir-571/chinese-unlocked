@@ -321,6 +321,7 @@
       paint();
     });
   }
+  S2('cl_out_q', 'Are you sure you want to sign out of Chinese Unlocked?', 'Вы уверены, что хотите выйти из Chinese Unlocked?');
   function signOut() {
     return upload().catch(function () {}).then(function () {
       if (timer) { clearInterval(timer); timer = null; }
@@ -387,7 +388,7 @@
         ab.addEventListener('click', openAdmin); row.appendChild(ab);
       }
       var o = mk('button', 'start', tr('cl_out')); o.style.cssText = 'width:auto;margin:0;padding-left:18px;padding-right:18px;background:transparent;color:var(--ink);border:1px solid var(--line)';
-      o.addEventListener('click', signOut); row.appendChild(o);
+      o.addEventListener('click', function () { if (confirm(t2('cl_out_q'))) signOut(); }); row.appendChild(o);
       c.appendChild(row); box.appendChild(c);
     } else {
       var r2 = mk('div'); r2.style.cssText = 'display:flex;justify-content:flex-start';
@@ -438,6 +439,9 @@
   S2('ad_st_bad', 'Type a whole number from 1 to 100000.', 'Введите целое число от 1 до 100000.');
   S2('ad_st_ok', 'Done. %t% will get the change the next time they open the app.', 'Готово. %t% получит изменение, когда откроет приложение.');
   S2('ad_st_fail', 'Could not save. Check your connection.', 'Не удалось сохранить. Проверьте соединение.');
+  S2('ad_st_msg', 'Send a message with it', 'Отправить сообщение вместе с этим');
+  S2('ad_st_msgph', 'Your message, e.g. Congrats on your streak! Here are some stars for you.', 'Ваше сообщение, например: Поздравляю с серией! Вот вам несколько звёзд.');
+  S2('ad_st_msgbad', 'Type the message or untick the box.', 'Напишите сообщение или снимите галочку.');
   function starEditor(r) {
     var box = mk('div', 'bub'); box.style.cssText = 'margin-top:12px;padding:12px 14px';
     var h = mk('div', '', t2('ad_st_t')); h.style.cssText = 'font-weight:800;margin-bottom:4px';
@@ -452,13 +456,22 @@
       if (!(n >= 1 && n <= 100000) || String(inp.value).indexOf('.') >= 0) { say2(t2('ad_st_bad')); return; }
       var who = r.name || r.email || '?';
       if (!confirm(t2(sign > 0 ? 'ad_st_q_give' : 'ad_st_q_take').replace('%n%', n).replace('%t%', who))) return;
+      var msg = mchk.checked ? mtx.value.trim().slice(0, 300) : '';
+      if (mchk.checked && !msg) { say2(t2('ad_st_msgbad')); return; }
       give.disabled = take.disabled = true;
-      F.setDoc(F.doc(F.collection(db, 'grants', r.id, 'in')), { n: sign * n, t: Date.now() })
-        .then(function () { inp.value = ''; say2(t2('ad_st_ok').replace('%t%', who)); }, function (e) { console.warn('grant', e); say2(t2('ad_st_fail')); })
+      var doc = { n: sign * n, t: Date.now() }; if (msg) doc.m = msg;   /* without a message the old rules still accept it */
+      F.setDoc(F.doc(F.collection(db, 'grants', r.id, 'in')), doc)
+        .then(function () { inp.value = ''; mtx.value = ''; mchk.checked = false; mtx.hidden = true; say2(t2('ad_st_ok').replace('%t%', who)); }, function (e) { console.warn('grant', e); say2(t2('ad_st_fail')); })
         .then(function () { give.disabled = take.disabled = false; });
     }
     give.addEventListener('click', function () { go(1); }); take.addEventListener('click', function () { go(-1); });
-    row.append(inp, give, take); box.append(h, d, row); return box;
+    var mrow = mk('label'); mrow.style.cssText = 'display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:700;cursor:pointer';
+    var mchk = document.createElement('input'); mchk.type = 'checkbox'; mchk.style.cssText = 'width:20px;height:20px';
+    mrow.append(mchk, mk('span', '', t2('ad_st_msg')));
+    var mtx = document.createElement('textarea'); mtx.rows = 3; mtx.maxLength = 300; mtx.hidden = true; mtx.placeholder = t2('ad_st_msgph');
+    mtx.style.cssText = 'width:100%;box-sizing:border-box;margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;resize:vertical';
+    mchk.addEventListener('change', function () { mtx.hidden = !mchk.checked; if (mchk.checked) mtx.focus(); });
+    row.append(inp, give, take); box.append(h, d, row, mrow, mtx); return box;
   }
 
   /* ----- one student's details ----- */

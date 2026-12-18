@@ -155,7 +155,7 @@
     if (it.g === 'wear') o.eq[it.slot] = id;
     if (it.g === 'house') o.eq.house = id;
     if (it.g === 'deco' && typeof o.eq.deco === 'string') o.eq.deco = (o.eq.deco ? o.eq.deco + ',' : '') + id;   /* a new decoration is shown */
-    save(o); say2(f(t2('sh_bought'), { t: nm(id) })); refresh();
+    save(o); say2(f(t2('sh_bought'), { t: nm(id) })); refresh(); try { window.zhSfx && zhSfx.play('coin'); } catch (e) {}
     return true;
   }
   /* ---------- panda hunger ---------- */
@@ -259,7 +259,7 @@
     up: { en: 'You received %n% stars!', ru: 'Вам начислено звёзд: %n%!', xen: 'A gift of %n% stars from Chinese Unlocked. You now have %b% ⭐. Spend them in the Store!', xru: 'Подарок от Chinese Unlocked: %n% звёзд. Теперь у вас %b% ⭐. Потратьте их в магазине!' },
     down: { en: '%n% stars were taken away', ru: 'Списано звёзд: %n%', xen: 'Chinese Unlocked changed your stars: −%n% ⭐. You now have %b% ⭐.', xru: 'Chinese Unlocked изменил ваши звёзды: −%n% ⭐. Теперь у вас %b% ⭐.' }
   };
-  function receiveGrant(id, n) {
+  function receiveGrant(id, n, msg) {
     n = Math.round(+n || 0); if (!n) return;
     var o = null; try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
     o = o && typeof o === 'object' ? o : {}; o.b = o.b || {}; o.u = o.u || {}; o.eq = o.eq || {}; o.pd = o.pd || {};
@@ -271,8 +271,8 @@
     try { if (window.zhStarsPaint) zhStarsPaint(); } catch (e) {}   /* the profile shows the new number straight away */
     if (!n) return;
     var T = n > 0 ? S1.up : S1.down, v = { n: Math.abs(n), b: realBalance().toLocaleString() };
-    say2((n > 0 ? '⭐ ' : '') + f(lang === 'ru' ? T.ru : T.en, v));
-    try { if (window.__zhNotify) __zhNotify({ id: k, go: 'profile', title: '⭐ ' + f(T.en, v), titleRu: '⭐ ' + f(T.ru, v), text: f(T.xen, v), textRu: f(T.xru, v) }); } catch (e) {}
+    say2((n > 0 ? '⭐ ' : '') + f(lang === 'ru' ? T.ru : T.en, v)); try { if (n > 0 && window.zhSfx) zhSfx.play('star'); } catch (e) {}
+    try { if (window.__zhNotify) __zhNotify({ id: k, go: 'profile', title: '⭐ ' + f(T.en, v), titleRu: '⭐ ' + f(T.ru, v), text: msg || f(T.xen, v), textRu: msg || f(T.xru, v) }); } catch (e) {}   /* the owner's own message, when there is one, replaces the standard text */
   }
   /* star changes from the owner, newest first: [[time, n]] (for the profile's "recent" list) */
   function grants() {

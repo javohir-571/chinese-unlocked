@@ -6,7 +6,7 @@
      requests/{uid}/in/{fid}   { name, code, t }                   a friend request from fid (made with uid's code); uid accepts or declines
      friends/{uid}/list/{fid}  { name, since }                     your friends list (the one who accepts writes both sides)
      gifts/{uid}/in/{id}       { from, fromName, item, t }         a streak freeze from a friend, deleted when collected
-     grants/{uid}/in/{id}      { n, t }                            stars given (+) or taken (-) by the owner in the admin panel
+     grants/{uid}/in/{id}      { n, t, m? }                          stars given (+) or taken (-) by the owner in the admin panel
    Requests I sent are remembered on this device ('zh-fr-sent') to show them as waiting and to say when they are accepted;
    requests I received and already announced are in 'zh-fr-seen'.
    The rules (firestore.rules) and their tests (tests/rules.test.mjs) check all of this. */
@@ -113,7 +113,7 @@
     F.getDocs(F.collection(db, 'grants', u, 'in')).then(function (qs) {
       qs.forEach(function (d) {
         var x = d.data() || {};
-        try { zhShop.receiveGrant(d.id, x.n); } catch (e) { return; }
+        try { zhShop.receiveGrant(d.id, x.n, typeof x.m === 'string' ? x.m.slice(0, 300) : ''); } catch (e) { return; }
         F.deleteDoc(F.doc(db, 'grants', u, 'in', d.id)).catch(function () {});
       });
     }).catch(function (e) { console.warn('grants', e); });

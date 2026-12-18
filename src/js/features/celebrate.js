@@ -52,7 +52,7 @@
     var bt = mk('div', 'cbbtns'), ok = mk('button', 'start', t2('cb_ok')), all = mk('button', 'start ghost', t2('cb_all'));
     bt.append(all, ok); body.appendChild(bt);
     var fx = fireworks(m);
-    chime();
+    if (!(window.__zhSfxAchieve && __zhSfxAchieve())) chime();   /* the sound-effects trial has its own, richer sound */
     function done(goAll) {
       fx.stop(); m.classList.remove('celeb'); obs.disconnect();
       if (!m.hidden) document.getElementById('certX').click();

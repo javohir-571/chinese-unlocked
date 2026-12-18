@@ -84,7 +84,8 @@ service cloud.firestore {
     /* stars given or taken away by the owner (admin panel); only the learner reads and removes them once added */
     match /grants/{uid}/in/{id} {
       allow create: if isOwner()
-        && request.resource.data.keys().hasOnly(['n','t'])
+        && request.resource.data.keys().hasOnly(['n','t','m'])
+        && (!('m' in request.resource.data) || (request.resource.data.m is string && request.resource.data.m.size() >= 1 && request.resource.data.m.size() <= 300))
         && request.resource.data.n is int && request.resource.data.n != 0
         && request.resource.data.n >= -100000 && request.resource.data.n <= 100000
         && request.resource.data.t is number;
