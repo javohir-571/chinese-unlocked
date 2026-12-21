@@ -18608,7 +18608,7 @@ re2js/build/index.js:
         else if (k === 'zh-notes') m = mergeNotes(a, b);
         else m = mg(a, b);
         var ms = JSON.stringify(m);
-        if (ms !== JSON.stringify(a)) { setLS(k, ms); changed = true; }
+        if (ms !== JSON.stringify(a)) { setLS(k, ms); if (k !== 'zh-act') changed = true; }   /* activity minutes alone are not worth a reload */
       });
       TXT_KEYS.forEach(function (k) {
         if (getLS(k) === null && cloud[k] !== undefined) { setLS(k, cloud[k]); changed = true; }
@@ -18663,10 +18663,12 @@ re2js/build/index.js:
       var tries = +(sessionStorage.getItem('zh-cloud-rl') || 0);
       if (changed && tries < 3) {
         try { sessionStorage.setItem('zh-cloud-rl', String(tries + 1)); } catch (e) {}
+        try { var cv = typeof current === 'string' ? current : ''; if (/^(settings|profile|levels|practice|games|writing(:.*)?|speaking(:.*)?|trans|shop|friends|prod|notes|ach|review|search|panda)$/.test(cv)) sessionStorage.setItem('zh-cloud-view', cv); } catch (e) {}   /* come back to the same page after the reload */
         reloading = true; setTimeout(function () { location.reload(); }, 150);
         return;
       }
       setTimeout(function () { try { sessionStorage.removeItem('zh-cloud-rl'); } catch (e) {} }, 8000);
+      try { var rv = sessionStorage.getItem('zh-cloud-view'); if (rv) { sessionStorage.removeItem('zh-cloud-view'); if (!current) show(rv); } } catch (e) {}
       ready = true; lastSnap = '';
       tellJoined(); tellSignIn(); ownerNews();
       return upload().then(function () { return saveSummary(false).catch(function () {}); });
