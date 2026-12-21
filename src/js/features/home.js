@@ -83,7 +83,7 @@
   function arrange() {
     var box = document.querySelector('#menu>.menu'); if (!box) return;
     pb.querySelector('.name').textContent = t2('hm_prac');
-    ['searchBtn', 'lvToggle', 'rvBtn', 'pracBtn', 'gmBtn', 'wrBtn', 'trBtn', 'shBtn'].forEach(function (id) {
+    ['searchBtn', 'lvToggle', 'rvBtn', 'pracBtn', 'gmBtn', 'wrBtn', 'speakTile', 'trBtn', 'shBtn'].forEach(function (id) {
       var el = id === 'pracBtn' ? pb : $(id); if (el) box.appendChild(el);   /* appending moves it to the end: this sets the order */
     });
   }
