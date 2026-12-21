@@ -40,6 +40,7 @@
   S2('sp_t5', 'neutral tone (short and light)', 'нейтральный тон (короткий, лёгкий)');
   S2('sp_pyshow', 'Show pinyin', 'Показать пиньинь');
   S2('sp_pyhide', 'Hide pinyin', 'Скрыть пиньинь');
+  S2('sp_toneonly', 'The sounds could not be checked on this phone, so only your tones were judged.', 'На этом телефоне не удалось проверить звуки, поэтому оценены только тоны.');
   S2('sp_stat', 'Words: %n% · Average: %a%%', 'Слов: %n% · В среднем: %a%%');
   S2('sp_easy', 'You haven’t learned many words yet, so here are easy HSK 1 words.', 'Вы пока выучили мало слов, поэтому здесь простые слова HSK 1.');
   S2('sp_pick', 'Choose a topic', 'Выберите тему');
@@ -264,15 +265,36 @@
       var sum = 0;
       best.d.forEach(function (x, i) {
         var v = x.v || 0, T = tones[i];
-        if (T && x.r && x.r.t >= 1 && x.r.t <= 4 && v >= 0.55) {      /* the right sound was heard: the tone is judged by the pitch */
-          var m = T.m[x.r.t]; x.pm = m; x.mt = T.t;
-          if (m >= 0.55 || T.t === x.r.t) { x.k = 'ok'; v = 1; } else { x.k = 'tone'; x.hr = { b: x.r.b, t: T.t }; v = 0.4 + 0.5 * m; }
+        if (T && x.r && x.r.t >= 1 && x.r.t <= 4 && v >= 0.55 && x.c !== '一') {      /* the right sound was heard: the tone is judged by the pitch */
+          var nx = best.d[i + 1], acc = [x.r.t];
+          if (x.r.t === 3 && nx && nx.r && nx.r.t === 3) acc.push(2);          /* 3-3 becomes 2-3 */
+          if (x.r.t === 3 && nx) acc.push(1);                                   /* a third tone before another word is only the low part */
+          if (x.c === '不' && nx && nx.r && nx.r.t === 4) acc.push(2);          /* bù before a 4th tone is bú */
+          var m = Math.max.apply(null, acc.map(function (t) { return T.m[t]; })); x.pm = m; x.mt = T.t;
+          if (m >= 0.55 || acc.indexOf(T.t) >= 0) { x.k = 'ok'; v = 1; } else { x.k = 'tone'; x.hr = { b: x.r.b, t: T.t }; v = 0.4 + 0.5 * m; }
         }
         sum += v;
       });
       best.p = Math.max(0, Math.min(100, Math.round(100 * sum / best.d.length))); best.pitch = true;
     }
     return best;
+  }
+  /* the phone's recogniser heard nothing, but the voice was measured: judge the tones alone (never more than 85%, the sounds are unchecked) */
+  function toneOnly(text, py, tones) {
+    var E = expected(text, py), sum = 0;
+    var d = E.map(function (x, i) {
+      var T = tones[i], k = 'ok', v = 1, hr = null;
+      if (T && x.r && x.r.t >= 1 && x.r.t <= 4 && x.c !== '一') {
+        var nx = E[i + 1], acc = [x.r.t];
+        if (x.r.t === 3 && nx && nx.r && nx.r.t === 3) acc.push(2);
+        if (x.r.t === 3 && nx) acc.push(1);
+        if (x.c === '不' && nx && nx.r && nx.r.t === 4) acc.push(2);
+        var m = Math.max.apply(null, acc.map(function (t) { return T.m[t]; }));
+        if (!(m >= 0.55 || acc.indexOf(T.t) >= 0)) { k = 'tone'; v = 0.4 + 0.5 * m; hr = { b: x.r.b, t: T.t }; }
+      }
+      sum += v; return { c: x.c, r: x.r, k: k, hr: hr, v: v };
+    });
+    return { p: Math.min(85, Math.max(0, Math.round(100 * sum / (E.length || 1)))), d: d, heard: '', toneOnly: true };
   }
   window.zhSpeakScore = score;   /* used by tests */
 
@@ -281,7 +303,7 @@
      The speech recogniser mostly writes down the word it expects, so it hardly ever tells a wrong tone. So the pitch of the voice is
      measured as well (microphone -> pitch every 20 ms) and the shape of every syllable is compared with the four tones.
      Everything happens on the phone; nothing is recorded or sent. If the microphone cannot be shared, the score uses the recogniser only. */
-  var PT = { ok: !(window.matchMedia && matchMedia('(pointer:coarse)').matches), want: false, ctx: null, stream: null, an: null, buf: null, timer: null, frames: [], sr: 44100 };
+  var PT = { ok: true, want: false, ctx: null, stream: null, an: null, buf: null, timer: null, frames: [], sr: 44100 };
   function f0of(b, sr) {   /* pitch of one 1024-sample piece, 0 = no clear pitch */
     var n = 1024, lo = Math.floor(sr / 420), hi = Math.floor(sr / 75), i, l;
     if (b.length < n + hi + 2) return 0;
@@ -303,21 +325,23 @@
     PT.an.getFloatTimeDomainData(PT.buf);
     var b = PT.buf, e = 0, i; for (i = 0; i < 1024; i++) e += b[i] * b[i];
     var rms = Math.sqrt(e / 1024);
-    PT.frames.push({ rms: rms, f: rms > 0.008 ? f0of(b, PT.sr) : 0 });
+    PT.frames.push({ rms: rms, f: rms > 0.008 ? f0of(b, PT.sr) : 0, t: Date.now() });
     if (PT.frames.length > 1500) PT.frames.shift();
   }
-  function ptStart() {
+  function ptStart() {   /* resolves when the microphone is ready (or could not be opened), so the recogniser starts after it */
     PT.frames = []; PT.want = true;
-    if (!PT.ok || PT.timer || PT.starting || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return;
-    PT.starting = true;
-    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(function (st) {
-      PT.starting = false;
-      if (!PT.want) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
-      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) { st.getTracks().forEach(function (t) { t.stop(); }); PT.ok = false; return; }
-      PT.stream = st; PT.ctx = new AC(); PT.sr = PT.ctx.sampleRate;
-      var src = PT.ctx.createMediaStreamSource(st); PT.an = PT.ctx.createAnalyser(); PT.an.fftSize = 2048; src.connect(PT.an); PT.buf = new Float32Array(2048);
-      PT.timer = setInterval(ptTick, 20);
-    }).catch(function () { PT.starting = false; PT.ok = false; });
+    return new Promise(function (res) {
+      if (!PT.ok || PT.timer || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { res(); return; }
+      var done = false; function fin() { if (!done) { done = true; res(); } }
+      setTimeout(fin, 1500);
+      navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(function (st) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!PT.want || !AC) { st.getTracks().forEach(function (t) { t.stop(); }); if (!AC) PT.ok = false; fin(); return; }
+        PT.stream = st; PT.ctx = new AC(); PT.sr = PT.ctx.sampleRate;
+        var src = PT.ctx.createMediaStreamSource(st); PT.an = PT.ctx.createAnalyser(); PT.an.fftSize = 2048; src.connect(PT.an); PT.buf = new Float32Array(2048);
+        PT.timer = setInterval(ptTick, 20); fin();
+      }).catch(function () { PT.ok = false; fin(); });
+    });
   }
   function ptStop() {
     PT.want = false; clearInterval(PT.timer); PT.timer = null; PT.an = null;
@@ -336,6 +360,7 @@
     var out = {}; for (t = 1; t <= 4; t++) { out[t] = Math.max(0, 1 - m[t] / 3.4); if (t !== bt) out[t] *= 0.8; }
     return { t: bt, m: out };
   }
+  function voicedCount(frames) { var c = 0; frames.forEach(function (x) { if (x.f > 0 && x.rms > 0.012) c++; }); return c; }
   function analyseTones(frames, n) {   /* -> one {t, m} per syllable, or null when the voice was too short or unclear */
     var F = frames.map(function (x) { return x.f > 0 ? 12 * Math.log(x.f) / Math.LN2 : 0; }), first = -1, last = -1, i;
     for (i = 0; i < F.length; i++) if (F[i] && frames[i].rms > 0.012) { if (first < 0) first = i; last = i; }
@@ -362,6 +387,7 @@
       var sm = pts.map(function (v, k) { var a = pts[Math.max(0, k - 1)], c = pts[Math.min(pts.length - 1, k + 1)]; return (a + v + c) / 3; });
       out.push(toneOf(sm));
     }
+    out.end = last + 1;
     return out;
   }
   window.zhToneOf = toneOf; window.zhAnalyseTones = analyseTones;   /* used by tests */
@@ -392,7 +418,7 @@
       if (S.dead) return;
       var r, code = null, began = Date.now();
       try { r = new R(); } catch (e) { o.error('unsupported'); finish(true); return; }
-      S.r = r; r.lang = 'zh-CN'; r.interimResults = true; r.maxAlternatives = 8; r.continuous = !!keep;
+      S.r = r; r.lang = 'zh-CN'; r.interimResults = true; r.maxAlternatives = 8; r.continuous = true;
       r.onresult = function (e) {
         if (S.dead) return;
         S.t0 = Date.now();
@@ -407,9 +433,9 @@
       r.onend = function () {
         if (S.dead) return;
         if (code) { o.error(code); finish(true); return; }
-        if (S.last && !keep) { deliver([S.last]); return; }        /* a very short word often only comes as a "maybe" */
-        S.last = '';
-        if (Date.now() - S.t0 < idleMs) { S.fails = Date.now() - began < 400 ? S.fails + 1 : 0; if (S.fails > 25) { o.error('error'); finish(true); return; } setTimeout(one, S.fails ? 300 : 40); return; }
+        if (S.last) { var lastTxt = S.last; S.last = ''; deliver([lastTxt]); if (S.dead) return; }     /* a very short word often only comes as a "maybe" */
+        if (!keep && S.got) return;
+        if (Date.now() - S.t0 < idleMs) { S.fails = Date.now() - began < 700 ? S.fails + 1 : 0; if (S.fails > 25) { o.error('error'); finish(true); return; } setTimeout(one, S.fails ? 300 : 40); return; }
         finish(false);
       };
       try { r.start(); } catch (e) { if (Date.now() - S.t0 < idleMs) setTimeout(one, 300); else finish(true); }
@@ -440,6 +466,7 @@
   }
 
   /* ---------- 1. read the word ---------- */
+  var micSeq = 0;
   var DECK = [], DPOS = 0, DSIG = '', RS = { n: 0, sum: 0 };
   function pool() {
     var K = {}; try { K = zhKnown().w; } catch (e) {}
@@ -482,27 +509,37 @@
     if (X.easy) el.appendChild(mk('p', 'spnote', t2('sp_easy')));
     var st = mk('div', 'spst', RecCls() ? t2('sp_tap') : '');
     var res = mk('div'); var mic;
-    function begin(usePitch) {
+    function begin() {
       res.textContent = ''; mic.classList.add('on'); st.textContent = t2('sp_listen');
-      listen({
-        interim: function () {},
-        result: function (alts) {
-          var tones = null; try { if (usePitch && PT.ok) tones = analyseTones(PT.frames, E.length); } catch (e) {}
-          ptStop();
-          var r = score(w, wordPy(w), alts, tones); showRes(res, r); RS.n++; RS.sum += r.p; stat.textContent = f(t2('sp_stat'), { n: RS.n, a: Math.round(RS.sum / RS.n) });
-        },
-        error: function (c) {
-          mic.classList.remove('on'); ptStop();
-          if (c === 'audio-capture' && usePitch) { PT.ok = false; setTimeout(function () { begin(false); }, 150); return; }   /* the phone does not share the microphone: tones are then not measured */
-          if (c !== 'aborted') { st.textContent = ''; res.textContent = ''; res.appendChild(mk('div', 'spwarn', errText(c))); }
-        },
-        end: function (got, failed) { mic.classList.remove('on'); st.textContent = t2('sp_tap'); if (!got && !failed) { res.textContent = ''; res.appendChild(mk('div', 'spwarn', errText('no-speech'))); } }
-      }, 25000);
-      if (usePitch && PT.ok) ptStart();
+      var myMic = ++micSeq;
+      ptStart().then(function () {
+        if (myMic !== micSeq || !mic.classList.contains('on')) return;
+        listen({
+          interim: function () {},
+          result: function (alts) {
+            var tones = null; try { if (PT.timer) tones = analyseTones(PT.frames, E.length); } catch (e) {}
+            ptStop();
+            var r = score(w, wordPy(w), alts, tones); showRes(res, r); RS.n++; RS.sum += r.p; stat.textContent = f(t2('sp_stat'), { n: RS.n, a: Math.round(RS.sum / RS.n) });
+          },
+          error: function (c) {
+            mic.classList.remove('on'); ptStop();
+            if (c !== 'aborted') { st.textContent = ''; res.textContent = ''; res.appendChild(mk('div', 'spwarn', errText(c))); }
+          },
+          end: function (got, failed) {
+            mic.classList.remove('on'); st.textContent = t2('sp_tap');
+            if (got || failed) { ptStop(); return; }
+            /* the recogniser heard nothing: if the voice itself was there, judge the tones */
+            var tones = null; try { if (PT.timer && voicedCount(PT.frames) >= 8) tones = analyseTones(PT.frames, E.length); } catch (e) {}
+            ptStop(); res.textContent = '';
+            if (tones) { var r2 = toneOnly(w, wordPy(w), tones); showRes(res, r2); RS.n++; RS.sum += r2.p; stat.textContent = f(t2('sp_stat'), { n: RS.n, a: Math.round(RS.sum / RS.n) }); }
+            else res.appendChild(mk('div', 'spwarn', errText('no-speech')));
+          }
+        }, 12000);
+      });
     }
     mic = micBtn(function () {
-      if (REC) { stopRec(); mic.classList.remove('on'); st.textContent = t2('sp_tap'); return; }
-      begin(true);
+      if (REC || mic.classList.contains('on')) { micSeq++; stopRec(); mic.classList.remove('on'); st.textContent = t2('sp_tap'); return; }
+      begin();
     });
     var nb = mk('button', 'start', t2('sp_next')); nb.style.marginTop = '18px';
     nb.addEventListener('click', function () { readPage(); });
@@ -512,9 +549,7 @@
     el.append(res, nb, stat);
   }
   function toneName(t) { return t2('sp_t' + (t || 5)); }
-  function feedback(r) {   /* friendly notes on what was off */
-    var box = mk('div', 'spmsg');
-    if (r.p >= 90) { box.appendChild(mk('p', '', t2('sp_ex'))); return box; }
+  function notesOf(r) {   /* what went wrong, in plain words */
     var notes = [];
     r.d.forEach(function (x) {
       var p = x.r ? x.r.s : '';
@@ -522,8 +557,15 @@
       else if (x.k === 'sound') notes.push(f(t2('sp_sound'), { c: x.c, p: p }));
       else if (x.k === 'miss') notes.push(f(t2('sp_miss'), { c: x.c, p: p }));
     });
+    return notes;
+  }
+  function feedback(r) {   /* friendly notes on what was off */
+    var box = mk('div', 'spmsg');
+    if (r.p >= 98 && !r.toneOnly) { box.appendChild(mk('p', '', t2('sp_ex'))); return box; }
+    var notes = notesOf(r);
     if (!notes.length) notes.push(t2('sp_good'));
     notes.slice(0, 4).forEach(function (n) { box.appendChild(mk('p', '', n)); });
+    if (r.toneOnly) box.appendChild(mk('p', 'sphd', t2('sp_toneonly')));
     return box;
   }
   function heardLine(r) {
@@ -630,40 +672,70 @@
     if (!DL) return;
     DL.rows.forEach(function (x, i) { x.r.classList.toggle('cur', !DL.done && i === DL.p); });
     var reds = DL.st.filter(function (s) { return s === 'bad'; }).length;
-    DL.mic.classList.toggle('on', !!REC);
+    DL.mic.classList.toggle('on', !!REC || !!DL.auto);
     DL.mic.disabled = !RecCls() || DL.done;
     DL.skip.disabled = DL.done;
     if (!REC && !DL.done) DL.stEl.textContent = DL.msg || (DL.pass && reds ? t2('sp_redo') : '');
     if (DL.done) finish();
   }
   function scrollTo(i) { try { DL.rows[i].r.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} }
+  function mark(i, r) {   /* colour the line, show the percentage and what went wrong */
+    var row = DL.rows[i], ok = r.p >= 75;
+    if (DL.first[i] == null) DL.first[i] = r.p;
+    DL.st[i] = ok ? 'ok' : 'bad';
+    row.r.classList.toggle('spg', ok); row.r.classList.toggle('spr', !ok);
+    row.sc.textContent = r.p + '%';
+    var n = r.p >= 98 ? [] : notesOf(r); row.heard.textContent = n.slice(0, 2).join('  ');
+  }
   function go() {   /* one listening session for the whole dialogue: it stays on and moves from line to line by itself */
     if (!DL || DL.done) return;
     scrollTo(DL.p);
     DL.msg = ''; DL.stEl.textContent = '';
-    listen({
-      interim: function () {},
-      result: function (alts) {
-        if (!DL || DL.done) return;
-        var i = DL.p, row = DL.rows[i], x = DL.L[i], r = score(x.zh, x.py, alts), ok = r.p >= 75;
-        if (DL.first[i] == null) DL.first[i] = r.p;
-        DL.st[i] = ok ? 'ok' : 'bad';
-        row.r.classList.toggle('spg', ok); row.r.classList.toggle('spr', !ok);
-        row.sc.textContent = r.p + '%';
-        advance(); paintDlg();
-        if (!DL.done) scrollTo(DL.p);
-      },
-      error: function (c) {
-        if (c === 'aborted' || !DL) return;
-        DL.auto = false; DL.msg = errText(c); DL.stEl.textContent = DL.msg; try { say2(DL.msg); } catch (x) {}
-      },
-      end: function (got, failed) {
-        if (!DL) return;
-        DL.auto = false;
-        if (!got && !failed) { DL.msg = errText('no-speech'); try { say2(DL.msg); } catch (x) {} }
-        paintDlg();
-      }
-    }, 45000, true);
+    var tick = null; if (DL.tick) clearInterval(DL.tick);
+    function syl(i) { return expected(DL.L[i].zh, DL.L[i].py).length; }
+    function tonesFor(i, need) {
+      try {
+        var n = syl(i); if (!PT.timer || n > 10) return null;
+        if (need && voicedCount(PT.frames) < Math.max(6, n * 3)) return null;
+        var T = analyseTones(PT.frames, n); if (T) PT.frames = PT.frames.slice(T.end);
+        return T;
+      } catch (e) { return null; }
+    }
+    ptStart().then(function () {
+      if (!DL || DL.done || !DL.auto) { ptStop(); return; }
+      /* if the recogniser stays silent although the voice was there, the line is judged by its tones (see toneOnly) */
+      tick = DL.tick = setInterval(function () {
+        if (!DL || DL.done || !PT.timer) { if (!DL || !PT.timer) clearInterval(tick); return; }
+        var fr = PT.frames, nowT = Date.now(), v = 0, lastT = 0;
+        for (var k = fr.length - 1; k >= 0 && nowT - fr[k].t < 6000; k--) if (fr[k].f > 0 && fr[k].rms > 0.012) { v++; if (!lastT) lastT = fr[k].t; }
+        if (v >= 8 && lastT && nowT - lastT > 2600) {
+          var i = DL.p, T = tonesFor(i, true);
+          if (T) { mark(i, toneOnly(DL.L[i].zh, DL.L[i].py, T)); advance(); paintDlg(); if (!DL.done) scrollTo(DL.p); }
+          else PT.frames = [];
+        }
+      }, 500);
+      listen({
+        interim: function () {},
+        result: function (alts) {
+          if (!DL || DL.done) return;
+          var i = DL.p, x = DL.L[i], T = tonesFor(i, false);
+          mark(i, score(x.zh, x.py, alts, T));
+          advance(); paintDlg();
+          if (!DL.done) scrollTo(DL.p);
+        },
+        error: function (c) {
+          if (c === 'aborted' || !DL) return;
+          DL.auto = false; DL.msg = errText(c); DL.stEl.textContent = DL.msg; try { say2(DL.msg); } catch (x) {}
+        },
+        end: function (got, failed) {
+          clearInterval(tick); ptStop();
+          if (!DL) return;
+          DL.auto = false;
+          if (!got && !failed) { DL.msg = errText('no-speech'); try { say2(DL.msg); } catch (x) {} }
+          paintDlg();
+        }
+      }, 60000, true);
+    });
     paintDlg();
   }
   function finish() {

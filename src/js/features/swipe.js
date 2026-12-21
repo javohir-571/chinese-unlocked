@@ -7,7 +7,7 @@
    sideways itself (scrolling rows, sliders, writing pads). */
 (function () {
   var sty = document.createElement('style');   /* the sideways overflow is hidden for good: switching it on and off during a swipe made the phone re-measure the page (flicker, lag) */
-  sty.textContent = 'html{overflow-x:hidden}#bar{contain:layout style;transform:translate3d(0,0,0)}'; document.head.appendChild(sty);
+  sty.textContent = 'html{overflow-x:hidden}#bar,.topbar{transform:translate3d(0,0,0);will-change:transform;backface-visibility:hidden}main{will-change:transform;backface-visibility:hidden}';   /* all three stay on their own layers for good, so the phone never has to build or drop layers in the middle of a swipe */ document.head.appendChild(sty);
   var ORDER = [null, 'settings', 'profile'];
   var st = null, W = 375;
 
@@ -48,28 +48,36 @@
 
   /* the red tab marker glides with the finger, the bar itself never moves or hides */
   var TABS = ['tabMenu', 'tabSettings', 'tabProfile'];
-  function pillFollow(dx) {
-    var pl = document.querySelector('.pill'); if (!pl) return;
-    var i = idx(), j = i + (dx < 0 ? 1 : -1); if (j < 0 || j >= TABS.length) return;
-    var a = document.getElementById(TABS[i]), b = document.getElementById(TABS[j]); if (!a || !b) return;
-    var p = clamp(Math.abs(dx) / W, 0, 1);
-    pl.style.transition = 'none';
-    pl.style.transform = 'translate(' + (a.offsetLeft + (b.offsetLeft - a.offsetLeft) * p) + 'px,' + a.offsetTop + 'px)';
+  var PG = null;
+  function pillGeo() {   /* measured once per swipe, not on every finger move */
+    var pl = document.querySelector('.pill'), i = idx(); if (!pl || i < 0) return null;
+    var g = { pl: pl, i: i, pos: TABS.map(function (id) { var e = document.getElementById(id); return e ? [e.offsetLeft, e.offsetTop] : [0, 0]; }) };
+    return g;
   }
-  function pillBack() { var pl = document.querySelector('.pill'); if (pl) { pl.style.transition = ''; if (typeof movePill === 'function') movePill(); } }
+  function pillFollow(dx) {
+    if (!PG) PG = pillGeo(); if (!PG) return;
+    var j = PG.i + (dx < 0 ? 1 : -1); if (j < 0 || j >= TABS.length) return;
+    var a = PG.pos[PG.i], b = PG.pos[j], p = clamp(Math.abs(dx) / W, 0, 1);
+    PG.pl.style.transition = 'none';
+    PG.pl.style.transform = 'translate(' + (a[0] + (b[0] - a[0]) * p) + 'px,' + a[1] + 'px)';
+  }
+  function pillBack() { PG = null; var pl = document.querySelector('.pill'); if (pl) { pl.style.transition = ''; if (typeof movePill === 'function') movePill(); } }
 
   /* ----- page follows the finger ----- */
+  var raf = 0, pendDx = 0;
   function pageDrag(dx) {
-    var m = main(); if (!m) return;
-    m.style.willChange = 'transform';
-    m.style.transform = 'translate3d(' + dx + 'px,0,0)';
-    pillFollow(dx);
+    pendDx = dx; if (raf) return;
+    raf = requestAnimationFrame(function () {
+      raf = 0; var m = main(); if (!m) return;
+      m.style.transform = 'translate3d(' + pendDx + 'px,0,0)';
+      pillFollow(pendDx);
+    });
   }
   function pageSpring(dx) {
     var m = main(); if (!m) return;
     var a = m.animate([{ transform: 'translate3d(' + dx + 'px,0,0)' }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
     m.style.transform = ''; pillBack();
-    a.onfinish = a.oncancel = function () { m.style.willChange = ''; };
+    a.onfinish = a.oncancel = function () {  };
   }
   function pageGo(dx, to) {
     var m = main(); if (!m) return;
@@ -80,12 +88,12 @@
       m.style.transform = ''; pillBack();
       out.cancel();
       var inn = m.animate([{ transform: 'translate3d(' + (-dir * W * .5) + 'px,0,0)' }, { transform: 'none' }], { duration: 250, easing: 'cubic-bezier(.2,.8,.2,1)' });
-      inn.onfinish = inn.oncancel = function () { m.style.willChange = ''; };
+      inn.onfinish = inn.oncancel = function () {  };
     };
   }
 
   document.addEventListener('touchstart', function (e) {
-    st = null;
+    st = null; PG = null;
     if (e.touches.length !== 1) return;
     var t = e.touches[0], dOn = drawerOn();
     if (dOn) { st = { x: t.clientX, y: t.clientY, t: Date.now(), mode: null, kind: 'close' }; return; }
@@ -117,6 +125,7 @@
 
   function finish(cancel) {
     var s = st; st = null;
+    if (raf) { cancelAnimationFrame(raf); raf = 0; if (s && s.mode === 'page') { var m0 = main(); if (m0) m0.style.transform = 'translate3d(' + pendDx + 'px,0,0)'; } }
     if (!s || !s.mode) return;
     var dx = s.dx || 0, dt = Math.max(1, Date.now() - s.t), v = dx / dt;           /* px per ms */
     var far = Math.abs(dx) > W * 0.28 || (Math.abs(v) > 0.45 && Math.abs(dx) > 40);
