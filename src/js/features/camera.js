@@ -19,7 +19,8 @@
   S2('cm_rot', 'Rotate', 'Повернуть');
   S2('cm_retake', 'Retake', 'Переснять');
   S2('cm_read', 'Recognise text', 'Распознать текст');
-  S2('cm_dl', 'Downloading text recognition (about 4 MB, only the first time)…', 'Загрузка распознавания текста (около 4 МБ, только в первый раз)…');
+  S2('cm_dl', 'Downloading text recognition (4 MB)…', 'Загрузка распознавания текста (4 МБ)…');
+  S2('cm_once', 'This happens only once. Next time it will be ready.', 'Это только один раз. В следующий раз всё будет готово.');
   S2('cm_prep', 'Getting ready…', 'Подготовка…');
   S2('cm_reading', 'Reading the text… %n%%', 'Читаю текст… %n%%');
   S2('cm_check', 'Check the text and fix any mistakes, then translate:', 'Проверьте текст, исправьте ошибки и переведите:');
@@ -278,7 +279,8 @@
     var th = el('img', 'cmthumb'); th.src = pic.toDataURL('image/jpeg', .8);
     var bar = el('div', 'cmprog ind'), fill = el('i'); bar.appendChild(fill);
     var msg = el('p', 'cmmsg', t2(localStorage.getItem('zh-ocr') ? 'cm_prep' : 'cm_dl'));
-    P.b.append(th, bar, msg, el('p', 'cmsmall', t2('cm_priv')));
+    P.b.append(th, bar, msg);
+    if (!localStorage.getItem('zh-ocr')) P.b.appendChild(el('p', 'cmsmall', t2('cm_once')));
     P.f.append(btn(t2('cm_cancel'), '', function () { cropStep(); }));
     onProg = function (m) {
       if (my !== seq) return;
@@ -316,7 +318,7 @@
     }
     var ta = el('textarea'); ta.lang = 'zh'; ta.value = text; ta.rows = Math.min(8, Math.max(3, text.split('\n').length + 1)); ta.spellcheck = false;
     wrap.append(el('p', 'cmmsg', t2('cm_check')), ta);
-    if (conf != null && conf < 65) wrap.appendChild(el('div', 'cmwarn', t2('cm_low')));
+    
     P.b.appendChild(wrap);
     var tb = btn(t2('cm_tr'), 'p', function () { var v = ta.value.trim(); if (v) { close(); translate(v); } });
     ta.addEventListener('input', function () { tb.disabled = !ta.value.trim(); });

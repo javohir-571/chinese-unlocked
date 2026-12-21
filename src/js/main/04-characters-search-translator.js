@@ -214,7 +214,7 @@
   function trPyOf(text) { return trSeg(text).map(function (t) { return t.py; }).filter(Boolean).join(' '); }
   function showBrk(zhText, mlang) {
     trBrk.textContent = ''; var segs = zhText ? trSeg(zhText) : [];
-    trBrk.hidden = !segs.length; trNote.hidden = !trIn.value.trim(); trNote.textContent = tr('trnote');
+    trBrk.hidden = !segs.length; trNote.hidden = true;
     if (!segs.length) return;
     var h = document.createElement('h4'); h.textContent = tr('trbrk'); var box = document.createElement('div'); box.className = 'tws';
     segs.forEach(function (t) {
@@ -274,7 +274,7 @@
       if (zhSrc) trPySrc.textContent = trPyOf(txt);
     });
   }
-  trNote.textContent = tr('trnote');
+  trNote.hidden = true;
   document.getElementById('trGo').addEventListener('click', translate);
   trIn.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); translate(); } });
   document.getElementById('trClear').addEventListener('click', function () { trIn.value = ''; seq++; showTr('', '', false); showBrk('', dst); trIn.focus(); });

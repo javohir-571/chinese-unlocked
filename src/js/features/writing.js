@@ -10,6 +10,7 @@
   S2('wr_pick0', 'Characters of HSK %n%', 'Иероглифы HSK %n%');
   S2('wr_rand', 'Practise my words (endless)', 'Тренировать мои слова (без конца)');
   S2('wr_cnt', 'Written: %n%', 'Написано: %n%');
+  S2('wr_done_n', '%a% of %b% done', '%a% из %b% готово');
   S2('wr_stop', 'Stop', 'Закончить');
   S2('wr_char_of', 'Character %a% of %b%', 'Иероглиф %a% из %b%');
   S2('wr_stroke', 'Stroke %a% of %b%', 'Черта %a% из %b%');
@@ -33,7 +34,10 @@
     '.wrmsg{text-align:center;min-height:22px;color:var(--muted);font-size:14px;margin:4px 0}.wrmsg.bad{color:#c9302c}.wrmsg.ok{color:#2f8a52;font-weight:600}' +
     '.wrtools{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.wrtools button{padding:8px 14px;font:inherit;font-size:14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}.wrtools button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}' +
     '.wrchips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.wrchips button{width:48px;height:48px;font-family:var(--serif);font-size:24px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}' +
-    '.wrpbtn{display:block;margin:16px auto 4px}';
+    '.wrpbtn{display:block;margin:16px auto 4px}' +
+    '.wrprog{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 0}.wrpbox{display:flex;gap:6px}' +
+    '.wrpc{width:44px;height:44px;display:grid;place-items:center;font-family:var(--serif);font-size:26px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);opacity:.28;transition:opacity .3s,border-color .3s}' +
+    '.wrpc.cur{border-color:var(--seal);opacity:.4}.wrpc.done{opacity:1;border-color:var(--ink)}.wrpcnt{font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}';
   document.head.appendChild(css);
 
   var ZH = /[㐀-鿿]/;
@@ -81,7 +85,7 @@
     r.addEventListener('click', function () { show('writing:*'); });
     el.appendChild(r);
   }
-  function start(text) { ENDLESS = text === '*'; BAG = []; LIST = ENDLESS ? [] : chars(text); POS = 0; DONE = 0; step(); }
+  function start(text) { ENDLESS = text === '*'; BAG = []; LIST = ENDLESS ? [] : text.charAt(0) === '=' ? [text.slice(1).split('').filter(function (c) { return ZH.test(c); }).join('')] : chars(text); POS = 0; DONE = 0; step(); }
   function step() {
     el.textContent = ''; window.scrollTo(0, 0);
     var lk = lockedBox(); if (lk) { el.appendChild(lk); return; }
@@ -110,8 +114,16 @@
       var py = (WORDS[word] && WORDS[word][1]) || Ds.map(function (D, i) { return (D.p && D.p[0]) || ''; }).join(' ');
       var mean = (lang === 'ru' && RU[word]) || (WORDS[word] && WORDS[word][2]) || '';
       var hd = mk('div', 'wrhd'); hd.append(mk('b', '', py), mk('span', '', String(mean).split(';')[0]));
+      var prog = mk('div', 'wrprog'), pbox = mk('div', 'wrpbox'), pcount = mk('span', 'wrpcnt', '');
+      var pcs = cs.map(function (c) { var b = mk('span', 'wrpc', c); b.lang = 'zh'; pbox.appendChild(b); return b; });
+      prog.append(pbox, pcount);
+      function paintProg(done) {
+        pcs.forEach(function (b, i) { b.classList.toggle('done', i < done); b.classList.toggle('cur', i === done); });
+        pcount.textContent = f(t2('wr_done_n'), { a: done, b: n });
+      }
+      paintProg(0);
       var NS = 'http://www.w3.org/2000/svg';
-      var wrap = mk('div', 'wrpad wrbig'); wrap.style.cssText = 'aspect-ratio:' + cols + '/' + rows + ';width:min(' + (cols * 200) + 'px,96vw)';
+      var wrap = mk('div', 'wrpad wrbig'); wrap.style.cssText = 'aspect-ratio:' + cols + '/' + rows + ';width:100%;max-width:' + (cols * 230) + 'px';
       var cells = [], gs = [], ink = [], hint = [];
       cs.forEach(function (c, i) {
         var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 1024 1024');
@@ -143,7 +155,7 @@
         setTimeout(function () { if (p.parentNode) p.remove(); }, 2600);
       }
       bH.addEventListener('click', showHint);
-      el.append(head, hd, wrap, msg, tools);
+      el.append(head, hd, prog, wrap, msg, tools);
       var ctx = cv.getContext('2d'), pts = null, dpr = window.devicePixelRatio || 1, cellR = null;
       function size() { var r = cv.getBoundingClientRect(); cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
       setTimeout(size, 0);
@@ -168,7 +180,7 @@
         if (fits(user, D.m, k)) {
           ink[ci].appendChild(path(D, k, 'var(--ink)', 'var(--ink)', 60)); k++; missHere = 0; hint[ci].innerHTML = '';
           if (k >= D.m.length) {
-            ci++; k = 0;
+            ci++; k = 0; paintProg(ci);
             if (ci >= n) {
               finished = true; mark(); tools.remove();
               msg.className = 'wrmsg ok'; msg.textContent = miss ? f(t2('wr_good'), { n: miss }) : t2('wr_perfect');
@@ -332,7 +344,7 @@
     if (typeof current !== 'string' || current.indexOf('hz:') !== 0 || hzEl.querySelector('.wrpbtn') || !hzEl.firstChild) return;
     var cs = chars(current.slice(3)); if (!cs.length) return;
     var b = mk('button', 'start wrpbtn', '✍️ ' + t2('wr_btn') + ' ' + cs.join('')); b.lang = lang;
-    b.addEventListener('click', function () { show('writing:' + cs.join('')); });
+    b.addEventListener('click', function () { show('writing:=' + current.slice(3)); });
     hzEl.appendChild(b);
   }).observe(hzEl, { childList: true });
 

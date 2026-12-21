@@ -584,3 +584,6 @@ body::after,#scene{display:none!important;animation:none!important}
 .scrim{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .bar{transform:translateZ(0);will-change:transform}
 .tab.on svg{animation:none!important}
+
+/* titles on the big buttons are bolder (owner, Dec 2026) */
+.item .name,.lvhead .name{font-weight:800!important}
