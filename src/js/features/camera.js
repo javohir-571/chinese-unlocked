@@ -31,6 +31,7 @@
   S2('cm_fail', 'Text recognition could not be loaded. Check your internet connection and try again.', 'Не удалось загрузить распознавание текста. Проверьте интернет и попробуйте снова.');
   S2('cm_priv', 'Text recognition runs on your device: the photo is not uploaded.', 'Распознавание работает на вашем устройстве: фото никуда не отправляется.');
   S2('cm_chars', 'Every character · tap one to open it', 'Каждый иероглиф · нажмите, чтобы открыть');
+  S2('cm_paste', 'On a computer: copy a screenshot and press Ctrl+V to paste it here.', 'На компьютере: скопируйте скриншот и нажмите Ctrl+V, чтобы вставить его сюда.');
   S2('cm_cancel', 'Cancel', 'Отмена');
   function f(s, o) { return s.replace(/%(\w+)%/g, function (_, k) { return o[k] != null ? o[k] : ''; }); }
   var $ = function (id) { return document.getElementById(id); };
@@ -132,10 +133,11 @@
     ov.querySelector('.cmx').addEventListener('click', close);
     ov.addEventListener('click', function (e) { if (e.target === ov) close(); });   /* the phone Back button clicks the .ov itself */
     document.body.appendChild(ov);
+    document.addEventListener('paste', onPaste, true);
     camStep();
   }
   function close() {
-    seq++; stopCam(); onProg = null;
+    seq++; stopCam(); onProg = null; document.removeEventListener('paste', onPaste, true);
     if (ov) { ov.remove(); ov = null; }
     idleLater();
   }
@@ -163,7 +165,7 @@
     var P = parts(true), my = seq;
     var box = el('div', 'cmvid'), v = el('video'); v.setAttribute('playsinline', ''); v.muted = true; v.autoplay = true;
     box.append(v, el('div', 'g'));
-    P.b.append(box, el('p', 'cmmsg', t2('cm_aim')));
+    P.b.append(box, el('p', 'cmmsg', t2('cm_aim')), el('p', 'cmsmall', t2('cm_paste')));
     var up = fileBtn(t2('cm_pick'), '', false);
     var sh = el('button', 'cmshut'); sh.type = 'button'; sh.setAttribute('aria-label', t2('cm_take')); sh.disabled = true;
     var l = el('div', 'cmside'), r = el('div', 'cmside'); l.append(up[0], up[1]);
@@ -187,9 +189,18 @@
     var P = parts(false);
     var ic = el('div'); ic.innerHTML = CAM; ic.style.cssText = 'width:72px;height:72px;color:var(--seal)';
     ic.firstChild.setAttribute('style', 'width:72px;height:72px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round');
-    P.b.append(ic, el('p', 'cmmsg', t2('cm_nocam')), el('p', 'cmsmall', t2('cm_priv')));
+    P.b.append(ic, el('p', 'cmmsg', t2('cm_nocam')), el('p', 'cmsmall', t2('cm_priv')), el('p', 'cmsmall', t2('cm_paste')));
     var a = fileBtn(t2('cm_take'), 'p', true), b = fileBtn(t2('cm_pick'), '', false);
     P.f.append(a[0], a[1], b[0], b[1]);
+  }
+  /* Ctrl+V of a screenshot or any copied picture while the window is open */
+  function onPaste(e) {
+    if (!ov) return;
+    var items = (e.clipboardData && e.clipboardData.items) || [], fl = null;
+    for (var i = 0; i < items.length; i++) if (items[i].kind === 'file' && /^image\//.test(items[i].type)) { fl = items[i].getAsFile(); break; }
+    if (!fl) return;
+    e.preventDefault(); e.stopPropagation();
+    fromFile(fl);
   }
   function fromFile(file) {
     var url = URL.createObjectURL(file), img = new Image();
