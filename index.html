@@ -13103,7 +13103,7 @@ window.zhDialogues = {
   function arrange() {
     var box = document.querySelector('#menu>.menu'); if (!box) return;
     pb.querySelector('.name').textContent = t2('hm_prac');
-    ['searchBtn', 'lvToggle', 'rvBtn', 'pracBtn', 'gmBtn', 'wrBtn', 'trBtn', 'shBtn'].forEach(function (id) {
+    ['searchBtn', 'lvToggle', 'rvBtn', 'pracBtn', 'gmBtn', 'wrBtn', 'speakTile', 'trBtn', 'shBtn'].forEach(function (id) {
       var el = id === 'pracBtn' ? pb : $(id); if (el) box.appendChild(el);   /* appending moves it to the end: this sets the order */
     });
   }
@@ -14517,6 +14517,978 @@ window.zhDialogues = {
   var _shSo = show; show = function (v) { _shSo(v); if (v === 'settings') paint(); };
   var _alSo = applyLang; applyLang = function () { _alSo.apply(this, arguments); paint(); };
   setTimeout(paint, 0); setTimeout(paint, 2500);
+})();
+/* ===== Speaking practice ===== (side menu "Speaking" + a home tile; page show('speaking'))
+   1. Read the word: a word the learner knows (zhKnown), evenly shuffled; the learner says it into the microphone and gets
+      a score 0-100 % with a short note on what was off (tone or sound).
+   2. Dialogues: the hand-written HSK 1-2 dialogues (dialogues.js), one topic per lesson, or Random. The learner reads
+      every line; a line read well turns green, a wrong one red, and the red ones come back at the end until all are green.
+   How the score works (honestly): the browser's free speech recognition (Web Speech API, zh-CN) turns the voice into
+   Chinese characters. We compare those with the expected text syllable by syllable using pinyin: same character or same
+   syllable + tone = right, same syllable but another tone = half right ("tone"), other syllable = wrong ("sound").
+   It is not an acoustic analysis, so a clear but slightly off tone may still be "understood" as the right word. */
+(function () {
+  S2('sp', 'Speaking', 'Говорение');
+  S2('sp_ttl', 'Speaking practice', 'Практика говорения');
+  S2('sp_read', 'Read the word', 'Прочитайте слово');
+  S2('sp_read_d', 'Say a word you have learned. Get a score for pinyin and tones.', 'Произнесите выученное слово. Получите оценку за пиньинь и тоны.');
+  S2('sp_dlg', 'Dialogues', 'Диалоги');
+  S2('sp_dlg_d', 'Read a short dialogue aloud, line by line.', 'Читайте короткий диалог вслух, реплику за репликой.');
+  S2('sp_how', 'How it works: your browser’s speech recognition (free, needs internet) writes down what it hears, and the app compares it with the right pinyin and tones. It is a helpful guide, not a perfect judge.', 'Как это работает: распознавание речи в браузере (бесплатно, нужен интернет) записывает услышанное, а приложение сравнивает это с правильным пиньинем и тонами. Это полезная подсказка, а не идеальный судья.');
+  S2('sp_nosup', 'Speech recognition is not available in this browser. Please try Google Chrome (Android or computer) or Safari (iPhone). You can still read and listen here.', 'В этом браузере нет распознавания речи. Попробуйте Google Chrome (Android или компьютер) или Safari (iPhone). Читать и слушать здесь всё равно можно.');
+  S2('sp_tap', 'Tap the microphone and say the word', 'Нажмите на микрофон и произнесите слово');
+  S2('sp_listen', 'Listening… speak now', 'Слушаю… говорите');
+  S2('sp_next', 'Next word', 'Следующее слово');
+  S2('sp_again', 'Try again', 'Ещё раз');
+  S2('sp_heard', 'We heard: %t%', 'Мы услышали: %t%');
+  S2('sp_nothing', 'We didn’t hear anything. Tap the microphone and speak a little louder.', 'Мы ничего не услышали. Нажмите на микрофон и говорите чуть громче.');
+  S2('sp_denied', 'The microphone is blocked. Allow the microphone for this site in your browser settings, then try again.', 'Микрофон заблокирован. Разрешите микрофон для этого сайта в настройках браузера и попробуйте снова.');
+  S2('sp_net', 'Speech recognition needs an internet connection. Check your connection and try again.', 'Для распознавания речи нужен интернет. Проверьте подключение и попробуйте снова.');
+  S2('sp_nomic', 'No microphone was found on this device.', 'На этом устройстве не найден микрофон.');
+  S2('sp_nolang', 'This browser cannot recognise Chinese speech. Please try Google Chrome.', 'Этот браузер не распознаёт китайскую речь. Попробуйте Google Chrome.');
+  S2('sp_err', 'Something went wrong with speech recognition. Please try again.', 'Что-то пошло не так с распознаванием речи. Попробуйте ещё раз.');
+  S2('sp_ex', 'Excellent! Clear and correct.', 'Отлично! Чётко и правильно.');
+  S2('sp_good', 'Good! Almost perfect.', 'Хорошо! Почти идеально.');
+  S2('sp_tone', '%c%: we heard %h% (%hn%), but it should be %p% – %e%.', '%c%: мы услышали %h% (%hn%), а нужно %p% – %e%.');
+  S2('sp_s1', '1st tone', '1-й тон'); S2('sp_s2', '2nd tone', '2-й тон'); S2('sp_s3', '3rd tone', '3-й тон'); S2('sp_s4', '4th tone', '4-й тон'); S2('sp_s5', 'neutral tone', 'нейтральный тон');
+  S2('sp_sound', '%c% %p%: it sounded like “%h%”.', '%c% %p%: прозвучало как «%h%».');
+  S2('sp_miss', '%c% %p%: we didn’t hear this one.', '%c% %p%: этот слог мы не услышали.');
+  S2('sp_t1', '1st tone (high and flat)', '1-й тон (высокий, ровный)');
+  S2('sp_t2', '2nd tone (rising)', '2-й тон (восходящий)');
+  S2('sp_t3', '3rd tone (low, dipping)', '3-й тон (низкий, с провалом)');
+  S2('sp_t4', '4th tone (falling)', '4-й тон (нисходящий)');
+  S2('sp_t5', 'neutral tone (short and light)', 'нейтральный тон (короткий, лёгкий)');
+  S2('sp_pyshow', 'Show pinyin', 'Показать пиньинь');
+  S2('sp_pyhide', 'Hide pinyin', 'Скрыть пиньинь');
+  S2('sp_stat', 'Words: %n% · Average: %a%%', 'Слов: %n% · В среднем: %a%%');
+  S2('sp_easy', 'You haven’t learned many words yet, so here are easy HSK 1 words.', 'Вы пока выучили мало слов, поэтому здесь простые слова HSK 1.');
+  S2('sp_pick', 'Choose a topic', 'Выберите тему');
+  S2('sp_rand', 'Random topic', 'Случайная тема');
+  S2('sp_lesson', 'Lesson %n%', 'Урок %n%');
+  S2('sp_dtap', 'Tap the microphone and read the highlighted line. Keep going line by line.', 'Нажмите на микрофон и прочитайте выделенную реплику. Продолжайте реплику за репликой.');
+  S2('sp_redo', 'Now read the red lines again.', 'Теперь прочитайте красные реплики ещё раз.');
+  S2('sp_help_on', 'Hide pinyin and translation', 'Скрыть пиньинь и перевод');
+  S2('sp_help_off', 'Show pinyin and translation', 'Показать пиньинь и перевод');
+  S2('sp_skip', 'Skip line', 'Пропустить');
+  S2('sp_stop', 'Stop', 'Стоп');
+  S2('sp_done', 'Well done! You read the whole dialogue.', 'Отлично! Вы прочитали весь диалог.');
+  S2('sp_first', 'First-try accuracy: %n%%', 'Точность с первой попытки: %n%%');
+  S2('sp_redo_all', 'Read it again', 'Прочитать ещё раз');
+  S2('sp_other', 'Another topic', 'Другая тема');
+  S2('sp_tapline', 'Tip: tap any line to read it now.', 'Совет: нажмите на любую реплику, чтобы прочитать её сейчас.');
+  function f(s, o) { return s.replace(/%(\w+)%/g, function (_, k) { return o[k] != null ? o[k] : ''; }); }   /* %n% placeholders */
+  var $ = function (id) { return document.getElementById(id); };
+  var ru = function () { return lang === 'ru'; };
+
+  var css = document.createElement('style');
+  css.textContent =
+    '#spkEl .spnote{color:var(--muted);font-size:13px;line-height:1.5;margin:14px 2px 0}' +
+    '#spkEl .spwarn{background:color-mix(in srgb,#d08a1e 14%,var(--surface));border:1px solid color-mix(in srgb,#d08a1e 45%,var(--line));border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5;margin-top:12px}' +
+    '.spcard{text-align:center;padding:20px 16px 18px}' +
+    '.spw{font-family:var(--serif);font-size:clamp(60px,20vw,104px);line-height:1.15;font-weight:600;word-break:keep-all}' +
+    '.sppy{font-size:22px;color:var(--muted);min-height:32px;margin-top:2px}.spm{font-size:15px;color:var(--muted);margin-top:2px}' +
+    '.sprow{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}' +
+    '.sppill{padding:8px 14px;font:inherit;font-size:14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}' +
+    '.spmic{width:84px;height:84px;border-radius:50%;border:0;background:var(--seal);color:#fff;display:grid;place-items:center;margin:16px auto 6px;cursor:pointer;box-shadow:0 5px 0 color-mix(in srgb,var(--seal) 60%,black);transition:transform .15s}' +
+    '.spmic:active{transform:translateY(3px);box-shadow:0 2px 0 color-mix(in srgb,var(--seal) 60%,black)}' +
+    '.spmic svg{width:36px;height:36px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}' +
+    '.spmic.on{animation:sppulse 1.1s ease-out infinite}.spmic.on svg{fill:rgba(255,255,255,.35)}' +
+    '@keyframes sppulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--seal) 55%,transparent)}100%{box-shadow:0 0 0 24px transparent}}' +
+    '.spmic:disabled{opacity:.35;cursor:default;animation:none}' +
+    '.spst{text-align:center;color:var(--muted);font-size:14px;min-height:22px;margin:4px 0}' +
+    '.spres{margin-top:14px;padding:16px;border-radius:18px;border:1px solid var(--line);background:var(--surface);text-align:center}' +
+    '.sppct{font-size:46px;font-weight:800;line-height:1.1}.sppct.g{color:#2f8a52}.sppct.m{color:#c07a12}.sppct.r{color:#c9302c}' +
+    '.spmsg{font-size:15px;line-height:1.5;margin-top:6px}.spmsg p{margin:4px 0}.sphd{color:var(--muted);font-size:14px;margin-top:6px}' +
+    '.spsy{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}' +
+    '.spsy span{display:flex;flex-direction:column;align-items:center;min-width:52px;padding:6px 10px;border-radius:12px;border:1px solid var(--line);font-size:13px}' +
+    '.spsy b{font-family:var(--serif);font-size:24px;line-height:1.2}' +
+    '.spsy .sy-ok,.spln.spg{background:color-mix(in srgb,#2fa05a 34%,var(--surface));border-color:#2f9a55}' +
+    '.spsy .sy-tone{background:color-mix(in srgb,#e0a02a 34%,var(--surface));border-color:#d08a1e}' +
+    '.spsy .sy-sound,.spsy .sy-miss,.spln.spr{background:color-mix(in srgb,#d8463f 34%,var(--surface));border-color:#c9302c}' +
+    '.spln.spg.cur{border-color:#2f9a55}.spln.spr.cur{border-color:#c9302c}' +
+    '.spstat{text-align:center;color:var(--muted);font-size:13px;margin-top:10px}' +
+    /* topics */
+    '.sptops{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px}' +
+    '.sptop{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;font:inherit;text-align:left;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px;cursor:pointer}' +
+    '.sptop:hover{border-color:var(--ink)}.sptop small{display:block;color:var(--muted);font-size:12px}.sptop b{display:block;font-size:15px;font-weight:600}' +
+    '.sptop .n{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--seal) 12%,var(--surface));color:var(--seal);font-weight:800;font-size:14px}' +
+    '.splv{margin:18px 2px 0;font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}' +
+    '.sprand{margin-top:14px!important}' +
+    /* dialogue */
+    '.sphead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}.sphead h3{margin:0;font-size:18px}' +
+    '.spln{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1.5px solid var(--line);border-radius:16px;background:var(--surface);margin-top:10px;cursor:pointer;transition:background-color .35s,border-color .35s,box-shadow .25s}' +
+    '.spln.cur{border-color:var(--seal);box-shadow:0 0 0 3px color-mix(in srgb,var(--seal) 20%,transparent)}' +
+    '.spln.b{margin-left:28px}.spln.a{margin-right:28px}' +
+    '.spwho{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;background:#3d7ea6;margin-top:3px}.spln.b .spwho{background:#b9772a}' +
+    '.spbody{flex:1;min-width:0}.spzh{font-family:var(--serif);font-size:22px;line-height:1.45}' +
+    '.sppl{font-size:14px;color:var(--muted)}.sptl{font-size:14px}.spnohelp .sppl,.spnohelp .sptl{display:none}' +
+    '.spsc{flex:none;font-weight:800;font-size:13px;margin-top:5px;min-width:36px;text-align:right}' +
+    '.spheard{font-size:13px;color:var(--muted);margin-top:4px}' +
+    '.spbar{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:5;margin-top:16px;padding:10px 12px;border-radius:20px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;gap:12px;box-shadow:0 12px 30px -18px rgba(0,0,0,.45)}' +
+    '.spbar .spmic{width:62px;height:62px;margin:0;flex:none}.spbar .spmic svg{width:28px;height:28px}.spbar .spst{flex:1;text-align:left;margin:0}' +
+    '.spdone{text-align:center}.spdone .tem{font-size:46px}' +
+    '@media (min-width:700px){.sptops{grid-template-columns:1fr 1fr}}' +
+    '@media (min-width:1024px){.spbar{bottom:16px}#spkEl{max-width:820px}}' +
+    '.ic-sp .name::before{content:"🎙️"}' +
+    /* with the Speaking tile the home grid has an odd number of tiles: the last one (Store) goes full width */
+    '#menu>.menu>#shBtn:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row;align-items:center}' +
+    '#menu>.menu>#shBtn:last-child:nth-child(odd) .name{flex-direction:row;align-items:center}#menu>.menu>#shBtn:last-child:nth-child(odd) .name::before{margin-right:12px}';
+  document.head.appendChild(css);
+
+  var el = mk('div'); el.id = 'spkEl'; el.hidden = true; $('page').appendChild(el);
+  var MIC = '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>';
+
+  /* ================= pinyin helpers ================= */
+  var TM = { 'ā': ['a', 1], 'á': ['a', 2], 'ǎ': ['a', 3], 'à': ['a', 4], 'ē': ['e', 1], 'é': ['e', 2], 'ě': ['e', 3], 'è': ['e', 4], 'ī': ['i', 1], 'í': ['i', 2], 'ǐ': ['i', 3], 'ì': ['i', 4], 'ō': ['o', 1], 'ó': ['o', 2], 'ǒ': ['o', 3], 'ò': ['o', 4], 'ū': ['u', 1], 'ú': ['u', 2], 'ǔ': ['u', 3], 'ù': ['u', 4], 'ǖ': ['v', 1], 'ǘ': ['v', 2], 'ǚ': ['v', 3], 'ǜ': ['v', 4], 'ü': ['v', 5], 'ń': ['n', 2], 'ň': ['n', 3], 'ǹ': ['n', 4] };
+  function isV(c) { return !!TM[c] && TM[c][0] !== 'n' || 'aeiouv'.indexOf(c) >= 0; }
+  /* "nǐ hǎo" -> [{s:'nǐ', b:'ni', t:3}, {s:'hǎo', b:'hao', t:3}] (the same splitting rules as the app's Practice) */
+  function sylls(str) {
+    var s = String(str || '').normalize('NFC'), out = [], i = 0, n = s.length;
+    function low(k) { return (s[k] || '').toLowerCase(); }
+    function nv(k) { return k < n && isV(low(k)); }
+    while (i < n) {
+      var c = low(i);
+      if (!/[a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]/.test(c)) { i++; continue; }
+      var st = i, init = '', two = low(i) + low(i + 1);
+      if (two === 'zh' || two === 'ch' || two === 'sh') { init = two; i += 2; }
+      else if (!isV(c)) { init = c; i++; }
+      var v = '', tone = 5;
+      while (i < n && isV(low(i))) { var m = TM[low(i)]; if (m) { v += m[0]; if (m[1] < 5) tone = m[1]; } else v += low(i); i++; }
+      if (!v) { if (init === 'm' || init === 'n') { out.push({ s: s.slice(st, i), b: init, t: 5 }); } continue; }
+      var fin = '', r1 = low(i) + low(i + 1);
+      if (r1 === 'ng' && !nv(i + 2)) { fin = 'ng'; i += 2; }
+      else if (low(i) === 'n' && !nv(i + 1)) { fin = 'n'; i++; }
+      if (low(i) === 'r' && !nv(i + 1)) { fin += 'r'; i++; }
+      var b = init + v + fin;
+      if (/^(j|q|x|y)u/.test(b)) b = b.replace(/^(j|q|x|y)u/, '$1v');   /* ju = jü */
+      out.push({ s: s.slice(st, i), b: b, t: tone });
+    }
+    return out;
+  }
+  window.zhPySyl = sylls;   /* also used by the camera scanner */
+  var TB = { a: 'aāáǎà', e: 'eēéěè', i: 'iīíǐì', o: 'oōóǒò', u: 'uūúǔù', v: 'üǖǘǚǜ' };
+  function marked(b, t) {   /* 'hao',3 -> 'hǎo' */
+    var w = b.replace(/^(j|q|x|y)v/, '$1u');
+    if (!t || t === 5) return w.replace('v', 'ü');
+    var k = w.indexOf('a'); if (k < 0) k = w.indexOf('e'); if (k < 0 && w.indexOf('ou') >= 0) k = w.indexOf('o');
+    if (k < 0) { for (var j = w.length - 1; j >= 0; j--) if ('iouv'.indexOf(w[j]) >= 0) { k = j; break; } }
+    if (k < 0) return w;
+    return (w.slice(0, k) + TB[w[k]].charAt(t) + w.slice(k + 1)).replace('v', 'ü');
+  }
+  var HAN = /[\u3400-\u9fff\uf900-\ufaff]/;
+  function hans(t) { return Array.from(String(t || '')).filter(function (c) { return HAN.test(c); }); }
+  function inf(c) { try { return typeof info === 'function' ? info(c) : null; } catch (e) { return null; } }
+  function readsOf(c) {   /* every known reading of one character */
+    var out = [], seen = {};
+    function add(p) { sylls(p).forEach(function (x) { var k = x.b + x.t; if (!seen[k]) { seen[k] = 1; out.push(x); } }); }
+    if (WORDS[c]) add(WORDS[c][1]);
+    if (typeof LPY === 'object' && LPY[c]) add(LPY[c]);
+    var D = (typeof HZ === 'object' && HZ[c]) || inf(c);
+    if (D && D.p) D.p.forEach(add);
+    return out;
+  }
+  function wordPy(w) { return WORDS[w] ? WORDS[w][1] : (typeof LPY === 'object' && LPY[w]) || ''; }
+  /* a run of characters -> one expected reading per character, using whole words where possible */
+  function segReads(chs) {
+    var out = [], i = 0;
+    while (i < chs.length) {
+      var L = Math.min(5, chs.length - i), w = null, s = null;
+      for (; L > 1; L--) { var x = chs.slice(i, i + L).join(''), p = wordPy(x); if (p) { var sy = sylls(p); if (sy.length === L) { w = x; s = sy; break; } } }
+      if (w) { for (var k = 0; k < L; k++) out.push({ c: chs[i + k], r: s[k] }); i += L; }
+      else { var r = readsOf(chs[i]); out.push({ c: chs[i], r: r[0] || null }); i++; }
+    }
+    return out;
+  }
+  function expected(text, py) {
+    var chs = hans(text), s = py ? sylls(py) : [];
+    if (s.length === chs.length && chs.length) return chs.map(function (c, i) { return { c: c, r: s[i] }; });
+    return segReads(chs);
+  }
+  window.zhPyOf = function (text) { return segReads(hans(text)).map(function (x) { return x.r ? x.r.s : ''; }); };   /* camera scanner */
+
+  /* ---- what the recogniser wrote: digits become Chinese numbers, everything else but characters goes ---- */
+  var DG = '零一二三四五六七八九';
+  function numZh(d, nextCh) {
+    if (d.length > 4 || (d.length === 4 && nextCh === '年') || /^0\d/.test(d)) return d.split('').map(function (x) { return DG[+x]; }).join('');
+    var v = +d; if (!v) return '零';
+    var U = ['', '十', '百', '千'], r = d.split('').reverse(), out = '', zero = false;
+    for (var i = r.length - 1; i >= 0; i--) { var x = +r[i]; if (!x) { zero = true; continue; } if (zero && out) out += '零'; zero = false; out += DG[x] + U[i]; }
+    return out.indexOf('一十') === 0 ? out.slice(1) : out;
+  }
+  function norm(t) {
+    t = String(t || '').replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 65248); });
+    return t.replace(/\d+/g, function (d, at, all) { return numZh(d, all.charAt(at + d.length)); });
+  }
+  function heardChars(t) {
+    var chs = hans(norm(t)), ctx = segReads(chs);
+    return chs.map(function (c, i) { var rs = readsOf(c); if (ctx[i].r && !rs.some(function (x) { return x.b === ctx[i].r.b && x.t === ctx[i].r.t; })) rs.unshift(ctx[i].r); else if (ctx[i].r) { rs = [ctx[i].r].concat(rs.filter(function (x) { return !(x.b === ctx[i].r.b && x.t === ctx[i].r.t); })); } return { c: c, rs: rs }; });
+  }
+
+  /* ---- comparing one expected syllable with one heard character ---- */
+  var INI = ['zh', 'ch', 'sh', 'b', 'p', 'm', 'f', 'd', 't', 'n', 'l', 'g', 'k', 'h', 'j', 'q', 'x', 'r', 'z', 'c', 's', 'y', 'w'];
+  function split(b) { for (var i = 0; i < INI.length; i++) if (b.indexOf(INI[i]) === 0) return [INI[i], b.slice(INI[i].length)]; return ['', b]; }
+  var NEAR_I = { 'z|zh': 1, 'c|ch': 1, 's|sh': 1, 'n|l': 1, 'f|h': 1, 'l|r': 1, 'j|zh': 1, 'q|ch': 1, 'x|sh': 1, 'b|p': 1, 'd|t': 1, 'g|k': 1 };
+  var NEAR_F = { 'in|ing': 1, 'en|eng': 1, 'an|ang': 1, 'ian|iang': 1, 'uan|uang': 1, 'un|ong': 1, 'e|ou': 1, 'i|v': 1, 'u|v': 1 };
+  function near(a, b) {
+    var A = split(a), B = split(b);
+    var ni = A[0] === B[0] || NEAR_I[A[0] + '|' + B[0]] || NEAR_I[B[0] + '|' + A[0]], nf = A[1] === B[1] || NEAR_F[A[1] + '|' + B[1]] || NEAR_F[B[1] + '|' + A[1]];
+    if (ni && nf) return 0.4;
+    if (A[1] === B[1] || A[0] === B[0]) return 0.2;
+    return 0;
+  }
+  var SAME = { '二两': 1, '两二': 1, '他她': 1, '她他': 1, '他它': 1, '它他': 1, '她它': 1, '它她': 1, '的地': 1, '地的': 1, '的得': 1, '得的': 1, '那哪': 0, '吗嘛': 1, '嘛吗': 1, '呀啊': 1, '啊呀': 1 };
+  function sim(e, h) {
+    if (e.c === h.c || SAME[e.c + h.c]) return { v: 1, k: 'ok', hr: h.rs[0] };
+    if (!e.r) return { v: 0, k: 'sound', hr: h.rs[0] };
+    var best = { v: 0, k: 'sound', hr: h.rs[0] };
+    h.rs.forEach(function (r) {
+      var o;
+      if (r.b === e.r.b) {
+        if (r.t === e.r.t || e.r.t === 5) o = { v: 1, k: 'ok', hr: r };
+        else if (r.t === 5) o = { v: 0.8, k: 'tone', hr: r };
+        else o = { v: 0.55, k: 'tone', hr: r };
+      } else { var nv = near(e.r.b, r.b); o = { v: nv, k: 'sound', hr: r }; }
+      if (o.v > best.v) best = o;
+    });
+    return best;
+  }
+  /* align expected and heard (best total), score 0-100 */
+  function scoreOne(E, heard) {
+    var H = heardChars(heard), n = E.length, m = H.length, X = 0.25;
+    if (!n) return { p: 0, d: [], heard: heard, H: H };
+    var D = [], B = [], S = [];
+    for (var i = 0; i <= n; i++) { D.push(new Array(m + 1)); B.push(new Array(m + 1)); S.push(new Array(m + 1)); }
+    D[0][0] = 0;
+    for (var j = 1; j <= m; j++) { D[0][j] = -X * j; B[0][j] = 'l'; }
+    for (i = 1; i <= n; i++) { D[i][0] = 0; B[i][0] = 'u'; }
+    for (i = 1; i <= n; i++) for (j = 1; j <= m; j++) {
+      var s = S[i][j] = sim(E[i - 1], H[j - 1]);
+      var dg = D[i - 1][j - 1] + s.v, up = D[i - 1][j], lf = D[i][j - 1] - X;
+      if (dg >= up && dg >= lf) { D[i][j] = dg; B[i][j] = 'd'; } else if (up >= lf) { D[i][j] = up; B[i][j] = 'u'; } else { D[i][j] = lf; B[i][j] = 'l'; }
+    }
+    var d = []; i = n; j = m;
+    while (i > 0) {
+      var b = j > 0 ? B[i][j] : 'u';
+      if (b === 'd') { var z = S[i][j]; d.unshift({ c: E[i - 1].c, r: E[i - 1].r, k: z.v >= 1 ? 'ok' : z.v > 0.1 || z.k === 'tone' ? z.k : 'sound', h: H[j - 1].c, hr: z.hr }); i--; j--; }
+      else if (b === 'u') { d.unshift({ c: E[i - 1].c, r: E[i - 1].r, k: 'miss' }); i--; }
+      else j--;
+    }
+    return { p: Math.max(0, Math.min(100, Math.round(100 * D[n][m] / n))), d: d, heard: heard, H: H };
+  }
+  function score(text, py, alts) {
+    var E = expected(text, py), best = null;
+    (alts || []).forEach(function (a) { var r = scoreOne(E, a); if (!best || r.p > best.p) best = r; });
+    return best || { p: 0, d: E.map(function (x) { return { c: x.c, r: x.r, k: 'miss' }; }), heard: '' };
+  }
+  window.zhSpeakScore = score;   /* used by tests */
+
+  /* ================= speech recognition ================= */
+  function RecCls() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
+  var REC = null;
+  function stopRec() { var r = REC; REC = null; if (r) { try { r.onend = r.onresult = r.onerror = null; r.abort(); } catch (e) {} } }
+  /* o: {interim(text), result([alternatives]), error(code), end(gotResult)} */
+  function listen(o) {
+    stopRec();
+    var R = RecCls(); if (!R) { o.error('unsupported'); return; }
+    var r, got = false, failed = false;
+    try { r = new R(); } catch (e) { o.error('unsupported'); return; }
+    r.lang = 'zh-CN'; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
+    r.onresult = function (e) {
+      for (var i = e.resultIndex || 0; i < e.results.length; i++) {
+        var res = e.results[i], alts = [];
+        for (var k = 0; k < res.length; k++) if (res[k] && res[k].transcript) alts.push(res[k].transcript);
+        if (res.isFinal) { if (!got && alts.length) { got = true; o.result(alts); } }
+        else if (alts[0]) o.interim(alts[0]);
+      }
+    };
+    r.onerror = function (e) { if (REC !== r) return; failed = true; o.error(e && e.error || 'error'); };
+    r.onend = function () { if (REC !== r) return; REC = null; o.end(got, failed); };
+    REC = r;
+    try { r.start(); } catch (e) { REC = null; o.error('error'); }
+  }
+  function errText(code) {
+    return t2({ 'no-speech': 'sp_nothing', 'not-allowed': 'sp_denied', 'service-not-allowed': 'sp_denied', network: 'sp_net', 'audio-capture': 'sp_nomic', 'language-not-supported': 'sp_nolang', unsupported: 'sp_nosup' }[code] || 'sp_err');
+  }
+
+  /* ================= pages ================= */
+  function head(emo, ttl) { var c = mk('div', 'tcard'); c.append(mk('span', 'tem', emo), mk('h3', 'sec', ttl)); return c; }
+  function noSupport() { return RecCls() ? null : mk('div', 'spwarn', t2('sp_nosup')); }
+  function home() {
+    el.textContent = '';
+    [['说', 'read'], ['对', 'dlg']].forEach(function (x) {
+      var b = mk('button', 'item'), z = mk('span', 'zh', x[0]), box = mk('span');
+      z.lang = 'zh'; box.append(mk('span', 'name', t2('sp_' + x[1])), mk('span', 'desc', t2('sp_' + x[1] + '_d')));
+      b.append(z, box); b.addEventListener('click', function () { show('speaking:' + x[1]); }); el.appendChild(b);
+    });
+    var w = noSupport(); if (w) el.appendChild(w);
+    el.appendChild(mk('p', 'spnote', t2('sp_how')));
+  }
+  function micBtn(on) {
+    var b = mk('button', 'spmic'); b.type = 'button'; b.innerHTML = MIC; b.setAttribute('aria-label', 'Microphone');
+    if (!RecCls()) b.disabled = true;
+    b.addEventListener('click', on);
+    return b;
+  }
+
+  /* ---------- 1. read the word ---------- */
+  var DECK = [], DPOS = 0, DSIG = '', RS = { n: 0, sum: 0 };
+  function pool() {
+    var K = {}; try { K = zhKnown().w; } catch (e) {}
+    var ws = Object.keys(K).filter(function (w) { var h = hans(w); return h.length && h.length === w.length && w.length <= 4; });
+    if (ws.length >= 6) return { ws: ws, easy: false };
+    var e = [];
+    (TOPS[1] || []).slice(0, 4).forEach(function (T) { String(T[5] || '').split(' ').forEach(function (w) { if (w && hans(w).length === w.length && e.indexOf(w) < 0) e.push(w); }); });
+    if (e.length < 6) e = (LVW[1] || []).slice(0, 40);
+    ws.forEach(function (w) { if (e.indexOf(w) < 0) e.push(w); });
+    return { ws: e, easy: true };
+  }
+  function nextWord() {   /* every word once in a random order, then a new shuffle: all words come up equally often */
+    var P = pool(), sig = P.ws.length + ':' + P.ws.slice(0, 3).join('');
+    if (sig !== DSIG) { DSIG = sig; DECK = shuf(P.ws.slice()); DPOS = 0; }
+    if (DPOS >= DECK.length) { var last = DECK[DECK.length - 1]; DECK = shuf(P.ws.slice()); if (DECK.length > 1 && DECK[0] === last) { DECK.push(DECK.shift()); } DPOS = 0; }
+    return { w: DECK[DPOS++], easy: P.easy };
+  }
+  function pyHidden() { try { return localStorage.getItem('zh-spk-py') === '0'; } catch (e) { return false; } }
+  function meanOf(w) {
+    var m = WORDS[w] ? (ru() && RU[w]) || WORDS[w][2] : '';
+    if (!m) { var D = inf(w); m = D && D.d || ''; }
+    return m.length > 70 ? m.slice(0, 68) + '…' : m;
+  }
+  function readPage(word) {
+    el.textContent = ''; window.scrollTo(0, 0); stopRec();
+    var X = word ? { w: word, easy: false } : nextWord(), w = X.w;
+    var E = expected(w, wordPy(w));
+    var card = mk('div', 'tcard spcard');
+    var big = mk('div', 'spw', w); big.lang = 'zh';
+    var pyTxt = wordPy(w) || E.map(function (x) { return x.r ? x.r.s : ''; }).join(' ');
+    var py = mk('div', 'sppy', pyHidden() ? '' : pyTxt);
+    var mean = mk('div', 'spm', meanOf(w));
+    var row = mk('div', 'sprow');
+    var tg = mk('button', 'sppill', t2(pyHidden() ? 'sp_pyshow' : 'sp_pyhide')); tg.type = 'button';
+    tg.addEventListener('click', function () { var h = !pyHidden(); try { localStorage.setItem('zh-spk-py', h ? '0' : '1'); } catch (e) {} py.textContent = h ? '' : pyTxt; tg.textContent = t2(h ? 'sp_pyshow' : 'sp_pyhide'); });
+    row.appendChild(tg);
+    if (typeof spkBtn === 'function') { try { row.appendChild(spkBtn(w)); } catch (e) {} }
+    card.append(big, py, mean, row);
+    el.appendChild(card);
+    if (X.easy) el.appendChild(mk('p', 'spnote', t2('sp_easy')));
+    var st = mk('div', 'spst', RecCls() ? t2('sp_tap') : '');
+    var res = mk('div'); var mic;
+    mic = micBtn(function () {
+      if (REC) { stopRec(); mic.classList.remove('on'); st.textContent = t2('sp_tap'); return; }
+      res.textContent = ''; mic.classList.add('on'); st.textContent = t2('sp_listen');
+      listen({
+        interim: function (t) { st.textContent = '… ' + t; },
+        result: function (alts) { var r = score(w, wordPy(w), alts); showRes(res, r); RS.n++; RS.sum += r.p; stat.textContent = f(t2('sp_stat'), { n: RS.n, a: Math.round(RS.sum / RS.n) }); },
+        error: function (c) { mic.classList.remove('on'); if (c !== 'aborted') { st.textContent = ''; res.textContent = ''; res.appendChild(mk('div', 'spwarn', errText(c))); } },
+        end: function (got, failed) { mic.classList.remove('on'); st.textContent = t2('sp_tap'); if (!got && !failed) { res.textContent = ''; res.appendChild(mk('div', 'spwarn', errText('no-speech'))); } }
+      });
+    });
+    var nb = mk('button', 'start', t2('sp_next')); nb.style.marginTop = '18px';
+    nb.addEventListener('click', function () { readPage(); });
+    var stat = mk('div', 'spstat', RS.n ? f(t2('sp_stat'), { n: RS.n, a: Math.round(RS.sum / RS.n) }) : '');
+    el.append(mic, st);
+    var w2 = noSupport(); if (w2) el.appendChild(w2);
+    el.append(res, nb, stat);
+  }
+  function toneName(t) { return t2('sp_t' + (t || 5)); }
+  function feedback(r) {   /* friendly notes on what was off */
+    var box = mk('div', 'spmsg');
+    if (r.p >= 90) { box.appendChild(mk('p', '', t2('sp_ex'))); return box; }
+    var notes = [];
+    r.d.forEach(function (x) {
+      var p = x.r ? x.r.s : '';
+      if (x.k === 'tone' && x.r && x.hr) notes.push(f(t2('sp_tone'), { c: x.c, p: p, h: marked(x.hr.b, x.hr.t), hn: t2('sp_s' + (x.hr.t || 5)), e: toneName(x.r.t) }));
+      else if (x.k === 'sound' && x.hr) notes.push(f(t2('sp_sound'), { c: x.c, p: p, h: marked(x.hr.b, x.hr.t) + ' ' + x.h }));
+      else if (x.k === 'miss') notes.push(f(t2('sp_miss'), { c: x.c, p: p }));
+    });
+    if (!notes.length) notes.push(t2('sp_good'));
+    notes.slice(0, 4).forEach(function (n) { box.appendChild(mk('p', '', n)); });
+    return box;
+  }
+  function heardLine(r) {
+    var hz = (r.H || []).map(function (h) { return h.c; }).join('');
+    var py = (r.H || []).map(function (h) { return h.rs[0] ? h.rs[0].s : ''; }).join(' ');
+    return f(t2('sp_heard'), { t: hz ? hz + (py.trim() ? ' (' + py + ')' : '') : '—' });
+  }
+  function showRes(host, r) {
+    host.textContent = '';
+    var box = mk('div', 'spres');
+    box.appendChild(mk('div', 'sppct ' + (r.p >= 80 ? 'g' : r.p >= 50 ? 'm' : 'r'), r.p + '%'));
+    var sy = mk('div', 'spsy');
+    r.d.forEach(function (x) { var s = mk('span', 'sy-' + x.k); var b = mk('b', '', x.c); b.lang = 'zh'; s.append(b, document.createTextNode(x.r ? x.r.s : '')); sy.appendChild(s); });
+    box.append(sy, feedback(r), mk('div', 'sphd', heardLine(r)));
+    host.appendChild(box);
+  }
+
+  /* ---------- 2. dialogues ---------- */
+  function topics() {
+    var D = window.zhDialogues || {}, out = [];
+    Object.keys(D).forEach(function (k) { var p = k.split(':'), lv = +p[0], i = +p[1], T = (TOPS[lv] || [])[i]; out.push({ k: k, lv: lv, i: i, t: T ? (ru() ? T[2] : T[1]) || T[1] : k }); });
+    out.sort(function (a, b) { return a.lv - b.lv || a.i - b.i; });
+    return out;
+  }
+  function topicPage() {
+    el.textContent = ''; stopRec();
+    var rb = mk('button', 'start sprand', '🎲 ' + t2('sp_rand'));
+    rb.addEventListener('click', function () { var T = topics(); if (T.length) show('speaking:dlg:' + T[Math.floor(Math.random() * T.length)].k); });
+    el.appendChild(rb);
+    var w = noSupport(); if (w) el.appendChild(w);
+    var lv = 0, box = null;
+    topics().forEach(function (t) {
+      if (t.lv !== lv) { lv = t.lv; el.appendChild(mk('div', 'splv', 'HSK ' + lv)); box = mk('div', 'sptops'); el.appendChild(box); }
+      var b = mk('button', 'sptop'), n = mk('span', 'n', String(t.i + 1)), tx = mk('span');
+      tx.append(mk('small', '', f(t2('sp_lesson'), { n: t.i + 1 })), mk('b', '', t.t));
+      b.append(n, tx); b.addEventListener('click', function () { show('speaking:dlg:' + t.k); });
+      box.appendChild(b);
+    });
+  }
+  function parseLine(s) { var p = String(s).split('|'); return { zh: p[0] || '', py: p[1] || '', en: p[2] || '', ru: p[3] || p[2] || '' }; }
+  function buildLines(k) {
+    var L = [];
+    ((window.zhDialogues || {})[k] || []).forEach(function (e, n) {
+      var a = n % 2 ? 'b' : 'a', b = n % 2 ? 'a' : 'b';   /* the two people take turns asking */
+      (e[0] || []).forEach(function (q) { var x = parseLine(q); x.who = a; L.push(x); });
+      var y = parseLine(e[1]); y.who = b; L.push(y);
+    });
+    return L;
+  }
+  function helpOn() { try { return localStorage.getItem('zh-spk-help') !== '0'; } catch (e) { return true; } }
+  var DL = null;
+  function dlgPage(k) {
+    el.textContent = ''; window.scrollTo(0, 0); stopRec();
+    var L = buildLines(k);
+    if (!L.length) { topicPage(); return; }
+    var T = topics().filter(function (t) { return t.k === k; })[0];
+    DL = { k: k, L: L, st: L.map(function () { return null; }), first: L.map(function () { return null; }), p: 0, pass: false, auto: false, done: false };
+    var hd = mk('div', 'sphead'); hd.appendChild(mk('h3', '', T ? 'HSK ' + T.lv + ' · ' + T.t : ''));
+    var tg = mk('button', 'sppill', t2(helpOn() ? 'sp_help_on' : 'sp_help_off')); tg.type = 'button';
+    hd.appendChild(tg);
+    el.appendChild(hd);
+    var w = noSupport(); if (w) el.appendChild(w);
+    var list = mk('div'); if (!helpOn()) list.classList.add('spnohelp');
+    tg.addEventListener('click', function () { var on = !helpOn(); try { localStorage.setItem('zh-spk-help', on ? '1' : '0'); } catch (e) {} list.classList.toggle('spnohelp', !on); tg.textContent = t2(on ? 'sp_help_on' : 'sp_help_off'); });
+    DL.rows = L.map(function (x, i) {
+      var r = mk('div', 'spln ' + x.who), who = mk('span', 'spwho', x.who.toUpperCase()), body = mk('div', 'spbody');
+      var zh = mk('div', 'spzh', x.zh); zh.lang = 'zh';
+      body.append(zh, mk('div', 'sppl', x.py), mk('div', 'sptl', ru() ? x.ru : x.en));
+      var heard = mk('div', 'spheard'); body.appendChild(heard);
+      var sc = mk('span', 'spsc', '');
+      r.append(who, body, sc);
+      r.addEventListener('click', function () { if (DL.done) return; DL.p = i; DL.msg = ''; paintDlg(); });
+      list.appendChild(r);
+      return { r: r, heard: heard, sc: sc };
+    });
+    el.appendChild(list);
+    el.appendChild(mk('p', 'spnote', t2('sp_tapline')));
+    var bar = mk('div', 'spbar'), st = mk('div', 'spst', t2('sp_dtap'));
+    var skip = mk('button', 'sppill', t2('sp_skip')); skip.type = 'button';
+    var mic = micBtn(function () { if (DL.auto || REC) { DL.auto = false; stopRec(); paintDlg(); } else { DL.auto = true; go(); } });
+    skip.addEventListener('click', function () { if (DL.done) return; var was = !!REC; stopRec(); if (!DL.st[DL.p]) { DL.st[DL.p] = 'bad'; DL.rows[DL.p].r.classList.add('spr'); } advance(); paintDlg(); if (DL.auto && was && !DL.done) go(); });
+    bar.append(mic, st, skip);
+    el.appendChild(bar);
+    DL.mic = mic; DL.stEl = st; DL.bar = bar; DL.skip = skip;
+    var endBox = mk('div'); el.appendChild(endBox); DL.end = endBox;
+    paintDlg();
+  }
+  function advance() {   /* first through every line in order, then round the red ones until none is left */
+    var n = DL.L.length;
+    if (!DL.pass) { DL.p++; if (DL.p < n) return; DL.pass = true; DL.p = -1; }
+    for (var s = 1; s <= n; s++) { var j = ((DL.p < 0 ? -1 : DL.p) + s + n) % n; if (DL.st[j] !== 'ok') { DL.p = j; return; } }
+    DL.done = true;
+  }
+  function paintDlg() {
+    if (!DL) return;
+    DL.rows.forEach(function (x, i) { x.r.classList.toggle('cur', !DL.done && i === DL.p); });
+    var reds = DL.st.filter(function (s) { return s === 'bad'; }).length;
+    DL.mic.classList.toggle('on', !!REC);
+    DL.mic.disabled = !RecCls() || DL.done;
+    DL.skip.disabled = DL.done;
+    if (!REC && !DL.done) DL.stEl.textContent = DL.msg || (DL.pass && reds ? t2('sp_redo') : t2('sp_dtap'));
+    if (DL.done) finish();
+  }
+  function go() {
+    if (!DL || DL.done) return;
+    var i = DL.p, row = DL.rows[i];
+    try { row.r.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+    DL.msg = ''; DL.stEl.textContent = t2('sp_listen');
+    listen({
+      interim: function (t) { row.heard.textContent = '… ' + t; },
+      result: function (alts) {
+        var x = DL.L[i], r = score(x.zh, x.py, alts), ok = r.p >= 75;
+        if (DL.first[i] == null) DL.first[i] = r.p;
+        DL.st[i] = ok ? 'ok' : 'bad';
+        row.r.classList.toggle('spg', ok); row.r.classList.toggle('spr', !ok);
+        row.sc.textContent = r.p + '%';
+        row.last = row.heard.textContent = ok ? '' : heardLine(r);
+        if (i === DL.p) advance();
+      },
+      error: function (c) {
+        if (c === 'aborted') return;
+        DL.auto = false; row.heard.textContent = row.last || '';
+        DL.msg = errText(c); DL.stEl.textContent = DL.msg;
+      },
+      end: function (got, failed) {
+        if (!DL) return;
+        if (!got && !failed) { DL.auto = false; row.heard.textContent = row.last || ''; DL.msg = errText('no-speech'); paintDlg(); return; }
+        paintDlg();
+        if (failed) { DL.mic.classList.remove('on'); return; }
+        if (DL.auto && !DL.done) setTimeout(function () { if (DL && DL.auto && !REC && !DL.done && current && current.indexOf('speaking:dlg:') === 0) go(); }, 250);
+      }
+    });
+    paintDlg();
+  }
+  function finish() {
+    if (DL.fin) return; DL.fin = true; DL.auto = false; stopRec();
+    DL.bar.hidden = true;
+    var sum = 0; DL.first.forEach(function (v) { sum += v || 0; });
+    var c = mk('div', 'tcard spdone'); c.append(mk('span', 'tem', '🎉'), mk('h3', 'sec', t2('sp_done')), mk('p', 'spnote', f(t2('sp_first'), { n: Math.round(sum / DL.L.length) })));
+    var a = mk('button', 'start', t2('sp_redo_all')); a.addEventListener('click', function () { dlgPage(DL.k); });
+    var r = mk('button', 'start', '🎲 ' + t2('sp_rand')); r.style.marginTop = '10px';
+    r.addEventListener('click', function () { var T = topics().filter(function (t) { return t.k !== DL.k; }); show('speaking:dlg:' + T[Math.floor(Math.random() * T.length)].k); });
+    var o = mk('button', 'sppill', t2('sp_other')); o.style.cssText = 'display:block;margin:12px auto 0';
+    o.addEventListener('click', function () { show('speaking:dlg'); });
+    a.style.marginTop = '16px';
+    c.append(a, r, o);
+    DL.end.appendChild(c);
+    try { c.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+    try { window.zhSfx && zhSfx.play('done'); } catch (e) {}
+  }
+
+  /* ================= wiring: page, Back, side menu, home tile ================= */
+  function isSp(v) { return typeof v === 'string' && (v === 'speaking' || v.indexOf('speaking:') === 0); }
+  var _showSp = show;
+  show = function (v) {
+    var on = isSp(v);
+    if (!on || v !== current) { stopRec(); if (DL) DL.auto = false; }
+    _showSp(v); el.hidden = !on;
+    if (on) {
+      $('title').textContent = t2(v === 'speaking:read' ? 'sp_read' : v.indexOf('speaking:dlg') === 0 ? 'sp_dlg' : 'sp_ttl');
+      back.textContent = ru() ? 'Назад' : 'Back';
+      try { ensureDB(); } catch (e) {}
+      if (v === 'speaking') home();
+      else if (v === 'speaking:read') readPage();
+      else if (v === 'speaking:dlg') topicPage();
+      else if (v.indexOf('speaking:dlg:') === 0) dlgPage(v.slice(13));
+      else home();
+    }
+    paintItems();
+  };
+  document.addEventListener('click', function (e) {
+    if (e.target === back && isSp(current)) {
+      e.stopImmediatePropagation(); stopRec();
+      show(current === 'speaking' ? null : current.indexOf('speaking:dlg:') === 0 ? 'speaking:dlg' : 'speaking');
+      window.scrollTo(0, 0);
+    }
+  }, true);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { stopRec(); if (DL) { DL.auto = false; paintDlg(); } } });
+
+  /* side menu: after Practice */
+  var di = null, pr = document.querySelector('#drawer .dr-item[data-go="practice"]'), list = document.querySelector('#drawer .dr-list');
+  if (pr || list) {
+    di = mk('button', 'dr-item'); di.type = 'button'; di.setAttribute('data-go', 'speaking');
+    di.innerHTML = '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg><span></span>';
+    if (pr) pr.parentNode.insertBefore(di, pr.nextSibling); else list.appendChild(di);
+    di.addEventListener('click', function () {
+      var d = $('drawer'), s = $('scrim'), m = $('menuBtn');
+      if (d) { d.classList.remove('on'); d.setAttribute('aria-hidden', 'true'); } if (s) s.classList.remove('on'); if (m) m.setAttribute('aria-expanded', 'false');
+      show('speaking');
+    });
+  }
+  /* home tile (home.js puts it in order) */
+  var tile = mk('button', 'lvhead ic-sp'); tile.id = 'speakTile';
+  tile.innerHTML = '<span class="name"></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
+  tile.addEventListener('click', function () { show('speaking'); });
+  var wb = $('wrBtn'); if (wb && wb.parentNode) wb.parentNode.insertBefore(tile, wb.nextSibling);
+  function paintItems() {
+    if (di) { di.lastChild.textContent = t2('sp'); di.classList.toggle('on', isSp(current)); }
+    tile.querySelector('.name').textContent = t2('sp');
+  }
+  var _alSp = applyLang; applyLang = function () { _alSp.apply(this, arguments); paintItems(); if (isSp(current)) show(current); };
+  paintItems();
+})();
+/* ===== Camera scanner in the Translator =====
+   A camera button beside Clear / Translate. It opens a full-screen scanner: live camera (getUserMedia) with a shutter,
+   or a photo from the phone / computer (<input type=file>, capture=environment on phones). Then: drag a frame around
+   the text, the app reads the Chinese text with Tesseract.js (free, Apache-2.0, runs inside the browser: the photo is
+   never uploaded), the learner checks / fixes the text, and Translate puts it into the Translator (Chinese -> the chosen
+   language, English or Russian by default from the app language). Under the translation: every character as a big tile
+   with pinyin and meaning; a tap opens the character page (Back returns to the Translator).
+   Tesseract.js (about 4 MB: library + engine + simplified-Chinese model) is loaded from the jsDelivr CDN only when the
+   scanner is first used; the model is kept in the browser's IndexedDB (Tesseract.js's own cache), the rest in the normal
+   browser cache, so later scans start fast. Printed text works well; handwriting and stylised fonts usually do not. */
+(function () {
+  S2('cm_btn', 'Scan text with the camera', 'Сканировать текст камерой');
+  S2('cm_ttl', 'Scan Chinese text', 'Сканировать китайский текст');
+  S2('cm_aim', 'Point the camera at Chinese text and take a photo', 'Наведите камеру на китайский текст и сделайте снимок');
+  S2('cm_nocam', 'Take a photo of Chinese text or choose a picture.', 'Сфотографируйте китайский текст или выберите картинку.');
+  S2('cm_take', 'Take a photo', 'Сделать фото');
+  S2('cm_pick', 'Choose a picture', 'Выбрать картинку');
+  S2('cm_crop', 'Drag the frame around the Chinese text', 'Обведите рамкой китайский текст');
+  S2('cm_rot', 'Rotate', 'Повернуть');
+  S2('cm_retake', 'Retake', 'Переснять');
+  S2('cm_read', 'Recognise text', 'Распознать текст');
+  S2('cm_dl', 'Downloading text recognition (about 4 MB, only the first time)…', 'Загрузка распознавания текста (около 4 МБ, только в первый раз)…');
+  S2('cm_prep', 'Getting ready…', 'Подготовка…');
+  S2('cm_reading', 'Reading the text… %n%%', 'Читаю текст… %n%%');
+  S2('cm_check', 'Check the text and fix any mistakes, then translate:', 'Проверьте текст, исправьте ошибки и переведите:');
+  S2('cm_low', 'The recognition was not sure about this text. Compare it with the photo carefully.', 'Распознавание не уверено в этом тексте. Внимательно сверьте его с фото.');
+  S2('cm_none', 'No Chinese text was found. Try again closer, with good light, and keep the text straight.', 'Китайский текст не найден. Попробуйте ближе, при хорошем свете, держите текст ровно.');
+  S2('cm_again', 'Scan again', 'Сканировать снова');
+  S2('cm_tr', 'Translate', 'Перевести');
+  S2('cm_fail', 'Text recognition could not be loaded. Check your internet connection and try again.', 'Не удалось загрузить распознавание текста. Проверьте интернет и попробуйте снова.');
+  S2('cm_priv', 'Text recognition runs on your device: the photo is not uploaded.', 'Распознавание работает на вашем устройстве: фото никуда не отправляется.');
+  S2('cm_chars', 'Every character · tap one to open it', 'Каждый иероглиф · нажмите, чтобы открыть');
+  S2('cm_cancel', 'Cancel', 'Отмена');
+  function f(s, o) { return s.replace(/%(\w+)%/g, function (_, k) { return o[k] != null ? o[k] : ''; }); }
+  var $ = function (id) { return document.getElementById(id); };
+  var tin = $('trIn'), tview = $('transEl'), tbox = tin && tin.closest('.tbox'), tact = tbox && tbox.querySelector('.tact');
+  if (!tin || !tview || !tact) return;
+
+  var css = document.createElement('style');
+  css.textContent =
+    '.ib.cmbtn{color:var(--seal);border:1px solid color-mix(in srgb,var(--seal) 45%,var(--line));background:color-mix(in srgb,var(--seal) 10%,transparent)}.ib.cmbtn:hover{color:var(--seal);border-color:var(--seal)}' +
+    '.ov.cmov{padding:0;display:block;background:#000;z-index:9700}' +
+    '.cmin{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink)}' +
+    '.cmov.dark .cmin{background:#0d0f12;color:#fff}' +
+    '.cmtop{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 8px}.cmtop b{font-size:17px}' +
+    '.cmx{margin-left:auto;width:42px;height:42px;border-radius:50%;border:0;background:color-mix(in srgb,currentColor 12%,transparent);color:inherit;font-size:26px;line-height:1;cursor:pointer}' +
+    '.cmbody{flex:1;min-height:0;overflow:auto;padding:4px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}' +
+    '.cmbody.top{justify-content:flex-start}' +
+    '.cmfoot{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 16px calc(env(safe-area-inset-bottom,0px) + 16px);flex-wrap:wrap}' +
+    '.cmmsg{text-align:center;font-size:15px;line-height:1.5;max-width:520px;margin:0}.cmov.dark .cmmsg{color:#d7dbe0}' +
+    '.cmsmall{text-align:center;font-size:12px;color:var(--muted);max-width:520px;margin:0}.cmov.dark .cmsmall{color:#9aa3ad}' +
+    '.cmvid{position:relative;width:100%;max-width:960px;flex:1;min-height:200px;border-radius:18px;overflow:hidden;background:#000}' +
+    '.cmvid video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}' +
+    '.cmvid .g{position:absolute;inset:16% 7%;pointer-events:none;border-radius:14px;' +
+    'background:linear-gradient(#fff,#fff) 0 0/28px 3px,linear-gradient(#fff,#fff) 0 0/3px 28px,linear-gradient(#fff,#fff) 100% 0/28px 3px,linear-gradient(#fff,#fff) 100% 0/3px 28px,' +
+    'linear-gradient(#fff,#fff) 0 100%/28px 3px,linear-gradient(#fff,#fff) 0 100%/3px 28px,linear-gradient(#fff,#fff) 100% 100%/28px 3px,linear-gradient(#fff,#fff) 100% 100%/3px 28px;background-repeat:no-repeat;opacity:.9}' +
+    '.cmshut{width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:var(--seal);box-shadow:0 0 0 3px rgba(0,0,0,.3);cursor:pointer;flex:none}.cmshut:active{transform:scale(.94)}' +
+    '.cmb{padding:12px 18px;border-radius:14px;font:inherit;font-size:15px;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}' +
+    '.cmov.dark .cmb{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}' +
+    '.cmb.p,.cmov.dark .cmb.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}.cmov.dark .cmb.p{background:#fff;color:#111;border-color:#fff}.cmb:disabled{opacity:.4;cursor:default}' +
+    '.cmside{width:120px;display:flex;justify-content:center}' +
+    '.cmcrop{position:relative;max-width:100%;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;border-radius:12px;line-height:0}' +
+    '.cmcrop canvas{display:block;max-width:100%;max-height:calc(100vh - 240px);max-height:calc(100dvh - 240px);width:auto;height:auto}' +
+    '.cmbox{position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.5);cursor:move;touch-action:none}' +
+    '.cmbox i{position:absolute;width:34px;height:34px;touch-action:none}.cmbox i::after{content:"";position:absolute;width:16px;height:16px;border:4px solid var(--seal)}' +
+    '.cmbox .nw{left:-17px;top:-17px;cursor:nwse-resize}.cmbox .nw::after{left:13px;top:13px;border-right:0;border-bottom:0}' +
+    '.cmbox .ne{right:-17px;top:-17px;cursor:nesw-resize}.cmbox .ne::after{right:13px;top:13px;border-left:0;border-bottom:0}' +
+    '.cmbox .sw{left:-17px;bottom:-17px;cursor:nesw-resize}.cmbox .sw::after{left:13px;bottom:13px;border-right:0;border-top:0}' +
+    '.cmbox .se{right:-17px;bottom:-17px;cursor:nwse-resize}.cmbox .se::after{right:13px;bottom:13px;border-left:0;border-top:0}' +
+    '.cmthumb{max-width:min(100%,520px);max-height:28vh;border-radius:10px;border:1px solid var(--line);object-fit:contain;background:#fff}' +
+    '.cmprog{width:min(100%,360px);height:10px;border-radius:6px;background:var(--line);overflow:hidden}.cmprog i{display:block;height:100%;width:0;background:var(--seal);transition:width .3s}' +
+    '.cmprog.ind i{width:35%;animation:cmind 1.2s ease-in-out infinite}@keyframes cmind{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}' +
+    '.cmedit{width:100%;max-width:720px;display:flex;flex-direction:column;gap:10px;align-items:stretch}' +
+    '.cmedit textarea{width:100%;min-height:130px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font-family:var(--serif);font-size:22px;line-height:1.45;resize:vertical;outline:0}.cmedit textarea:focus{border-color:var(--seal)}' +
+    '.cmwarn{font-size:14px;line-height:1.45;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#d08a1e 14%,var(--surface));border:1px solid color-mix(in srgb,#d08a1e 45%,var(--line))}' +
+    '.cmchars{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}' +
+    '.cmchars h4{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}' +
+    '.cmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}' +
+    '.cmch{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px 8px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--ink) 4%,var(--surface));font:inherit;color:var(--ink);cursor:pointer;min-width:0}' +
+    '.cmch:hover{border-color:var(--ink)}.cmch b{font-family:var(--serif);font-size:38px;line-height:1.15;font-weight:600}' +
+    '.cmch i{font-style:normal;color:var(--seal);font-size:14px;font-weight:600}' +
+    '.cmch span{font-size:12px;color:var(--muted);text-align:center;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}' +
+    '@media (min-width:1024px){.cmgrid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}}';
+  document.head.appendChild(css);
+
+  var CAM = '<svg viewBox="0 0 24 24"><path d="M4 8h3l1.6-2.4A1 1 0 0 1 9.4 5h5.2a1 1 0 0 1 .8.6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg>';
+  var cb = mk('button', 'ib cmbtn'); cb.type = 'button'; cb.innerHTML = CAM;
+  var go = $('trGo'); if (go && go.parentNode === tact) tact.insertBefore(cb, go); else tact.appendChild(cb);
+  cb.addEventListener('click', function () { open(); });
+  function label() { cb.setAttribute('aria-label', t2('cm_btn')); cb.title = t2('cm_btn'); }
+  label();
+
+  /* ================= Tesseract.js, loaded on first use ================= */
+  var TV = '7.0.0', CDN = 'https://cdn.jsdelivr.net/npm/';
+  var libP = null, workerP = null, onProg = null, idle = 0;
+  function loadLib() {
+    if (window.Tesseract) return Promise.resolve();
+    if (!libP) libP = new Promise(function (res, rej) {
+      var s = document.createElement('script'); s.src = CDN + 'tesseract.js@' + TV + '/dist/tesseract.min.js'; s.async = true;
+      s.onload = function () { res(); }; s.onerror = function () { libP = null; s.remove(); rej(new Error('net')); };
+      document.head.appendChild(s);
+    });
+    return libP;
+  }
+  function getWorker() {
+    clearTimeout(idle);
+    if (!workerP) workerP = loadLib().then(function () {
+      return Tesseract.createWorker('chi_sim', 1, {   /* 1 = the LSTM engine only (smaller, more accurate) */
+        workerPath: CDN + 'tesseract.js@' + TV + '/dist/worker.min.js',
+        corePath: CDN + 'tesseract.js-core@' + TV,
+        langPath: CDN + '@tesseract.js-data/chi_sim@1.0.0/4.0.0_best_int',
+        logger: function (m) { if (onProg) onProg(m); }
+      });
+    }).then(function (w) { try { localStorage.setItem('zh-ocr', '1'); } catch (e) {} return w; })
+      .catch(function (e) { workerP = null; throw e; });
+    return workerP;
+  }
+  function idleLater() {   /* free the memory a while after the last scan */
+    clearTimeout(idle);
+    idle = setTimeout(function () { if (workerP && !ov) { var p = workerP; workerP = null; p.then(function (w) { w.terminate(); }).catch(function () {}); } }, 90000);
+  }
+
+  /* ================= the scanner window ================= */
+  var ov = null, stream = null, SRC = null, CROP = null, seq = 0;
+  function el(tag, cls, text) { return mk(tag, cls, text); }
+  function open() {
+    if (ov) return;
+    ov = el('div', 'ov cmov');
+    ov.innerHTML = '<div class="cmin"><div class="cmtop"><b></b><button class="cmx" type="button" aria-label="Close">×</button></div><div class="cmbody"></div><div class="cmfoot"></div></div>';
+    ov.querySelector('.cmtop b').textContent = t2('cm_ttl');
+    ov.querySelector('.cmx').addEventListener('click', close);
+    ov.addEventListener('click', function (e) { if (e.target === ov) close(); });   /* the phone Back button clicks the .ov itself */
+    document.body.appendChild(ov);
+    camStep();
+  }
+  function close() {
+    seq++; stopCam(); onProg = null;
+    if (ov) { ov.remove(); ov = null; }
+    idleLater();
+  }
+  function parts(dark, top) {
+    ov.classList.toggle('dark', !!dark);
+    var b = ov.querySelector('.cmbody'), ft = ov.querySelector('.cmfoot');
+    b.textContent = ''; ft.textContent = ''; b.classList.toggle('top', !!top);
+    return { b: b, f: ft };
+  }
+  function btn(text, cls, fn) { var x = el('button', 'cmb' + (cls ? ' ' + cls : ''), text); x.type = 'button'; x.addEventListener('click', fn); return x; }
+  function fileBtn(text, cls, capture) {
+    var inp = el('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.hidden = true;
+    if (capture) inp.setAttribute('capture', 'environment');
+    inp.addEventListener('change', function () { var fl = inp.files && inp.files[0]; if (fl) fromFile(fl); inp.value = ''; });
+    var x = btn(text, cls, function () { inp.click(); });
+    return [x, inp];
+  }
+  function stopCam() { if (stream) { stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} }); stream = null; } }
+
+  /* step 1: live camera, or the two buttons when there is no camera access */
+  function camStep() {
+    seq++; stopCam();
+    var md = navigator.mediaDevices;
+    if (!md || !md.getUserMedia) { noCamStep(); return; }
+    var P = parts(true), my = seq;
+    var box = el('div', 'cmvid'), v = el('video'); v.setAttribute('playsinline', ''); v.muted = true; v.autoplay = true;
+    box.append(v, el('div', 'g'));
+    P.b.append(box, el('p', 'cmmsg', t2('cm_aim')));
+    var up = fileBtn(t2('cm_pick'), '', false);
+    var sh = el('button', 'cmshut'); sh.type = 'button'; sh.setAttribute('aria-label', t2('cm_take')); sh.disabled = true;
+    var l = el('div', 'cmside'), r = el('div', 'cmside'); l.append(up[0], up[1]);
+    P.f.append(l, sh, r);
+    sh.addEventListener('click', function () {
+      if (!v.videoWidth) return;
+      var c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+      c.getContext('2d').drawImage(v, 0, 0);
+      stopCam(); setSource(c, { x: .05, y: .12, w: .9, h: .76 });
+    });
+    md.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false })
+      .then(function (s) {
+        if (my !== seq || !ov) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+        stream = s; v.srcObject = s;
+        var p = v.play(); if (p && p.catch) p.catch(function () {});
+        sh.disabled = false;
+      })
+      .catch(function () { if (my === seq && ov) noCamStep(); });
+  }
+  function noCamStep() {
+    var P = parts(false);
+    var ic = el('div'); ic.innerHTML = CAM; ic.style.cssText = 'width:72px;height:72px;color:var(--seal)';
+    ic.firstChild.setAttribute('style', 'width:72px;height:72px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round');
+    P.b.append(ic, el('p', 'cmmsg', t2('cm_nocam')), el('p', 'cmsmall', t2('cm_priv')));
+    var a = fileBtn(t2('cm_take'), 'p', true), b = fileBtn(t2('cm_pick'), '', false);
+    P.f.append(a[0], a[1], b[0], b[1]);
+  }
+  function fromFile(file) {
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () {
+      var c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+      c.getContext('2d').drawImage(img, 0, 0); URL.revokeObjectURL(url);
+      stopCam(); setSource(c, { x: .03, y: .03, w: .94, h: .94 });
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); };
+    img.src = url;
+  }
+  /* keep the picture at most 2400 px on its long side */
+  function setSource(c, crop) {
+    var k = Math.min(1, 2400 / Math.max(c.width, c.height));
+    if (k < 1) { var d = document.createElement('canvas'); d.width = Math.round(c.width * k); d.height = Math.round(c.height * k); d.getContext('2d').drawImage(c, 0, 0, d.width, d.height); c = d; }
+    SRC = c; CROP = crop; cropStep();
+  }
+  function rotate() {
+    var d = document.createElement('canvas'); d.width = SRC.height; d.height = SRC.width;
+    var g = d.getContext('2d'); g.translate(d.width, 0); g.rotate(Math.PI / 2); g.drawImage(SRC, 0, 0);
+    SRC = d; CROP = { x: 1 - CROP.y - CROP.h, y: CROP.x, w: CROP.h, h: CROP.w }; cropStep();
+  }
+
+  /* step 2: the frame around the text */
+  function cropStep() {
+    seq++;
+    var P = parts(true);
+    var wrap = el('div', 'cmcrop'), view = document.createElement('canvas');
+    view.width = SRC.width; view.height = SRC.height; view.getContext('2d').drawImage(SRC, 0, 0);
+    var box = el('div', 'cmbox');
+    ['nw', 'ne', 'sw', 'se'].forEach(function (h) { var i = el('i', h); i.dataset.h = h; box.appendChild(i); });
+    wrap.append(view, box);
+    P.b.append(el('p', 'cmmsg', t2('cm_crop')), wrap);
+    function place() { box.style.left = CROP.x * 100 + '%'; box.style.top = CROP.y * 100 + '%'; box.style.width = CROP.w * 100 + '%'; box.style.height = CROP.h * 100 + '%'; }
+    place();
+    var drag = null;
+    box.addEventListener('pointerdown', function (e) {
+      e.preventDefault(); var R = view.getBoundingClientRect();
+      drag = { h: e.target.dataset.h || 'move', x: e.clientX, y: e.clientY, c: { x: CROP.x, y: CROP.y, w: CROP.w, h: CROP.h }, W: R.width, H: R.height, id: e.pointerId };
+      try { box.setPointerCapture(e.pointerId); } catch (x) {}
+    });
+    box.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var dx = (e.clientX - drag.x) / drag.W, dy = (e.clientY - drag.y) / drag.H, c = drag.c, M = 0.06, n = {};
+      if (drag.h === 'move') { n.w = c.w; n.h = c.h; n.x = Math.max(0, Math.min(1 - c.w, c.x + dx)); n.y = Math.max(0, Math.min(1 - c.h, c.y + dy)); }
+      else {
+        var L = c.x, T = c.y, Rr = c.x + c.w, B = c.y + c.h;
+        if (drag.h.indexOf('w') >= 0) L = Math.max(0, Math.min(Rr - M, L + dx)); else Rr = Math.min(1, Math.max(L + M, Rr + dx));
+        if (drag.h.indexOf('n') >= 0) T = Math.max(0, Math.min(B - M, T + dy)); else B = Math.min(1, Math.max(T + M, B + dy));
+        n = { x: L, y: T, w: Rr - L, h: B - T };
+      }
+      CROP = n; place();
+    });
+    function up() { drag = null; }
+    box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+    P.f.append(btn('⟳ ' + t2('cm_rot'), '', rotate), btn(t2('cm_retake'), '', camStep), btn(t2('cm_read'), 'p', readStep));
+  }
+
+  /* the framed part, enlarged or shrunk to a size Tesseract likes, grey, with stretched contrast (dark background -> inverted) */
+  function prepared() {
+    var sx = Math.round(CROP.x * SRC.width), sy = Math.round(CROP.y * SRC.height), sw = Math.max(8, Math.round(CROP.w * SRC.width)), sh = Math.max(8, Math.round(CROP.h * SRC.height));
+    var big = Math.max(sw, sh), k = big > 2000 ? 2000 / big : big < 1200 ? Math.min(2.5, 1200 / big) : 1;
+    var c = document.createElement('canvas'); c.width = Math.round(sw * k); c.height = Math.round(sh * k);
+    var g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(SRC, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    try {
+      var im = g.getImageData(0, 0, c.width, c.height), d = im.data, hist = new Array(256).fill(0), N = d.length / 4, i;
+      for (i = 0; i < d.length; i += 4) { var y = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]); d[i] = y; hist[y]++; }
+      var acc = 0, lo = 0, hi = 255, med = 128;
+      for (i = 0; i < 256; i++) { acc += hist[i]; if (acc < N * 0.02) lo = i; if (acc < N * 0.5) med = i; if (acc < N * 0.98) hi = i; }
+      hi = Math.max(hi, lo + 30); var inv = med < 110, span = hi - lo;
+      for (i = 0; i < d.length; i += 4) { var v = Math.max(0, Math.min(255, (d[i] - lo) * 255 / span)); if (inv) v = 255 - v; d[i] = d[i + 1] = d[i + 2] = v; }
+      g.putImageData(im, 0, 0);
+    } catch (e) {}
+    return c;
+  }
+  var HANS = '\u3400-\u9fff\uf900-\ufaff\u3000-\u303f\uff00-\uffef';
+  var HAN = /[\u3400-\u9fff\uf900-\ufaff]/;
+  function clean(t) {
+    var gap = new RegExp('([' + HANS + '])\\s+(?=[' + HANS + '])', 'g');
+    return String(t || '').split(/\n/).map(function (l) { return l.replace(/[|_~`^\\]/g, '').replace(/\s+/g, ' ').replace(gap, '$1').replace(/\s+(?=[!?,.;:！？，。；：、])/g, '').trim(); })
+      .filter(function (l) { return HAN.test(l); }).join('\n');
+  }
+
+  /* step 3: reading */
+  function readStep() {
+    var my = ++seq, P = parts(false), pic = prepared();
+    var th = el('img', 'cmthumb'); th.src = pic.toDataURL('image/jpeg', .8);
+    var bar = el('div', 'cmprog ind'), fill = el('i'); bar.appendChild(fill);
+    var msg = el('p', 'cmmsg', t2(localStorage.getItem('zh-ocr') ? 'cm_prep' : 'cm_dl'));
+    P.b.append(th, bar, msg, el('p', 'cmsmall', t2('cm_priv')));
+    P.f.append(btn(t2('cm_cancel'), '', function () { cropStep(); }));
+    onProg = function (m) {
+      if (my !== seq) return;
+      if (m.status === 'recognizing text') { bar.classList.remove('ind'); fill.style.width = Math.round((m.progress || 0) * 100) + '%'; msg.textContent = f(t2('cm_reading'), { n: Math.round((m.progress || 0) * 100) }); }
+    };
+    getWorker().then(function (w) {
+      if (my !== seq) return null;
+      msg.textContent = f(t2('cm_reading'), { n: 0 });
+      return w.recognize(pic);
+    }).then(function (r) {
+      if (my !== seq || !r) return;
+      var d = r.data || {};
+      editStep(clean(d.text), d.confidence, th.src);
+      idleLater();
+    }).catch(function () {
+      if (my !== seq) return;
+      var Q = parts(false);
+      Q.b.append(el('p', 'cmmsg', t2('cm_fail')));
+      Q.f.append(btn(t2('cm_retake'), '', camStep), btn(t2('cm_again'), 'p', readStep));
+    });
+  }
+  window.__zhOcrClean = clean;   /* used by tests */
+
+  /* step 4: check / fix the text, then translate */
+  function editStep(text, conf, thumb) {
+    seq++;
+    var P = parts(false, true), wrap = el('div', 'cmedit');
+    var th = el('img', 'cmthumb'); th.src = thumb; th.style.alignSelf = 'center';
+    wrap.appendChild(th);
+    if (!text) {
+      wrap.appendChild(el('p', 'cmmsg', t2('cm_none')));
+      P.b.appendChild(wrap);
+      P.f.append(btn(t2('cm_retake'), 'p', camStep));
+      return;
+    }
+    var ta = el('textarea'); ta.lang = 'zh'; ta.value = text; ta.rows = Math.min(8, Math.max(3, text.split('\n').length + 1)); ta.spellcheck = false;
+    wrap.append(el('p', 'cmmsg', t2('cm_check')), ta);
+    if (conf != null && conf < 65) wrap.appendChild(el('div', 'cmwarn', t2('cm_low')));
+    P.b.appendChild(wrap);
+    var tb = btn(t2('cm_tr'), 'p', function () { var v = ta.value.trim(); if (v) { close(); translate(v); } });
+    ta.addEventListener('input', function () { tb.disabled = !ta.value.trim(); });
+    P.f.append(btn(t2('cm_again'), '', camStep), tb);
+  }
+
+  /* ================= into the Translator ================= */
+  var SCAN = '', box = null, userDst = null;
+  var dsel = $('dstLang'); if (dsel) dsel.addEventListener('change', function (e) { if (e.isTrusted) userDst = dsel.value; });
+  function setSel(id, v) { var s = $(id); if (s && s.value !== v) { s.value = v; s.dispatchEvent(new Event('change')); } }
+  function translate(text) {
+    var to = userDst === 'en' || userDst === 'ru' ? userDst : (lang === 'ru' ? 'ru' : 'en');   /* the app language, unless the learner picked one */
+    tin.value = '';   /* empty first, so switching the languages does not translate the old text */
+    setSel('srcLang', 'zh'); setSel('dstLang', to);
+    tin.value = text; SCAN = text;
+    tin.dispatchEvent(new Event('input'));
+    var g = $('trGo'); if (g) g.click();
+    chars(text);
+    try { tview.scrollIntoView({ block: 'start' }); } catch (e) {}
+  }
+  function meanOf(c) {
+    var ru = lang === 'ru', D = null;
+    if (WORDS[c]) return (ru && RU[c]) || WORDS[c][2];
+    try { D = info(c); } catch (e) {}
+    var en = (D && D.d) || '';
+    if (ru) { if (RU[c]) return RU[c]; try { if (typeof RUC === 'object' && RUC[en]) return RUC[en]; } catch (e) {} }
+    return en;
+  }
+  function pyOf(c) {
+    try { if (WORDS[c]) return WORDS[c][1]; var D = (typeof HZ === 'object' && HZ[c]) || info(c); return D && D.p ? D.p[0] : ''; } catch (e) { return ''; }
+  }
+  function chars(text) {
+    if (box) { box.remove(); box = null; }
+    var all = Array.from(text).filter(function (c) { return HAN.test(c); });
+    if (!all.length) return;
+    var b = box = el('div', 'cmchars');
+    b.appendChild(el('h4', '', t2('cm_chars')));
+    var grid = el('div', 'cmgrid'); b.appendChild(grid);
+    var note = $('trNote'); if (note && note.parentNode === tview) tview.insertBefore(b, note); else tview.appendChild(b);
+    function paint() {
+      if (box !== b) return;
+      grid.textContent = '';
+      var ctx = window.zhPyOf ? zhPyOf(all.join('')) : [], seen = {};
+      all.forEach(function (c, i) {
+        if (seen[c]) return; seen[c] = 1;
+        var t = el('button', 'cmch'); t.type = 'button';
+        var z = el('b', '', c); z.lang = 'zh';
+        var m = meanOf(c);
+        t.append(z, el('i', '', String(ctx[i] || pyOf(c)).toLowerCase()), el('span', '', m.length > 50 ? m.slice(0, 48) + '…' : m));
+        t.title = m;
+        t.addEventListener('click', function () { openHz(c); hzFrom = 'translator'; });
+        grid.appendChild(t);
+      });
+    }
+    paint();
+    try { ensureDB().then(paint); } catch (e) {}
+  }
+  /* the tiles belong to the scanned text: they go when the text is changed or cleared */
+  tin.addEventListener('input', function () { if (box && tin.value.trim() !== SCAN.trim()) { box.remove(); box = null; } });
+  var clr = $('trClear'); if (clr) clr.addEventListener('click', function () { if (box) { box.remove(); box = null; } SCAN = ''; });
+  var _swp = $('swap'); if (_swp) _swp.addEventListener('click', function () { if (box) { box.remove(); box = null; } SCAN = ''; });
+  /* leaving the Translator closes the scanner */
+  new MutationObserver(function () { if (tview.hidden && ov) close(); }).observe(tview, { attributes: true, attributeFilter: ['hidden'] });
+  var _alCm = applyLang; applyLang = function () { _alCm.apply(this, arguments); label(); if (box && SCAN) chars(SCAN); };
 })();
 /* ===== One lessons path: lessons and grammar in one order (like a game map) =====
    The level's "Lessons" page (renderLessons) becomes a winding path of round steps. Lessons keep their own bite path
