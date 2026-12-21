@@ -10053,13 +10053,13 @@ applyLang();
     ensureDB().then(function () {
       var Ds = cs.map(function (c) { return info(c); });
       if (Ds.some(function (D) { return !D || !D.m || !D.m.length; })) { POS++; if (ENDLESS) step(); else { el.appendChild(mk('div', 'bub', word + ' — ' + t2('wr_nodata'))); } return; }
-      var n = cs.length, cols = n <= 3 ? n : (n === 4 ? 2 : 3), rows = Math.ceil(n / cols);
+      var n = cs.length, cols = n <= 2 ? n : 2, rows = Math.ceil(n / cols);
       var head = mk('div', 'rvtop'); head.append(mk('span', '', ENDLESS ? f(t2('wr_cnt'), { n: DONE }) : (POS + 1) + ' / ' + LIST.length), mk('span', '', ''));
       var py = (WORDS[word] && WORDS[word][1]) || Ds.map(function (D, i) { return (D.p && D.p[0]) || ''; }).join(' ');
       var mean = (lang === 'ru' && RU[word]) || (WORDS[word] && WORDS[word][2]) || '';
       var hd = mk('div', 'wrhd'); hd.append(mk('b', '', py), mk('span', '', String(mean).split(';')[0]));
       var NS = 'http://www.w3.org/2000/svg';
-      var wrap = mk('div', 'wrpad wrbig'); wrap.style.cssText = 'aspect-ratio:' + cols + '/' + rows + ';width:min(' + (cols * 150) + 'px,94vw)';
+      var wrap = mk('div', 'wrpad wrbig'); wrap.style.cssText = 'aspect-ratio:' + cols + '/' + rows + ';width:min(' + (cols * 200) + 'px,96vw)';
       var cells = [], gs = [], ink = [], hint = [];
       cs.forEach(function (c, i) {
         var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 1024 1024');
