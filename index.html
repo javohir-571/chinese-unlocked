@@ -16534,7 +16534,8 @@ window.zhDialogues = {
    sideways itself (scrolling rows, sliders, writing pads). */
 (function () {
   var sty = document.createElement('style');   /* the sideways overflow is hidden for good: switching it on and off during a swipe made the phone re-measure the page (flicker, lag) */
-  sty.textContent = 'html,body{overflow-x:hidden;overflow-x:clip;max-width:100vw}main{max-width:min(560px,100vw)}';
+  sty.textContent = 'html,body{overflow-x:hidden;overflow-x:clip;max-width:100vw}main.swclip{overflow-x:hidden;overflow-x:clip}';
+  document.head.appendChild(sty);
   var ORDER = [null, 'settings', 'profile'];
   var st = null, W = 375;
 
@@ -16596,8 +16597,16 @@ window.zhDialogues = {
   /* next frame, with a timer as a back-up (a hidden or busy page may not run animation frames) */
   function sched(fn) { var d = false; function once() { if (d) return; d = true; fn(performance.now()); } requestAnimationFrame(once); setTimeout(once, 48); }
   var raf = 0, pendDx = 0;
-  function setX(m, x) { m.style.position = 'relative'; m.style.left = x + 'px'; }
-  function clearX(m) { m.style.left = ''; m.style.position = ''; }
+  /* Only the things INSIDE main move, and main itself clips them: nothing ever sticks out past the screen edge, so the phone never widens the
+     page (which is what pushed the top and bottom bars out of place). */
+  function setX(m, x) {
+    if (!m.classList.contains('swclip')) m.classList.add('swclip');
+    for (var i = 0; i < m.children.length; i++) { var c = m.children[i]; if (c.hidden) continue; c.style.position = 'relative'; c.style.left = x + 'px'; }
+  }
+  function clearX(m) {
+    m.classList.remove('swclip');
+    for (var i = 0; i < m.children.length; i++) { var c = m.children[i]; c.style.left = ''; c.style.position = ''; }
+  }
   function pageDrag(dx) {
     pendDx = dx; if (raf) return;
     raf = 1;
