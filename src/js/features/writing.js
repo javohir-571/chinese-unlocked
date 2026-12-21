@@ -153,7 +153,7 @@
       bR.addEventListener('click', function () { el.textContent = ''; phrase(word); });
       function showHint() {
         if (finished) return; var g = hint[ci]; g.innerHTML = '';
-        var p = document.createElementNS(NS, 'path'); p.setAttribute('d', med(Ds[ci].m[k])); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round'); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'var(--seal)'); p.setAttribute('stroke-width', '62'); p.setAttribute('opacity', '.8'); g.appendChild(p);
+        var p = document.createElementNS(NS, 'path'); p.setAttribute('d', med(Ds[ci].m[k])); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round'); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'var(--seal)'); p.setAttribute('stroke-width', '84'); p.setAttribute('opacity', '.8'); g.appendChild(p);
         setTimeout(function () { if (p.parentNode) p.remove(); }, 2600);
       }
       bH.addEventListener('click', showHint);
@@ -234,7 +234,7 @@
     }
     function hint() {
       gH.innerHTML = ''; if (k >= N) return;
-      var p = document.createElementNS(NS, 'path'); p.setAttribute('d', med(D.m[k])); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'var(--seal)'); p.setAttribute('stroke-width', '62'); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round'); p.setAttribute('opacity', '.8');
+      var p = document.createElementNS(NS, 'path'); p.setAttribute('d', med(D.m[k])); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'var(--seal)'); p.setAttribute('stroke-width', '84'); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round'); p.setAttribute('opacity', '.8');
       gH.appendChild(p);
       try { var L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L; p.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: 500 + L * 0.8, fill: 'forwards', easing: 'ease-in-out' }); } catch (e) {}
       setTimeout(function () { if (p.parentNode) p.remove(); }, 2600);

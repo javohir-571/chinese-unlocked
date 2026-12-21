@@ -7,7 +7,7 @@
    sideways itself (scrolling rows, sliders, writing pads). */
 (function () {
   var sty = document.createElement('style');   /* the sideways overflow is hidden for good: switching it on and off during a swipe made the phone re-measure the page (flicker, lag) */
-  sty.textContent = 'html{overflow-x:hidden}';
+  sty.textContent = 'html,body{overflow-x:hidden;overflow-x:clip;max-width:100vw}main{max-width:min(560px,100vw)}';
   var ORDER = [null, 'settings', 'profile'];
   var st = null, W = 375;
 
