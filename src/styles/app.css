@@ -580,9 +580,8 @@ button.achcard:active{transform:scale(.985)}
 
 /* ===== plain background (owner trial, Dec 2026): no characters, buildings or sun; lighter bar ===== */
 body::after,#scene{display:none!important;animation:none!important}
-.bar-in{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--surface)!important;transform:translateZ(0)}
+.bar-in{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--surface)!important}
 .scrim{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-.bar{transform:translateZ(0);will-change:transform}
 .tab.on svg{animation:none!important}
 
 /* titles on the big buttons are bolder (owner, Dec 2026) */

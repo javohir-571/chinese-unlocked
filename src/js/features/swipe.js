@@ -7,7 +7,7 @@
    sideways itself (scrolling rows, sliders, writing pads). */
 (function () {
   var sty = document.createElement('style');   /* the sideways overflow is hidden for good: switching it on and off during a swipe made the phone re-measure the page (flicker, lag) */
-  sty.textContent = 'html{overflow-x:hidden}#bar,.topbar{transform:translate3d(0,0,0);will-change:transform;backface-visibility:hidden}main{will-change:transform;backface-visibility:hidden}';   /* all three stay on their own layers for good, so the phone never has to build or drop layers in the middle of a swipe */ document.head.appendChild(sty);
+  sty.textContent = 'html{overflow-x:hidden}';
   var ORDER = [null, 'settings', 'profile'];
   var st = null, W = 375;
 
@@ -64,32 +64,46 @@
   function pillBack() { PG = null; var pl = document.querySelector('.pill'); if (pl) { pl.style.transition = ''; if (typeof movePill === 'function') movePill(); } }
 
   /* ----- page follows the finger ----- */
+  /* The page is moved with "left", not with a transform: a transform turns the whole tall page into one huge graphics layer, and phones
+     then throw away the other layers (the top and bottom bars blink out). Moving with "left" keeps everything on the normal layers. */
+  /* next frame, with a timer as a back-up (a hidden or busy page may not run animation frames) */
+  function sched(fn) { var d = false; function once() { if (d) return; d = true; fn(performance.now()); } requestAnimationFrame(once); setTimeout(once, 48); }
   var raf = 0, pendDx = 0;
+  function setX(m, x) { m.style.position = 'relative'; m.style.left = x + 'px'; }
+  function clearX(m) { m.style.left = ''; m.style.position = ''; }
   function pageDrag(dx) {
     pendDx = dx; if (raf) return;
-    raf = requestAnimationFrame(function () {
-      raf = 0; var m = main(); if (!m) return;
-      m.style.transform = 'translate3d(' + pendDx + 'px,0,0)';
-      pillFollow(pendDx);
+    raf = 1;
+    sched(function () {
+      if (!raf) return; raf = 0; var m = main(); if (!m) return;
+      setX(m, pendDx); pillFollow(pendDx);
     });
   }
+  function tween(m, from, to, ms, ease, done) {
+    var t0 = performance.now(), live = true;
+    function step(now) {
+      if (!live) return;
+      var k = Math.min(1, (now - t0) / ms), e = ease(k);
+      setX(m, from + (to - from) * e);
+      if (k < 1) sched(step); else done && done();
+    }
+    sched(step);
+    return function () { live = false; };
+  }
+  function outE(k) { return k * k; }
+  function inE(k) { return 1 - Math.pow(1 - k, 3); }
   function pageSpring(dx) {
     var m = main(); if (!m) return;
-    var a = m.animate([{ transform: 'translate3d(' + dx + 'px,0,0)' }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
-    m.style.transform = ''; pillBack();
-    a.onfinish = a.oncancel = function () {  };
+    pillBack();
+    tween(m, dx, 0, 220, inE, function () { clearX(m); });
   }
   function pageGo(dx, to) {
     var m = main(); if (!m) return;
     var dir = dx < 0 ? -1 : 1;
-    var out = m.animate([{ transform: 'translate3d(' + dx + 'px,0,0)' }, { transform: 'translate3d(' + (dir * W) + 'px,0,0)' }], { duration: 170, easing: 'cubic-bezier(.4,0,.8,.6)', fill: 'forwards' });
-    out.onfinish = function () {
-      show(to);
-      m.style.transform = ''; pillBack();
-      out.cancel();
-      var inn = m.animate([{ transform: 'translate3d(' + (-dir * W * .5) + 'px,0,0)' }, { transform: 'none' }], { duration: 250, easing: 'cubic-bezier(.2,.8,.2,1)' });
-      inn.onfinish = inn.oncancel = function () {  };
-    };
+    tween(m, dx, dir * W, 170, outE, function () {
+      show(to); pillBack();
+      tween(m, -dir * W * .6, 0, 260, inE, function () { clearX(m); });
+    });
   }
 
   document.addEventListener('touchstart', function (e) {
@@ -125,7 +139,7 @@
 
   function finish(cancel) {
     var s = st; st = null;
-    if (raf) { cancelAnimationFrame(raf); raf = 0; if (s && s.mode === 'page') { var m0 = main(); if (m0) m0.style.transform = 'translate3d(' + pendDx + 'px,0,0)'; } }
+    if (raf) { raf = 0; if (s && s.mode === 'page') { var m0 = main(); if (m0) setX(m0, pendDx); } }
     if (!s || !s.mode) return;
     var dx = s.dx || 0, dt = Math.max(1, Date.now() - s.t), v = dx / dt;           /* px per ms */
     var far = Math.abs(dx) > W * 0.28 || (Math.abs(v) > 0.45 && Math.abs(dx) > 40);
@@ -142,3 +156,4 @@
   document.addEventListener('touchend', function () { finish(false); }, { passive: true });
   document.addEventListener('touchcancel', function () { finish(true); }, { passive: true });
 })();
+

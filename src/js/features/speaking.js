@@ -418,7 +418,9 @@
       if (S.dead) return;
       var r, code = null, began = Date.now();
       try { r = new R(); } catch (e) { o.error('unsupported'); finish(true); return; }
-      S.r = r; r.lang = 'zh-CN'; r.interimResults = true; r.maxAlternatives = 8; r.continuous = true;
+      S.r = r; r.lang = 'zh-CN';
+      try { if (o.phrases && window.SpeechRecognitionPhrase && 'phrases' in r) r.phrases = o.phrases.map(function (t) { return new SpeechRecognitionPhrase(t, 9); }); } catch (e) {}   /* newer Chrome: tell it which words to expect */
+       r.interimResults = true; r.maxAlternatives = 8; r.continuous = true;
       r.onresult = function (e) {
         if (S.dead) return;
         S.t0 = Date.now();
@@ -514,19 +516,35 @@
       var myMic = ++micSeq;
       ptStart().then(function () {
         if (myMic !== micSeq || !mic.classList.contains('on')) return;
+        var watch = setInterval(function () {   /* a short word: as soon as the voice has stopped, do not wait for the recogniser */
+          if (myMic !== micSeq || !REC) { clearInterval(watch); return; }
+          if (!PT.timer) return;
+          var fr = PT.frames, nowT = Date.now(), v = 0, lastT = 0;
+          for (var k = fr.length - 1; k >= 0 && nowT - fr[k].t < 8000; k--) if (fr[k].f > 0 && fr[k].rms > 0.012) { v++; if (!lastT) lastT = fr[k].t; }
+          if (v >= 6 && lastT && nowT - lastT > 1100) {
+            clearInterval(watch);
+            var pend = REC && REC.last, tones = null; try { tones = analyseTones(PT.frames, E.length); } catch (e) {}
+            micSeq++; stopRec(); mic.classList.remove('on'); st.textContent = t2('sp_tap'); res.textContent = '';
+            var r3 = pend ? score(w, wordPy(w), [pend], tones) : (tones ? toneOnly(w, wordPy(w), tones) : null);
+            if (r3) { showRes(res, r3); RS.n++; RS.sum += r3.p; stat.textContent = f(t2('sp_stat'), { n: RS.n, a: Math.round(RS.sum / RS.n) }); }
+            else res.appendChild(mk('div', 'spwarn', errText('no-speech')));
+          }
+        }, 200);
         listen({
+          phrases: [w],
           interim: function () {},
           result: function (alts) {
+            clearInterval(watch);
             var tones = null; try { if (PT.timer) tones = analyseTones(PT.frames, E.length); } catch (e) {}
             ptStop();
             var r = score(w, wordPy(w), alts, tones); showRes(res, r); RS.n++; RS.sum += r.p; stat.textContent = f(t2('sp_stat'), { n: RS.n, a: Math.round(RS.sum / RS.n) });
           },
           error: function (c) {
-            mic.classList.remove('on'); ptStop();
+            clearInterval(watch); mic.classList.remove('on'); ptStop();
             if (c !== 'aborted') { st.textContent = ''; res.textContent = ''; res.appendChild(mk('div', 'spwarn', errText(c))); }
           },
           end: function (got, failed) {
-            mic.classList.remove('on'); st.textContent = t2('sp_tap');
+            clearInterval(watch); mic.classList.remove('on'); st.textContent = t2('sp_tap');
             if (got || failed) { ptStop(); return; }
             /* the recogniser heard nothing: if the voice itself was there, judge the tones */
             var tones = null; try { if (PT.timer && voicedCount(PT.frames) >= 8) tones = analyseTones(PT.frames, E.length); } catch (e) {}
@@ -715,6 +733,7 @@
         }
       }, 500);
       listen({
+        phrases: DL.L.map(function (x) { return x.zh; }),
         interim: function () {},
         result: function (alts) {
           if (!DL || DL.done) return;

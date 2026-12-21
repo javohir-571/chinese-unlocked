@@ -63,7 +63,7 @@ self.addEventListener('fetch', function (e) {
     return;
   }
   /* the page itself: newest version when online, saved copy when offline */
-  e.respondWith(fetch(req).then(function (res) {
+  e.respondWith(fetch(req, { cache: 'no-cache' }).then(function (res) {   /* always ask the server if the page changed (no 10-minute browser cache) */
     if (res.ok) { var copy = res.clone(); caches.open(CORE).then(function (c) { c.put(req, copy); }); }
     return res;
   }).catch(function () {
