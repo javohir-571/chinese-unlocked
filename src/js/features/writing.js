@@ -109,7 +109,9 @@
     ensureDB().then(function () {
       var Ds = cs.map(function (c) { return info(c); });
       if (Ds.some(function (D) { return !D || !D.m || !D.m.length; })) { POS++; if (ENDLESS) step(); else { el.appendChild(mk('div', 'bub', word + ' — ' + t2('wr_nodata'))); } return; }
-      var n = cs.length, cols = n <= 2 ? n : 2, rows = Math.ceil(n / cols);
+      var n = cs.length, wide = window.innerWidth >= 1024, cols = n <= 2 ? n : (n === 3 && wide ? 3 : 2), rows = Math.ceil(n / cols);
+      /* where each character's square sits (in square units): 3 characters on a phone = two on top, the third centred below */
+      function cell(i) { return n === 3 && !wide ? [[0, 0], [1, 0], [0.5, 1]][i] : [i % cols, Math.floor(i / cols)]; }
       var head = mk('div', 'rvtop'); head.append(mk('span', '', ENDLESS ? f(t2('wr_cnt'), { n: DONE }) : (POS + 1) + ' / ' + LIST.length), mk('span', '', ''));
       var py = (WORDS[word] && WORDS[word][1]) || Ds.map(function (D, i) { return (D.p && D.p[0]) || ''; }).join(' ');
       var mean = (lang === 'ru' && RU[word]) || (WORDS[word] && WORDS[word][2]) || '';
@@ -127,7 +129,7 @@
       var cells = [], gs = [], ink = [], hint = [];
       cs.forEach(function (c, i) {
         var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 1024 1024');
-        svg.style.cssText = 'position:absolute;width:' + (100 / cols) + '%;height:' + (100 / rows) + '%;left:' + ((i % cols) * 100 / cols) + '%;top:' + (Math.floor(i / cols) * 100 / rows) + '%;border:1px solid var(--line);box-sizing:border-box';
+        svg.style.cssText = 'position:absolute;width:' + (100 / cols) + '%;height:' + (100 / rows) + '%;left:' + (cell(i)[0] * 100 / cols) + '%;top:' + (cell(i)[1] * 100 / rows) + '%;border:1px solid var(--line);box-sizing:border-box';
         svg.innerHTML = '<g stroke="var(--line)" stroke-width="4" stroke-dasharray="18 14"><line x1="0" y1="512" x2="1024" y2="512"/><line x1="512" y1="0" x2="512" y2="1024"/></g><g class="wro" transform="scale(1,-1) translate(0,-900)"></g><g class="wri" transform="scale(1,-1) translate(0,-900)"></g><g class="wrh" transform="scale(1,-1) translate(0,-900)"></g>';
         wrap.appendChild(svg); cells.push(svg); gs.push(svg.querySelector('.wro')); ink.push(svg.querySelector('.wri')); hint.push(svg.querySelector('.wrh'));
       });
@@ -173,7 +175,7 @@
         if (!pts) return; var raw = pts; pts = null;
         setTimeout(function () { ctx.clearRect(0, 0, cv.width, cv.height); }, 120);
         /* the stroke is read inside the square of the character being written */
-        var cx0 = (ci % cols) / cols, cy0 = Math.floor(ci / cols) / rows;
+        var cx0 = cell(ci)[0] / cols, cy0 = cell(ci)[1] / rows;
         var user = raw.map(function (p) { return [((p[0] - cx0) * cols) * 1024, 900 - ((p[1] - cy0) * rows) * 1024]; });
         if (user.length < 2) user.push([user[0][0] + 1, user[0][1]]);
         var D = Ds[ci];

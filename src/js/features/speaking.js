@@ -265,8 +265,8 @@
       best.d.forEach(function (x, i) {
         var v = x.v || 0, T = tones[i];
         if (T && x.r && x.r.t >= 1 && x.r.t <= 4 && v >= 0.55) {      /* the right sound was heard: the tone is judged by the pitch */
-          var m = T.m[x.r.t]; v = 0.45 + 0.55 * m; x.pm = m; x.mt = T.t;
-          if (m >= 0.62 || T.t === x.r.t) { x.k = 'ok'; } else { x.k = 'tone'; x.hr = { b: x.r.b, t: T.t }; }
+          var m = T.m[x.r.t]; x.pm = m; x.mt = T.t;
+          if (m >= 0.55 || T.t === x.r.t) { x.k = 'ok'; v = 1; } else { x.k = 'tone'; x.hr = { b: x.r.b, t: T.t }; v = 0.4 + 0.5 * m; }
         }
         sum += v;
       });
@@ -281,7 +281,7 @@
      The speech recogniser mostly writes down the word it expects, so it hardly ever tells a wrong tone. So the pitch of the voice is
      measured as well (microphone -> pitch every 20 ms) and the shape of every syllable is compared with the four tones.
      Everything happens on the phone; nothing is recorded or sent. If the microphone cannot be shared, the score uses the recogniser only. */
-  var PT = { ok: true, want: false, ctx: null, stream: null, an: null, buf: null, timer: null, frames: [], sr: 44100 };
+  var PT = { ok: !(window.matchMedia && matchMedia('(pointer:coarse)').matches), want: false, ctx: null, stream: null, an: null, buf: null, timer: null, frames: [], sr: 44100 };
   function f0of(b, sr) {   /* pitch of one 1024-sample piece, 0 = no clear pitch */
     var n = 1024, lo = Math.floor(sr / 420), hi = Math.floor(sr / 75), i, l;
     if (b.length < n + hi + 2) return 0;
@@ -370,41 +370,49 @@
   function RecCls() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
   var REC = null;
   function stopRec() { var r = REC; REC = null; ptStop(); if (r) { try { r.abort(); } catch (e) {} } }
-  /* One listening session. The browser stops by itself after a few quiet seconds, so it is started again and again
-     until something is heard or a long time (idleMs) has passed. The learner can stop it by tapping the microphone.
+  /* One listening session. The browser's recogniser stops by itself after a few quiet seconds, so it is started again until
+     nothing has been said for idleMs. keep = true: stays on after a result and goes on listening (dialogues: line after line).
+     The learner stops it by tapping the microphone.
      o: {interim(text), result([alternatives]), error(code), end(gotResult, failed)} */
-  function listen(o, idleMs) {
+  function listen(o, idleMs, keep) {
     stopRec();
     var R = RecCls(); if (!R) { o.error('unsupported'); return; }
     idleMs = idleMs || 20000;
-    var S = { dead: false, r: null, last: '', t0: Date.now() };
-    S.abort = function () { S.dead = true; try { if (S.r) { S.r.onend = S.r.onresult = S.r.onerror = null; S.r.abort(); } } catch (e) {} };
+    var S = { dead: false, r: null, last: '', t0: Date.now(), got: false, fails: 0 };
+    function kill() { S.dead = true; if (REC === S) REC = null; try { if (S.r) { S.r.onend = S.r.onresult = S.r.onerror = null; S.r.abort(); } } catch (e) {} }
+    S.abort = kill;
     REC = S;
-    function finish(got, failed) { S.dead = true; if (REC === S) REC = null; try { if (S.r) { S.r.onend = S.r.onresult = S.r.onerror = null; S.r.abort(); } } catch (e) {} o.end(got, failed); }
-    function deliver(alts) { S.dead = true; if (REC === S) REC = null; try { if (S.r) { S.r.onend = S.r.onresult = S.r.onerror = null; S.r.abort(); } } catch (e) {} o.result(alts); o.end(true, false); }
+    function finish(failed) { kill(); o.end(S.got, failed); }
+    function deliver(alts) {
+      S.got = true; S.last = ''; S.t0 = Date.now();
+      if (!keep) { kill(); o.result(alts); o.end(true, false); return; }
+      o.result(alts);
+    }
     function one() {
       if (S.dead) return;
-      var r, code = null;
-      try { r = new R(); } catch (e) { o.error('unsupported'); finish(false, true); return; }
-      S.r = r; r.lang = 'zh-CN'; r.interimResults = true; r.maxAlternatives = 8; r.continuous = false;
+      var r, code = null, began = Date.now();
+      try { r = new R(); } catch (e) { o.error('unsupported'); finish(true); return; }
+      S.r = r; r.lang = 'zh-CN'; r.interimResults = true; r.maxAlternatives = 8; r.continuous = !!keep;
       r.onresult = function (e) {
         if (S.dead) return;
+        S.t0 = Date.now();
         for (var i = e.resultIndex || 0; i < e.results.length; i++) {
           var res = e.results[i], alts = [];
           for (var k = 0; k < res.length; k++) if (res[k] && res[k].transcript) alts.push(res[k].transcript);
-          if (res.isFinal) { if (alts.length) { deliver(alts); return; } }
+          if (res.isFinal) { if (alts.length) { deliver(alts); if (S.dead) return; } }
           else if (alts[0]) { S.last = alts[0]; o.interim(alts[0]); }
         }
       };
       r.onerror = function (e) { var c = (e && e.error) || 'error'; if (c === 'no-speech' || c === 'aborted') return; code = c; };
       r.onend = function () {
         if (S.dead) return;
-        if (code) { o.error(code); finish(false, true); return; }
-        if (S.last) { deliver([S.last]); return; }              /* a very short word often only comes as a "maybe" */
-        if (Date.now() - S.t0 < idleMs) { setTimeout(one, 80); return; }   /* nothing yet: listen again */
-        finish(false, false);
+        if (code) { o.error(code); finish(true); return; }
+        if (S.last && !keep) { deliver([S.last]); return; }        /* a very short word often only comes as a "maybe" */
+        S.last = '';
+        if (Date.now() - S.t0 < idleMs) { S.fails = Date.now() - began < 400 ? S.fails + 1 : 0; if (S.fails > 25) { o.error('error'); finish(true); return; } setTimeout(one, S.fails ? 300 : 40); return; }
+        finish(false);
       };
-      try { r.start(); } catch (e) { if (Date.now() - S.t0 < idleMs) setTimeout(one, 250); else finish(false, true); }
+      try { r.start(); } catch (e) { if (Date.now() - S.t0 < idleMs) setTimeout(one, 300); else finish(true); }
     }
     one();
   }
@@ -605,7 +613,7 @@
     var bar = mk('div', 'spbar'), st = mk('div', 'spst', '');
     var skip = mk('button', 'sppill spskip', t2('sp_skip')); skip.type = 'button';
     var mic = micBtn(function () { if (DL.auto || REC) { DL.auto = false; stopRec(); paintDlg(); } else { DL.auto = true; go(); } });
-    skip.addEventListener('click', function () { if (DL.done) return; var was = !!REC; stopRec(); if (!DL.st[DL.p]) { DL.st[DL.p] = 'bad'; DL.rows[DL.p].r.classList.add('spr'); } advance(); paintDlg(); if (DL.auto && was && !DL.done) go(); });
+    skip.addEventListener('click', function () { if (DL.done) return; if (!DL.st[DL.p]) { DL.st[DL.p] = 'bad'; DL.rows[DL.p].r.classList.add('spr'); } advance(); paintDlg(); if (!DL.done) scrollTo(DL.p); });
     bar.append(mic, skip);
     el.appendChild(bar);
     DL.mic = mic; DL.stEl = st0; DL.bar = bar; DL.skip = skip;
@@ -628,35 +636,34 @@
     if (!REC && !DL.done) DL.stEl.textContent = DL.msg || (DL.pass && reds ? t2('sp_redo') : '');
     if (DL.done) finish();
   }
-  function go() {
+  function scrollTo(i) { try { DL.rows[i].r.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} }
+  function go() {   /* one listening session for the whole dialogue: it stays on and moves from line to line by itself */
     if (!DL || DL.done) return;
-    var i = DL.p, row = DL.rows[i];
-    try { row.r.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+    scrollTo(DL.p);
     DL.msg = ''; DL.stEl.textContent = '';
     listen({
       interim: function () {},
       result: function (alts) {
-        var x = DL.L[i], r = score(x.zh, x.py, alts), ok = r.p >= 75;
+        if (!DL || DL.done) return;
+        var i = DL.p, row = DL.rows[i], x = DL.L[i], r = score(x.zh, x.py, alts), ok = r.p >= 75;
         if (DL.first[i] == null) DL.first[i] = r.p;
         DL.st[i] = ok ? 'ok' : 'bad';
         row.r.classList.toggle('spg', ok); row.r.classList.toggle('spr', !ok);
         row.sc.textContent = r.p + '%';
-        row.last = ''; row.heard.textContent = '';
-        if (i === DL.p) advance();
+        advance(); paintDlg();
+        if (!DL.done) scrollTo(DL.p);
       },
       error: function (c) {
-        if (c === 'aborted') return;
-        DL.auto = false; row.heard.textContent = row.last || '';
-        DL.msg = errText(c); DL.stEl.textContent = DL.msg; try { say2(DL.msg); } catch (x) {}
+        if (c === 'aborted' || !DL) return;
+        DL.auto = false; DL.msg = errText(c); DL.stEl.textContent = DL.msg; try { say2(DL.msg); } catch (x) {}
       },
       end: function (got, failed) {
         if (!DL) return;
-        if (!got && !failed) { DL.auto = false; DL.msg = errText('no-speech'); paintDlg(); try { say2(DL.msg); } catch (x) {} return; }
+        DL.auto = false;
+        if (!got && !failed) { DL.msg = errText('no-speech'); try { say2(DL.msg); } catch (x) {} }
         paintDlg();
-        if (failed) { DL.mic.classList.remove('on'); return; }
-        if (DL.auto && !DL.done) setTimeout(function () { if (DL && DL.auto && !REC && !DL.done && current && current.indexOf('speaking:dlg:') === 0) go(); }, 250);
       }
-    }, 30000);
+    }, 45000, true);
     paintDlg();
   }
   function finish() {

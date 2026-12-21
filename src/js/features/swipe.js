@@ -6,6 +6,8 @@
    Never while a pop-up, lesson, guide or text box is involved, or when the finger starts on something that scrolls
    sideways itself (scrolling rows, sliders, writing pads). */
 (function () {
+  var sty = document.createElement('style');   /* the sideways overflow is hidden for good: switching it on and off during a swipe made the phone re-measure the page (flicker, lag) */
+  sty.textContent = 'html{overflow-x:hidden}#bar{contain:layout style;transform:translate3d(0,0,0)}'; document.head.appendChild(sty);
   var ORDER = [null, 'settings', 'profile'];
   var st = null, W = 375;
 
@@ -59,6 +61,7 @@
   /* ----- page follows the finger ----- */
   function pageDrag(dx) {
     var m = main(); if (!m) return;
+    m.style.willChange = 'transform';
     m.style.transform = 'translate3d(' + dx + 'px,0,0)';
     pillFollow(dx);
   }
@@ -66,7 +69,7 @@
     var m = main(); if (!m) return;
     var a = m.animate([{ transform: 'translate3d(' + dx + 'px,0,0)' }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
     m.style.transform = ''; pillBack();
-    a.onfinish = a.oncancel = function () { document.body.style.overflowX = ''; };
+    a.onfinish = a.oncancel = function () { m.style.willChange = ''; };
   }
   function pageGo(dx, to) {
     var m = main(); if (!m) return;
@@ -77,7 +80,7 @@
       m.style.transform = ''; pillBack();
       out.cancel();
       var inn = m.animate([{ transform: 'translate3d(' + (-dir * W * .5) + 'px,0,0)' }, { transform: 'none' }], { duration: 250, easing: 'cubic-bezier(.2,.8,.2,1)' });
-      inn.onfinish = inn.oncancel = function () { document.body.style.overflowX = ''; };
+      inn.onfinish = inn.oncancel = function () { m.style.willChange = ''; };
     };
   }
 
@@ -104,7 +107,6 @@
         else if (i === 0 && dx > 0) st.mode = 'draweropen';
         else { st = null; return; }
       }
-      document.body.style.overflowX = 'hidden';
     }
     if (e.cancelable) e.preventDefault();
     st.dx = dx; st.last = { x: t.clientX, t: Date.now() };
@@ -123,10 +125,8 @@
       var j = idx() + (dx < 0 ? 1 : -1);
       if (far && j >= 0 && j < ORDER.length) pageGo(dx, ORDER[j]); else pageSpring(dx);
     } else if (s.mode === 'draweropen') {
-      document.body.style.overflowX = '';
       drawerEnd(far && dx > 0);
     } else {
-      document.body.style.overflowX = '';
       drawerEnd(!(far && dx < 0));
     }
   }
