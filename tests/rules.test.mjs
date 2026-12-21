@@ -247,3 +247,32 @@ test('other collections are closed', async () => {
   await assertFails(setDoc(doc(as(OWNER), 'secrets', 'x'), { a: 1 }));
   await assertFails(getDoc(doc(as(OWNER), 'secrets', 'x')));
 });
+
+/* ---- reviews ---- */
+const rev = (extra = {}) => ({ name: 'Ali', stars: 5, text: 'Great app', t: Date.now(), ...extra });
+test('a learner can write and change their own review', async () => {
+  await assertSucceeds(setDoc(doc(as(STU), 'reviews', STU), rev()));
+  await assertSucceeds(setDoc(doc(as(STU), 'reviews', STU), rev({ stars: 3 })));
+});
+test('a learner cannot write a review for someone else, or with bad stars, extra fields or a long text', async () => {
+  await assertFails(setDoc(doc(as(STU), 'reviews', STU2), rev()));
+  await assertFails(setDoc(doc(as(STU), 'reviews', STU), rev({ stars: 6 })));
+  await assertFails(setDoc(doc(as(STU), 'reviews', STU), rev({ stars: 0 })));
+  await assertFails(setDoc(doc(as(STU), 'reviews', STU), rev({ extra: 1 })));
+  await assertFails(setDoc(doc(as(STU), 'reviews', STU), rev({ text: 'x'.repeat(1001) })));
+  await assertFails(setDoc(doc(anon(), 'reviews', STU), rev()));
+});
+test('only the writer and staff read reviews; other learners and strangers cannot', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => { await setDoc(doc(ctx.firestore(), 'reviews', STU), rev()); });
+  await assertSucceeds(getDoc(doc(as(STU), 'reviews', STU)));
+  await assertSucceeds(getDoc(doc(as(ADMIN), 'reviews', STU)));
+  await assertSucceeds(getDocs(collection(as(OWNER), 'reviews')));
+  await assertFails(getDoc(doc(as(STU2), 'reviews', STU)));
+  await assertFails(getDocs(collection(as(STU), 'reviews')));
+  await assertFails(getDoc(doc(anon(), 'reviews', STU)));
+});
+test('staff can delete a review, other learners cannot', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => { await setDoc(doc(ctx.firestore(), 'reviews', STU), rev()); });
+  await assertFails(deleteDoc(doc(as(STU2), 'reviews', STU)));
+  await assertSucceeds(deleteDoc(doc(as(ADMIN), 'reviews', STU)));
+});

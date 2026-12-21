@@ -66,5 +66,6 @@ vendor/firebase-sdk.html
 page/07-firebase-config.html
 js/cloud.js
 js/friends.js
+js/reviews.js
 js/push.js
 page/08-end.html

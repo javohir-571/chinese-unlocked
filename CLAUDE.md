@@ -70,3 +70,5 @@ Publishing rules needs the owner's Google sign-in (`firebase login`, then `fireb
 ## Local testing
 `.claude/serve.ps1` serves the folder on http://localhost:8765 (supports audio Range requests). The service worker does not
 register on this server; test offline behaviour on the live site. Portable Node.js and Java live in `.claude/tools/` (not committed).
+- Writing (`writing.js`): "Practise my words" is endless (`writing:*`): every learned word (also longer ones, `zhKnown().w`) once per shuffled round so all come equally often; words of 2+ characters go on one big board (`phrase()`), one square per character written in order. The background is plain (no big characters/buildings: CSS block at the end of app.css, owner trial Dec 2026; delete that block to bring it back). Swipe: the bottom bar stays and its red marker follows the finger.
+- Reviews (`reviews.js`): Settings "Rate the app" -> `reviews/{uid}` `{name, stars, text, t}` (one per learner, changeable); owner and admins see all of them at the bottom of the admin panel (`__zhReviewsAdmin`, in cloud.js `openAdmin`). Needs the published Firestore rules.

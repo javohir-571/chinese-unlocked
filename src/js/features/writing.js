@@ -8,7 +8,10 @@
   S2('wr_d', 'Write each character stroke by stroke. The app checks the order and direction of every stroke.', 'Пишите иероглиф черта за чертой. Приложение проверяет порядок и направление каждой черты.');
   S2('wr_pick', 'Characters from your words', 'Иероглифы из ваших слов');
   S2('wr_pick0', 'Characters of HSK %n%', 'Иероглифы HSK %n%');
-  S2('wr_rand', 'Practise 10 characters', 'Потренировать 10 иероглифов');
+  S2('wr_rand', 'Practise my words (endless)', 'Тренировать мои слова (без конца)');
+  S2('wr_cnt', 'Written: %n%', 'Написано: %n%');
+  S2('wr_stop', 'Stop', 'Закончить');
+  S2('wr_char_of', 'Character %a% of %b%', 'Иероглиф %a% из %b%');
   S2('wr_stroke', 'Stroke %a% of %b%', 'Черта %a% из %b%');
   S2('wr_try', 'Not quite. Try this stroke again.', 'Не совсем. Попробуйте эту черту ещё раз.');
   S2('wr_hintm', 'Watch the red stroke, then write it.', 'Посмотрите на красную черту и напишите её.');
@@ -46,7 +49,23 @@
   }
 
   var el = mk('div'); el.hidden = true; document.getElementById('page').appendChild(el);
-  var LIST = [], POS = 0, DONE = 0;
+  var LIST = [], POS = 0, DONE = 0, ENDLESS = false, BAG = [], LAST = '';
+  /* everything the learner has learned (words, also longer ones): every item comes once per round in random order, so all appear equally often */
+  function wordPool() {
+    var o = [], seen = {};
+    function add(w) { if (w && !seen[w] && w.length <= 6 && /^[㐀-鿿]+$/.test(w)) { seen[w] = 1; o.push(w); } }
+    try { Object.keys(zhKnown().w).forEach(add); } catch (e) {}
+    myChars().forEach(add);
+    if (o.length < 4) chars((LVW[curLv || 1] || []).slice(0, 40).join('')).forEach(add);
+    return o;
+  }
+  function nextWord() {
+    if (!BAG.length) {
+      BAG = shuf(wordPool());
+      if (BAG.length > 1 && BAG[BAG.length - 1] === LAST) { var t = BAG[0]; BAG[0] = BAG[BAG.length - 1]; BAG[BAG.length - 1] = t; }
+    }
+    LAST = BAG.pop(); return LAST;
+  }
 
   function lockedBox() { return window.zhStrokesOK && !zhStrokesOK() ? zhStrokeLock() : null; }
   function home() {
@@ -59,23 +78,116 @@
     pool.slice(0, 60).forEach(function (ch) { var b = mk('button', '', ch); b.lang = 'zh'; b.addEventListener('click', function () { show('writing:' + ch); }); box.appendChild(b); });
     el.appendChild(box);
     var r = mk('button', 'start', t2('wr_rand'));
-    r.addEventListener('click', function () { show('writing:' + shuf(pool.slice()).slice(0, 10).join('')); });
+    r.addEventListener('click', function () { show('writing:*'); });
     el.appendChild(r);
   }
-  function start(text) { LIST = chars(text); POS = 0; DONE = 0; step(); }
+  function start(text) { ENDLESS = text === '*'; BAG = []; LIST = ENDLESS ? [] : chars(text); POS = 0; DONE = 0; step(); }
   function step() {
     el.textContent = ''; window.scrollTo(0, 0);
     var lk = lockedBox(); if (lk) { el.appendChild(lk); return; }
-    if (POS >= LIST.length) {
+    if (!ENDLESS && POS >= LIST.length) {
       var c = mk('div', 'tcard'); c.append(mk('span', 'tem', '🎉'), mk('h3', 'sec', f(t2('wr_fin'), { n: DONE })));
       var b = mk('button', 'start', lang === 'ru' ? 'Выбрать другие' : 'Choose more'); b.addEventListener('click', function () { show('writing'); });
       el.append(c, b); return;
     }
-    var ch = LIST[POS];
+    var ch = ENDLESS ? nextWord() : LIST[POS];
+    if (ch.length > 1) { phrase(ch); return; }
     ensureDB().then(function () {
       var D = info(ch);
       if (!D || !D.m || !D.m.length) { el.appendChild(mk('div', 'bub', ch + ' — ' + t2('wr_nodata'))); var nb = mk('button', 'start', t2('wr_next')); nb.addEventListener('click', function () { POS++; step(); }); el.appendChild(nb); return; }
       pad(ch, D);
+    });
+  }
+
+  /* a whole word or phrase on one big board: one square per character, written in order, left to right */
+  function phrase(word) {
+    var cs = word.split('');
+    ensureDB().then(function () {
+      var Ds = cs.map(function (c) { return info(c); });
+      if (Ds.some(function (D) { return !D || !D.m || !D.m.length; })) { POS++; if (ENDLESS) step(); else { el.appendChild(mk('div', 'bub', word + ' — ' + t2('wr_nodata'))); } return; }
+      var n = cs.length, cols = n <= 3 ? n : (n === 4 ? 2 : 3), rows = Math.ceil(n / cols);
+      var head = mk('div', 'rvtop'); head.append(mk('span', '', ENDLESS ? f(t2('wr_cnt'), { n: DONE }) : (POS + 1) + ' / ' + LIST.length), mk('span', '', ''));
+      var py = (WORDS[word] && WORDS[word][1]) || Ds.map(function (D, i) { return (D.p && D.p[0]) || ''; }).join(' ');
+      var mean = (lang === 'ru' && RU[word]) || (WORDS[word] && WORDS[word][2]) || '';
+      var hd = mk('div', 'wrhd'); hd.append(mk('b', '', py), mk('span', '', String(mean).split(';')[0]));
+      var NS = 'http://www.w3.org/2000/svg';
+      var wrap = mk('div', 'wrpad wrbig'); wrap.style.cssText = 'aspect-ratio:' + cols + '/' + rows + ';width:min(' + (cols * 150) + 'px,94vw)';
+      var cells = [], gs = [], ink = [], hint = [];
+      cs.forEach(function (c, i) {
+        var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 1024 1024');
+        svg.style.cssText = 'position:absolute;width:' + (100 / cols) + '%;height:' + (100 / rows) + '%;left:' + ((i % cols) * 100 / cols) + '%;top:' + (Math.floor(i / cols) * 100 / rows) + '%;border:1px solid var(--line);box-sizing:border-box';
+        svg.innerHTML = '<g stroke="var(--line)" stroke-width="4" stroke-dasharray="18 14"><line x1="0" y1="512" x2="1024" y2="512"/><line x1="512" y1="0" x2="512" y2="1024"/></g><g class="wro" transform="scale(1,-1) translate(0,-900)"></g><g class="wri" transform="scale(1,-1) translate(0,-900)"></g><g class="wrh" transform="scale(1,-1) translate(0,-900)"></g>';
+        wrap.appendChild(svg); cells.push(svg); gs.push(svg.querySelector('.wro')); ink.push(svg.querySelector('.wri')); hint.push(svg.querySelector('.wrh'));
+      });
+      function med(m) { return 'M' + m.map(function (p) { return p[0] + ' ' + p[1]; }).join(' L'); }
+      var outline = true;
+      function path(D, i, fill, stroke, w) {
+        var p = document.createElementNS(NS, 'path');
+        if (D.s && D.s[i]) { p.setAttribute('d', D.s[i]); p.setAttribute('fill', fill); }
+        else { p.setAttribute('d', med(D.m[i])); p.setAttribute('fill', 'none'); p.setAttribute('stroke', stroke); p.setAttribute('stroke-width', w); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round'); }
+        return p;
+      }
+      function drawOutline() { Ds.forEach(function (D, ci) { gs[ci].innerHTML = ''; if (!outline) return; D.m.forEach(function (_, i) { var p = path(D, i, 'var(--line)', 'var(--line)', 60); p.setAttribute('opacity', '.55'); gs[ci].appendChild(p); }); }); }
+      var ci = 0, k = 0, miss = 0, missHere = 0, finished = false;
+      function mark() { cells.forEach(function (c, i) { c.style.background = i === ci && !finished ? 'color-mix(in srgb,var(--seal) 7%,transparent)' : ''; }); }
+      drawOutline(); mark();
+      var cv = mk('canvas'); cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; wrap.appendChild(cv);
+      var msg = mk('div', 'wrmsg', f(t2('wr_char_of'), { a: 1, b: n }));
+      var tools = mk('div', 'wrtools'), bO = mk('button', '', t2('wr_outline')), bH = mk('button', '', t2('wr_hint')), bR = mk('button', '', t2('wr_again'));
+      bO.setAttribute('aria-pressed', 'true'); tools.append(bO, bH, bR);
+      bO.addEventListener('click', function () { outline = !outline; bO.setAttribute('aria-pressed', String(outline)); drawOutline(); });
+      bR.addEventListener('click', function () { el.textContent = ''; phrase(word); });
+      function showHint() {
+        if (finished) return; var g = hint[ci]; g.innerHTML = '';
+        var p = path(Ds[ci], k, 'none', 'var(--seal)', 70); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'var(--seal)'); p.setAttribute('stroke-width', '70'); p.setAttribute('opacity', '.8'); g.appendChild(p);
+        setTimeout(function () { if (p.parentNode) p.remove(); }, 2600);
+      }
+      bH.addEventListener('click', showHint);
+      el.append(head, hd, wrap, msg, tools);
+      var ctx = cv.getContext('2d'), pts = null, dpr = window.devicePixelRatio || 1, cellR = null;
+      function size() { var r = cv.getBoundingClientRect(); cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
+      setTimeout(size, 0);
+      function pos(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; }
+      cv.addEventListener('pointerdown', function (e) {
+        if (finished) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+        if (!cv.width) size(); pts = [pos(e)];
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--ink') || '#222'; ctx.lineWidth = Math.max(5, cv.width * 0.03 / cols * 1.6);
+      });
+      cv.addEventListener('pointermove', function (e) {
+        if (!pts) return; e.preventDefault(); var p = pos(e), q = pts[pts.length - 1]; pts.push(p);
+        ctx.beginPath(); ctx.moveTo(q[0] * cv.width, q[1] * cv.height); ctx.lineTo(p[0] * cv.width, p[1] * cv.height); ctx.stroke();
+      });
+      function up() {
+        if (!pts) return; var raw = pts; pts = null;
+        setTimeout(function () { ctx.clearRect(0, 0, cv.width, cv.height); }, 120);
+        /* the stroke is read inside the square of the character being written */
+        var cx0 = (ci % cols) / cols, cy0 = Math.floor(ci / cols) / rows;
+        var user = raw.map(function (p) { return [((p[0] - cx0) * cols) * 1024, 900 - ((p[1] - cy0) * rows) * 1024]; });
+        if (user.length < 2) user.push([user[0][0] + 1, user[0][1]]);
+        var D = Ds[ci];
+        if (fits(user, D.m, k)) {
+          ink[ci].appendChild(path(D, k, 'var(--ink)', 'var(--ink)', 60)); k++; missHere = 0; hint[ci].innerHTML = '';
+          if (k >= D.m.length) {
+            ci++; k = 0;
+            if (ci >= n) {
+              finished = true; mark(); tools.remove();
+              msg.className = 'wrmsg ok'; msg.textContent = miss ? f(t2('wr_good'), { n: miss }) : t2('wr_perfect');
+              try { if (!miss && window.zhStarEvent) window.zhStarEvent('write'); } catch (x) {}
+              DONE++; try { if (window.zhGoalTick) window.zhGoalTick(); } catch (x) {}
+              var nb = mk('button', 'start', ENDLESS || POS + 1 < LIST.length ? t2('wr_next') : (lang === 'ru' ? 'Готово' : 'Finish'));
+              nb.addEventListener('click', function () { POS++; step(); }); el.appendChild(nb);
+              if (ENDLESS) { var sb = mk('button', 'start', t2('wr_stop')); sb.style.cssText = 'background:none;color:var(--muted);border:1px solid var(--line)'; sb.addEventListener('click', function () { show('writing'); }); el.appendChild(sb); }
+              return;
+            }
+            mark(); msg.className = 'wrmsg'; msg.textContent = f(t2('wr_char_of'), { a: ci + 1, b: n });
+          } else { msg.className = 'wrmsg'; }
+        } else {
+          miss++; missHere++; msg.className = 'wrmsg bad'; msg.textContent = missHere >= 2 ? t2('wr_hintm') : t2('wr_try');
+          if (missHere >= 2) showHint();
+          wrap.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 220 });
+        }
+      }
+      cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     });
   }
 
@@ -122,7 +234,7 @@
     bO.addEventListener('click', function () { outline = !outline; bO.setAttribute('aria-pressed', String(outline)); drawOutline(); });
     bH.addEventListener('click', function () { if (o.onMiss && k < N) o.onMiss(); hint(); });   /* in the game a hint costs like a mistake */
     bR.addEventListener('click', function () { pad0(); });
-    if (!onDone) { var head = mk('div', 'rvtop'); head.append(mk('span', '', (POS + 1) + ' / ' + LIST.length), mk('span', '', '')); host.appendChild(head); }
+    if (!onDone) { var head = mk('div', 'rvtop'); head.append(mk('span', '', ENDLESS ? f(t2('wr_cnt'), { n: DONE }) : (POS + 1) + ' / ' + LIST.length), mk('span', '', '')); host.appendChild(head); }
     host.append(hd, wrap, msg, tools);
     function pad0() { host.textContent = ''; pad(ch, D, host, onDone, o); }
 
@@ -152,8 +264,9 @@
           try { if (!miss && window.zhStarEvent) window.zhStarEvent('write'); } catch (x) {}
           DONE++;
           try { if (window.zhGoalTick) window.zhGoalTick(); } catch (x) {}
-          var nb = mk('button', 'start', POS + 1 < LIST.length ? t2('wr_next') : (lang === 'ru' ? 'Готово' : 'Finish'));
+          var nb = mk('button', 'start', ENDLESS || POS + 1 < LIST.length ? t2('wr_next') : (lang === 'ru' ? 'Готово' : 'Finish'));
           nb.addEventListener('click', function () { POS++; step(); }); el.appendChild(nb);
+          if (ENDLESS) { var sb = mk('button', 'start', t2('wr_stop')); sb.style.cssText = 'background:none;color:var(--muted);border:1px solid var(--line)'; sb.addEventListener('click', function () { show('writing'); }); el.appendChild(sb); }
         } else { msg.className = 'wrmsg'; msg.textContent = f(t2('wr_stroke'), { a: k + 1, b: N }); }
       } else {
         miss++; missHere++; msg.className = 'wrmsg bad'; if (o.onMiss) o.onMiss();

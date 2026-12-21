@@ -136,7 +136,6 @@
     /* the big number is what the learner has now (the same as in the Store: earned − spent ± changes by the owner) */
     var have = S ? S.fmt(S.balance()) : t.toLocaleString();
     var big = mk('div', 'big'); big.append(mk('span', '', '⭐'), mk('div', '', f(t2('st_have'), { n: have }))); card.appendChild(big);
-    var sub = mk('p', 'kv', f(t2('st_earned'), { n: t.toLocaleString() })); sub.style.cssText = 'margin:4px 0 0;font-size:13px;cursor:pointer'; sub.addEventListener('click', function () { show('shop'); }); card.appendChild(sub);
     /* the details (recent stars, how to earn) are folded away behind "Read more" */
     var more = document.createElement('details'), ms = document.createElement('summary'); ms.textContent = t2('st_more'); more.appendChild(ms); more.open = cardOpen;
     more.addEventListener('toggle', function () { cardOpen = more.open; });

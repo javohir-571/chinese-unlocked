@@ -684,6 +684,7 @@
     var note = mk('p', 'kv', tr(cloudStatus === 'owner' ? 'ad_note' : 'ad_note2')); note.style.cssText = 'font-size:13px;opacity:.75;margin-top:12px';
     m.append(head, stats, q, msg, list, note);
     annSection(m);
+    try { if (window.__zhReviewsAdmin) window.__zhReviewsAdmin(m); } catch (e) {}
     document.body.appendChild(ov);
 
     var rows = [], loadFailed = false, sortKey = 'num', sortDir = 1, shownNow = [];

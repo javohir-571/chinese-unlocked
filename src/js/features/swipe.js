@@ -44,27 +44,40 @@
     if (open !== is) { var mb = document.getElementById('menuBtn'); if (mb) mb.click(); }      /* the normal open / close, so everything else stays in step */
   }
 
+  /* the red tab marker glides with the finger, the bar itself never moves or hides */
+  var TABS = ['tabMenu', 'tabSettings', 'tabProfile'];
+  function pillFollow(dx) {
+    var pl = document.querySelector('.pill'); if (!pl) return;
+    var i = idx(), j = i + (dx < 0 ? 1 : -1); if (j < 0 || j >= TABS.length) return;
+    var a = document.getElementById(TABS[i]), b = document.getElementById(TABS[j]); if (!a || !b) return;
+    var p = clamp(Math.abs(dx) / W, 0, 1);
+    pl.style.transition = 'none';
+    pl.style.transform = 'translate(' + (a.offsetLeft + (b.offsetLeft - a.offsetLeft) * p) + 'px,' + a.offsetTop + 'px)';
+  }
+  function pillBack() { var pl = document.querySelector('.pill'); if (pl) { pl.style.transition = ''; if (typeof movePill === 'function') movePill(); } }
+
   /* ----- page follows the finger ----- */
   function pageDrag(dx) {
     var m = main(); if (!m) return;
-    m.style.transform = 'translate3d(' + dx + 'px,0,0)'; m.style.opacity = String(1 - Math.min(.5, Math.abs(dx) / W * .6));
+    m.style.transform = 'translate3d(' + dx + 'px,0,0)';
+    pillFollow(dx);
   }
   function pageSpring(dx) {
     var m = main(); if (!m) return;
-    var a = m.animate([{ transform: 'translate3d(' + dx + 'px,0,0)', opacity: m.style.opacity || 1 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
-    m.style.transform = ''; m.style.opacity = '';
-    a.onfinish = a.oncancel = function () { document.documentElement.style.overflowX = ''; };
+    var a = m.animate([{ transform: 'translate3d(' + dx + 'px,0,0)' }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    m.style.transform = ''; pillBack();
+    a.onfinish = a.oncancel = function () { document.body.style.overflowX = ''; };
   }
   function pageGo(dx, to) {
     var m = main(); if (!m) return;
     var dir = dx < 0 ? -1 : 1;
-    var out = m.animate([{ transform: 'translate3d(' + dx + 'px,0,0)', opacity: m.style.opacity || 1 }, { transform: 'translate3d(' + (dir * W) + 'px,0,0)', opacity: .15 }], { duration: 170, easing: 'cubic-bezier(.4,0,.8,.6)', fill: 'forwards' });
+    var out = m.animate([{ transform: 'translate3d(' + dx + 'px,0,0)' }, { transform: 'translate3d(' + (dir * W) + 'px,0,0)' }], { duration: 170, easing: 'cubic-bezier(.4,0,.8,.6)', fill: 'forwards' });
     out.onfinish = function () {
       show(to);
-      m.style.transform = ''; m.style.opacity = '';
+      m.style.transform = ''; pillBack();
       out.cancel();
-      var inn = m.animate([{ transform: 'translate3d(' + (-dir * W * .5) + 'px,0,0)', opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 250, easing: 'cubic-bezier(.2,.8,.2,1)' });
-      inn.onfinish = inn.oncancel = function () { document.documentElement.style.overflowX = ''; };
+      var inn = m.animate([{ transform: 'translate3d(' + (-dir * W * .5) + 'px,0,0)' }, { transform: 'none' }], { duration: 250, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      inn.onfinish = inn.oncancel = function () { document.body.style.overflowX = ''; };
     };
   }
 
@@ -91,7 +104,7 @@
         else if (i === 0 && dx > 0) st.mode = 'draweropen';
         else { st = null; return; }
       }
-      document.documentElement.style.overflowX = 'hidden';
+      document.body.style.overflowX = 'hidden';
     }
     if (e.cancelable) e.preventDefault();
     st.dx = dx; st.last = { x: t.clientX, t: Date.now() };
@@ -110,10 +123,10 @@
       var j = idx() + (dx < 0 ? 1 : -1);
       if (far && j >= 0 && j < ORDER.length) pageGo(dx, ORDER[j]); else pageSpring(dx);
     } else if (s.mode === 'draweropen') {
-      document.documentElement.style.overflowX = '';
+      document.body.style.overflowX = '';
       drawerEnd(far && dx > 0);
     } else {
-      document.documentElement.style.overflowX = '';
+      document.body.style.overflowX = '';
       drawerEnd(!(far && dx < 0));
     }
   }
