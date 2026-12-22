@@ -435,6 +435,22 @@ body:has(#welcome:not([hidden])) #bellBtn,body:has(#place:not([hidden])) #bellBt
 .prfb.ok{color:#2f9e5b}.prfb.bad{color:#d64545}
 .prext{margin:2px 0 0;color:var(--muted);font-size:14px}
 .prnext{margin-top:14px!important}
+/* practice: type the pinyin (compact, so everything fits above a phone keyboard) */
+.tyq{margin:6px 0 0!important;text-align:center}
+.tybig{text-align:center;font-family:var(--serif);font-weight:700;line-height:1.25;margin:4px 0 8px;white-space:nowrap}
+.tyform{display:flex;gap:8px;width:100%;max-width:520px;margin:0 auto}
+.tyform input{flex:1;min-width:0;height:52px;box-sizing:border-box;padding:0 14px;font:inherit;font-size:20px;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:14px;outline:none;transition:border-color .2s,background-color .25s}
+.tyform input:focus{border-color:var(--ink)}
+.tyform input.ok{border-color:#2f9e5b;background:color-mix(in srgb,#2f9e5b 16%,var(--surface))}
+.tyform input.bad{border-color:#d64545;background:color-mix(in srgb,#d64545 14%,var(--surface))}
+.tyform .start{flex:none;width:auto!important;margin:0!important;min-width:104px;height:52px;padding:0 18px!important}
+.tyres{max-width:520px;min-height:92px;margin:10px auto 0;text-align:center}
+.tyres .prfb{margin:0}.typy{margin:2px 0 0;font-size:24px;font-weight:700;line-height:1.3}
+.tyidk{display:block;margin:0 auto;padding:8px 16px;font:inherit;font-size:15px;font-weight:600;color:var(--muted);background:none;border:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.tynote{display:block;max-width:520px;margin:2px auto 0;text-align:center;font-size:13px;color:var(--muted)}.tynote.bad{color:#d64545;font-weight:600}
+@media (max-width:1023px){#page:has(.tyform) #title{display:none}}   /* the line above the word already says what to do */
+/* phones where the open keyboard makes the page shorter: the bottom bar must not sit on the text box */
+@media (max-height:480px) and (max-width:1023px){body:has(#pracEl:not([hidden]) .tyform) #bar{visibility:hidden}}
 .prsum{margin-top:8px;padding:24px 20px;text-align:center;background:var(--surface);border:1.5px solid var(--line);border-radius:22px}
 .prsum .big{font-size:44px;line-height:1.1}
 .prsum h3{margin:8px 0 14px;font-size:22px}

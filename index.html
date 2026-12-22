@@ -454,6 +454,22 @@ body:has(#welcome:not([hidden])) #bellBtn,body:has(#place:not([hidden])) #bellBt
 .prfb.ok{color:#2f9e5b}.prfb.bad{color:#d64545}
 .prext{margin:2px 0 0;color:var(--muted);font-size:14px}
 .prnext{margin-top:14px!important}
+/* practice: type the pinyin (compact, so everything fits above a phone keyboard) */
+.tyq{margin:6px 0 0!important;text-align:center}
+.tybig{text-align:center;font-family:var(--serif);font-weight:700;line-height:1.25;margin:4px 0 8px;white-space:nowrap}
+.tyform{display:flex;gap:8px;width:100%;max-width:520px;margin:0 auto}
+.tyform input{flex:1;min-width:0;height:52px;box-sizing:border-box;padding:0 14px;font:inherit;font-size:20px;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:14px;outline:none;transition:border-color .2s,background-color .25s}
+.tyform input:focus{border-color:var(--ink)}
+.tyform input.ok{border-color:#2f9e5b;background:color-mix(in srgb,#2f9e5b 16%,var(--surface))}
+.tyform input.bad{border-color:#d64545;background:color-mix(in srgb,#d64545 14%,var(--surface))}
+.tyform .start{flex:none;width:auto!important;margin:0!important;min-width:104px;height:52px;padding:0 18px!important}
+.tyres{max-width:520px;min-height:92px;margin:10px auto 0;text-align:center}
+.tyres .prfb{margin:0}.typy{margin:2px 0 0;font-size:24px;font-weight:700;line-height:1.3}
+.tyidk{display:block;margin:0 auto;padding:8px 16px;font:inherit;font-size:15px;font-weight:600;color:var(--muted);background:none;border:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.tynote{display:block;max-width:520px;margin:2px auto 0;text-align:center;font-size:13px;color:var(--muted)}.tynote.bad{color:#d64545;font-weight:600}
+@media (max-width:1023px){#page:has(.tyform) #title{display:none}}   /* the line above the word already says what to do */
+/* phones where the open keyboard makes the page shorter: the bottom bar must not sit on the text box */
+@media (max-height:480px) and (max-width:1023px){body:has(#pracEl:not([hidden]) .tyform) #bar{visibility:hidden}}
 .prsum{margin-top:8px;padding:24px 20px;text-align:center;background:var(--surface);border:1.5px solid var(--line);border-radius:22px}
 .prsum .big{font-size:44px;line-height:1.1}
 .prsum h3{margin:8px 0 14px;font-size:22px}
@@ -8878,9 +8894,10 @@ function paintTopTheme() {
     fb_title: 'Share your feedback', fb_text: 'You will be redirected to Telegram to chat with the owner of the app. Write your review, ideas, or any problems you found. Every message helps make this app better.', fb_go: 'Continue to Telegram', fb_cancel: 'Not now',
     st_label: 'Streak', tm_s: 's', tm_m: 'min', tm_h: 'h',
     pr_sub: 'Choose what you want to practice. The questions never run out: stop whenever you like.',
-    pr_hz: 'Hieroglyphs', pr_hz_d: 'Find the right character', pr_py: 'Pinyin', pr_py_d: 'Match words with their sound', pr_tn: 'Tones', pr_tn_d: 'Recognize the tone of a word', pr_tr: 'Translations', pr_tr_d: 'Words and their meanings',
+    pr_hz: 'Hieroglyphs', pr_hz_d: 'Find the right character', pr_py: 'Pinyin', pr_py_d: 'Match words with their sound', pr_tn: 'Tones', pr_tn_d: 'Recognize the tone of a word', pr_tr: 'Translations', pr_tr_d: 'Words and their meanings', pr_ty: 'Type the pinyin', pr_ty_d: 'See the characters, type how they sound',
     pr_finish: 'Finish', pr_next: 'Next', pr_right: 'Correct!', pr_wrong: 'Not quite. Correct answer:', pr_done: 'Nice work!', pr_answered: 'Answered', pr_correct: 'Correct', pr_acc: 'Accuracy', pr_best: 'Best run', pr_more: 'Keep practicing', pr_other: 'Other topics', pr_few: 'Not enough learned words yet. Finish a few lesson bites or tick words in Vocabulary, then come back.',
     pr_q_hz1: 'Which characters match this meaning?', pr_q_hz2: 'Which characters are read like this?', pr_q_py: 'Choose the correct pinyin', pr_q_tn1: 'What tone does this syllable have?', pr_q_tn2: 'Which tones does this word have?', pr_q_tr1: 'What does this word mean?', pr_q_tr2: 'Which word means this?',
+    pr_ty_q: 'Type the pinyin of this word. No tones needed.', pr_ty_ph: 'pinyin', pr_ty_chk: 'Check', pr_ty_idk: 'I don’t know', pr_ty_bad: 'Wrong. Correct answer:', pr_ty_lat: 'Use Latin letters, for example: ni hao', pr_ty_v: 'For ü type v', pr_ty_few: 'You have learned only a few words so far, so some easy HSK 1 words are added.',
     tn1: '1st tone · flat', tn2: '2nd tone · rising', tn3: '3rd tone · dipping', tn4: '4th tone · falling', tn5: 'Neutral · light',
     pd_streak: 'day streak', pd_ok: 'Today’s streak is reached. Come back tomorrow!', pd_no: 'Study anything today to keep your streak alive.', pd_zero: 'Study anything today to start your streak.',
     pd_time: 'Time studied', pd_streakd: 'Streak', pd_nostreak: 'No streak this day', pd_best: 'Best streak', pd_days: 'Active days', pd_total: 'Total time', pd_today: 'Today'
@@ -8891,9 +8908,10 @@ function paintTopTheme() {
     fb_title: 'Поделитесь отзывом', fb_text: 'Вы перейдёте в Telegram, чтобы написать владельцу приложения. Оставьте отзыв, идеи или сообщите о найденных проблемах. Каждое сообщение помогает сделать приложение лучше.', fb_go: 'Перейти в Telegram', fb_cancel: 'Не сейчас',
     st_label: 'Серия', tm_s: 'с', tm_m: 'мин', tm_h: 'ч',
     pr_sub: 'Выберите, что хотите потренировать. Вопросы не заканчиваются: остановитесь, когда захотите.',
-    pr_hz: 'Иероглифы', pr_hz_d: 'Найдите нужный иероглиф', pr_py: 'Пиньинь', pr_py_d: 'Сопоставьте слова и звучание', pr_tn: 'Тоны', pr_tn_d: 'Определите тон слова', pr_tr: 'Переводы', pr_tr_d: 'Слова и их значения',
+    pr_hz: 'Иероглифы', pr_hz_d: 'Найдите нужный иероглиф', pr_py: 'Пиньинь', pr_py_d: 'Сопоставьте слова и звучание', pr_tn: 'Тоны', pr_tn_d: 'Определите тон слова', pr_tr: 'Переводы', pr_tr_d: 'Слова и их значения', pr_ty: 'Напишите пиньинь', pr_ty_d: 'Смотрите на иероглифы и пишите, как они звучат',
     pr_finish: 'Закончить', pr_next: 'Дальше', pr_right: 'Верно!', pr_wrong: 'Не совсем. Правильный ответ:', pr_done: 'Отличная работа!', pr_answered: 'Ответов', pr_correct: 'Верно', pr_acc: 'Точность', pr_best: 'Лучшая серия', pr_more: 'Продолжить', pr_other: 'Другие темы', pr_few: 'Пока мало выученных слов. Пройдите несколько частей урока или отметьте слова в словаре и возвращайтесь.',
     pr_q_hz1: 'Какие иероглифы подходят к этому значению?', pr_q_hz2: 'Какие иероглифы читаются так?', pr_q_py: 'Выберите правильный пиньинь', pr_q_tn1: 'Какой тон у этого слога?', pr_q_tn2: 'Какие тоны у этого слова?', pr_q_tr1: 'Что означает это слово?', pr_q_tr2: 'Какое слово означает это?',
+    pr_ty_q: 'Напишите пиньинь этого слова. Тоны не нужны.', pr_ty_ph: 'пиньинь', pr_ty_chk: 'Проверить', pr_ty_idk: 'Не знаю', pr_ty_bad: 'Неверно. Правильный ответ:', pr_ty_lat: 'Пишите латинскими буквами, например: ni hao', pr_ty_v: 'Вместо ü пишите v', pr_ty_few: 'Вы выучили пока мало слов, поэтому добавлены простые слова HSK 1.',
     tn1: '1-й тон · ровный', tn2: '2-й тон · восходящий', tn3: '3-й тон · нисх.-восх.', tn4: '4-й тон · нисходящий', tn5: 'Нейтральный · лёгкий',
     pd_streak: 'дней подряд', pd_ok: 'Серия на сегодня выполнена. Приходите завтра!', pd_no: 'Позанимайтесь сегодня, чтобы сохранить серию.', pd_zero: 'Позанимайтесь сегодня, чтобы начать серию.',
     pd_time: 'Время занятий', pd_streakd: 'Серия', pd_nostreak: 'В этот день серии нет', pd_best: 'Лучшая серия', pd_days: 'Дней с занятиями', pd_total: 'Всего времени', pd_today: 'Сегодня'
@@ -9095,7 +9113,7 @@ function paintTopTheme() {
   function prMenu() {
     PR = { mode: null };
     pracEl.textContent = '';
-    [['汉', 'hz'], ['拼', 'py'], ['调', 'tn'], ['译', 'tr']].forEach(function (x) {
+    [['汉', 'hz'], ['拼', 'py'], ['调', 'tn'], ['译', 'tr'], ['打', 'ty']].forEach(function (x) {
       var b = mk('button', 'item'), z = mk('span', 'zh', x[0]), box = mk('span');
       z.lang = 'zh'; box.append(mk('span', 'name', tr('pr_' + x[1])), mk('span', 'desc', tr('pr_' + x[1] + '_d')));
       b.append(z, box); b.addEventListener('click', function () { prStart(x[1]); }); pracEl.appendChild(b);
@@ -9104,6 +9122,7 @@ function paintTopTheme() {
     document.getElementById('title').textContent = tr('ttl_practice');
   }
   function prStart(mode) {
+    if (mode === 'ty') { tyStart(); return; }
     var pool = prPool(mode);
     if (pool.length < 8) { var o0 = pracEl.querySelector('.explain.mute'); if (o0) o0.remove(); var n = mk('p', 'explain mute', tr('pr_few')); pracEl.appendChild(n); return; }
     PR = { mode: mode, pool: pool, asked: 0, ok: 0, run: 0, best: 0, token: 0, locked: false, last: null };
@@ -9112,6 +9131,7 @@ function paintTopTheme() {
   function prExit() { prMenu(); window.scrollTo(0, 0); }
   function prScore() { return '✓ ' + PR.ok + ' / ' + PR.asked; }
   function prAsk() {
+    if (PR.mode === 'ty') { tyPage(); return; }
     PR.locked = false; PR.token++;
     var q = PR.q = prMake();
     pracEl.textContent = '';
@@ -9145,6 +9165,101 @@ function paintTopTheme() {
     nx.addEventListener('click', function () { PR.token++; prAsk(); window.scrollTo(0, 0); });
     PR.fbw.append(fb, ext, nx);
     if (o.ok) { var tok = PR.token; setTimeout(function () { if (PR.token === tok && PR.mode && current === 'practice') { prAsk(); } }, 1100); }
+  }
+  /* ----- type the pinyin: only the characters are shown, the learner types how they sound (tones do not matter) ----- */
+  /* other correct readings of single characters (without tones); the main one comes from WORDS */
+  var TYALT = { 长: 'zhang', 调: 'tiao', 地: 'di', 都: 'du', 重: 'chong', 了: 'liao', 的: 'di', 着: 'zhao zhuo', 行: 'hang', 率: 'shuai', 会: 'kuai', 大: 'dai', 差: 'chai ci', 角: 'jue', 和: 'huo hu', 薄: 'bo', 给: 'ji', 还: 'huan', 得: 'dei', 谁: 'shui', 那: 'nei', 哪: 'nei', 这: 'zhei', 便: 'pian', 血: 'xie', 露: 'lou', 落: 'la lao', 藏: 'zang', 熟: 'shou', 车: 'ju', 色: 'shai', 系: 'ji', 曾: 'zeng', 省: 'xing', 传: 'zhuan', 降: 'xiang', 朝: 'zhao', 说: 'shui', 盛: 'cheng', 圈: 'juan', 折: 'she', 咳: 'hai', 吓: 'xia', 强: 'jiang', 查: 'zha', 塞: 'se', 卡: 'qia', 单: 'shan chan', 弹: 'dan', 解: 'xie', 嗯: 'n ng', 数: 'shuo', 俩: 'liang', 称: 'chen', 提: 'di', 臭: 'xiu', 呢: 'ni', 埋: 'man', 度: 'duo', 哦: 'e', 亲: 'qing' };
+  /* what was typed or the dictionary pinyin -> plain letters: no tones (marks or numbers), spaces, apostrophes or capitals; ü, u: and v are the same */
+  function tyKey(s) {
+    return String(s || '').normalize('NFKD').toLowerCase().replace(/u:/g, 'v').replace(/u([\u0300-\u036f]*)\u0308/g, 'v').replace(/[\u0300-\u036f]/g, '')
+      .replace(/ɡ/g, 'g').replace(/ɑ/g, 'a').replace(/[\d\s.,;:'’‘ʼ`´"“”_·-]/g, '').replace(/([jqxy])v/g, '$1u');
+  }
+  function tyOK(w, typed) {
+    var ok = {}, t1 = tyKey(typed);
+    function add(k) { if (!k) return; ok[k] = 1; ok[k.replace(/v/g, 'u')] = 1; }   /* nü: nv or nu */
+    WORDS[w][1].split('/').forEach(function (p) {
+      var k = tyKey(p); add(k);
+      if (w.length > 1 && w.slice(-1) === '儿' && /r$/.test(k)) add(k.slice(0, -1) + 'er');   /* nǎr: nar or naer */
+    });
+    if (TYALT[w]) TYALT[w].split(' ').forEach(add);
+    return !!ok[t1];
+  }
+  function tyStart() {
+    var K = window.zhKnown ? zhKnown().w : {}, pool = Object.keys(K).filter(function (w) { return WORDS[w]; }), few = pool.length < 8;
+    if (few) {
+      var add = function (w) { if (WORDS[w] && pool.indexOf(w) < 0) pool.push(w); };
+      (TOPS[1] || []).slice(0, 4).forEach(function (T) { if (typeof T[5] === 'string') T[5].split(' ').forEach(add); });
+      if (pool.length < 8) (LVW[1] || []).slice(0, 40).forEach(add);
+    }
+    PR = { mode: 'ty', pool: pool, few: few, bag: [], asked: 0, ok: 0, run: 0, best: 0, token: 0, locked: false, last: null, w: null };
+    window.scrollTo(0, 0); prAsk();
+  }
+  function tyNext() {   /* every word once in random order, then a new round: all come up equally often */
+    if (!PR.bag.length) { PR.bag = shuf2(PR.pool); if (PR.bag.length > 1 && PR.bag[PR.bag.length - 1] === PR.last) PR.bag.unshift(PR.bag.pop()); }
+    return (PR.last = PR.w = PR.bag.pop());
+  }
+  function tyPage() {   /* the text box stays the same one for every word, so the phone keyboard stays open */
+    pracEl.textContent = '';
+    document.getElementById('title').textContent = modeName(); back.textContent = t2('prev');
+    var top = mk('div', 'prtop'), sc = mk('span', 'prscore', prScore()), fin = mk('button', 'start ghost prfin', tr('pr_finish'));
+    fin.addEventListener('click', prFinish); top.append(sc, fin);
+    var big = mk('div', 'tybig'), form = mk('form', 'tyform'), inp = mk('input'), go = mk('button', 'start', ''), res = mk('div', 'tyres');
+    big.lang = 'zh'; inp.type = 'text'; inp.placeholder = tr('pr_ty_ph'); inp.setAttribute('aria-label', tr('pr_ty_q'));
+    [['autocomplete', 'off'], ['autocorrect', 'off'], ['autocapitalize', 'none'], ['spellcheck', 'false'], ['enterkeyhint', 'go']].forEach(function (a) { inp.setAttribute(a[0], a[1]); });
+    go.type = 'submit'; res.setAttribute('aria-live', 'polite');
+    form.append(inp, go); pracEl.append(top, mk('p', 'explain tyq', tr('pr_ty_q')), big, form, res);
+    if (PR.few) pracEl.appendChild(mk('p', 'tynote', tr('pr_ty_few')));
+    var sp = mk('div'), vv = window.visualViewport; pracEl.appendChild(sp);
+    var typed = '', at = 0;
+    function focus() { try { inp.focus({ preventScroll: true }); } catch (e) {} }
+    /* small phones: when the open keyboard would hide the result, move the page up just enough (sp gives it room to move) */
+    function fit() {
+      if (!vv || !inp.isConnected) return;
+      var kb = window.innerHeight - vv.height * vv.scale; sp.style.height = kb > 120 ? kb + 'px' : '';
+      if (!PR.locked) return;
+      var over = res.getBoundingClientRect().bottom + 6 - (vv.offsetTop + vv.height);
+      if (over > 0) window.scrollBy(0, over);
+    }
+    if (vv) vv.addEventListener('resize', function f0() { if (inp.isConnected) fit(); else vv.removeEventListener('resize', f0); });
+    function ask() {
+      if (!PR.w || PR.locked) tyNext();   /* a language change redraws the page: the same word stays */
+      PR.locked = false; typed = '';
+      big.textContent = PR.w; big.style.fontSize = 'min(66px,' + Math.floor(80 / PR.w.length) + 'vw)';
+      inp.value = ''; inp.className = ''; go.textContent = tr('pr_ty_chk');
+      res.textContent = '';
+      var idk = mk('button', 'tyidk', tr('pr_ty_idk')); idk.type = 'button'; keep(idk);
+      idk.addEventListener('click', function () { answer(true); }); res.append(idk, mk('span', 'tynote', tr('pr_ty_v')));
+      window.scrollTo(0, 0); focus();
+    }
+    function nudge(text) {
+      var m = res.querySelector('.tynote'); if (m && text) { m.textContent = text; m.classList.add('bad'); }
+      if (inp.animate) inp.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 220 });
+      focus();
+    }
+    function answer(giveUp) {
+      if (PR.locked) return;
+      var k = tyKey(inp.value);
+      if (!giveUp) { if (!k) { nudge(''); return; } if (/[^a-z]/.test(k)) { nudge(tr('pr_ty_lat')); return; } }   /* nothing typed, or Russian letters / characters: not counted as a mistake */
+      var ok = !giveUp && tyOK(PR.w, inp.value);
+      PR.locked = true; at = Date.now(); typed = inp.value; PR.asked++;
+      if (ok) { PR.ok++; PR.run++; if (PR.run > PR.best) PR.best = PR.run; } else PR.run = 0;
+      try { if (window.__zhPr) window.__zhPr(ok, PR.run); } catch (e) {}
+      sc.textContent = prScore(); inp.className = ok ? 'ok' : 'bad'; go.textContent = tr('pr_next');
+      var m = wm(PR.w); if (m.length > 90) m = m.slice(0, 88) + '…';
+      res.textContent = '';
+      res.append(mk('p', 'prfb ' + (ok ? 'ok' : 'bad'), tr(ok ? 'pr_right' : 'pr_ty_bad')), mk('p', 'typy', WORDS[PR.w][1].replace(/\d/g, '').replace('/', ' / ')), mk('p', 'prext', m));
+      focus();
+      fit();
+    }
+    /* buttons must not take the focus away from the text box, or the phone keyboard would close and open again */
+    function keep(b) { b.addEventListener('mousedown', function (e) { e.preventDefault(); }); }
+    keep(go);
+    inp.addEventListener('input', function () { if (PR.locked) inp.value = typed; });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!PR.locked) answer(false); else if (Date.now() - at > 300) ask();   /* a held Enter key must not skip the result */
+    });
+    ask();
   }
   function prFinish() {
     PR.token++;
