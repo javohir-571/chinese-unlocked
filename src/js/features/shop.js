@@ -315,9 +315,9 @@
   var el = mk('div'); el.hidden = true; document.getElementById('page').appendChild(el);
   function preview(id) {
     var it = ITEMS[id], P = window.zhPanda, box = mk('div', 'pv'); if (!P) return box;
-    if (it.g === 'wear') { var w = {}; w[it.slot] = id; box.innerHTML = P.svg({ mood: 'happy', wear: w }); }
+    if (it.g === 'wear') { var w = {}; w[it.slot] = id; box.innerHTML = P.svg({ mood: 'happy', wear: w, plain: true }); }
     else if (it.g === 'food') box.innerHTML = '<svg viewBox="-24 -24 48 48">' + P.food[id] + '</svg>';
-    else if (it.g === 'house' || it.g === 'deco') { box.innerHTML = P.scene({ mood: 'happy', house: it.g === 'house' ? id : '', deco: it.g === 'deco' ? [it.id || id] : [] }); box.firstChild.style.cssText = 'width:100%;height:auto;border-radius:12px'; }
+    else if (it.g === 'house' || it.g === 'deco') { box.innerHTML = P.scene({ mood: 'happy', house: it.g === 'house' ? id : '', deco: it.g === 'deco' ? [it.id || id] : [], plain: true }); box.firstChild.style.cssText = 'width:100%;height:auto;border-radius:12px'; }
     else if (id === 'panda') box.innerHTML = P.svg({ mood: 'party' });
     return box;
   }

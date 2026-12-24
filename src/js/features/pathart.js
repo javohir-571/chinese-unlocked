@@ -100,7 +100,7 @@
   ];
   function background(w, h, seed) {
     var r = seed || 1; function rnd() { r = (r * 9301 + 49297) % 233280; return r / 233280; }
-    var T = THEMES[(seed || 0) % THEMES.length], id = 'lgt' + (seed || 0);
+    var NY = window.zhFest && zhFest.on() ? zhFest : null, T = NY ? NY.path : THEMES[(seed || 0) % THEMES.length], id = 'lgt' + (seed || 0);
     var s = '<svg class="lnbg" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true">';
     s += '<defs><linearGradient id="' + id + 's" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + T[0] + '"/><stop offset="1" stop-color="' + T[1] + '"/></linearGradient>' +
       '<linearGradient id="' + id + 'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + T[3] + '"/><stop offset="1" stop-color="' + T[4] + '"/></linearGradient></defs>';
@@ -130,7 +130,10 @@
         else s += '<ellipse cx="' + x + '" cy="' + y + '" rx="' + (3 + rnd() * 3) + '" ry="' + (2 + rnd() * 2) + '" fill="url(#lg-stone)"/>';
       }
     }
-    return s + '</svg>';
+    return NY ? NY.winterPath(s + '</svg>', w, TOP) : s + '</svg>';   /* New Year season: a snowy path (festive.js) */
   }
-  window.zhPathArt = { DEFS: DEFS, ART: ART, ORDER: ORDER, TOP: TOP, background: background };
+  /* the shared colours sit once in the page for good: a copy inside a hidden page (the lessons path) came first in the document and
+     left the landmarks of the visible lesson page without colours */
+  document.body.insertAdjacentHTML('afterbegin', DEFS);
+  window.zhPathArt = { DEFS: '', ART: ART, ORDER: ORDER, TOP: TOP, background: background };
 })();

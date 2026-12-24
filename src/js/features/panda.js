@@ -78,7 +78,9 @@
     baozi: [['Warm and soft! 谢谢!', 'Тёплая и мягкая! 谢谢!']],
     mooncake: [['A mooncake! Best day ever! 🥮', 'Лунный пряник! Лучший день! 🥮']]
   };
-  function pick(m) { var a = SAY[m] || SAY.happy, x = a[Math.floor(Math.random() * a.length)]; return x[lang === 'ru' ? 1 : 0]; }
+  /* the New Year season (festive.js): hat, winter world, a few extra lines; null outside the season */
+  function NY() { return window.zhFest && zhFest.on() ? zhFest : null; }
+  function pick(m) { var a = (NY() && NY().say(m)) || SAY[m] || SAY.happy, x = a[Math.floor(Math.random() * a.length)]; return x[lang === 'ru' ? 1 : 0]; }
   function f(s, o) { return s.replace(/%(\w+)%/g, function (_, k) { return o[k] != null ? o[k] : ''; }); }
   function rnd(a, b) { return a + Math.random() * (b - a); }
 
@@ -116,7 +118,7 @@
     if (mood === 'dizzy') return '<path d="M52 79q4-3.5 8 0t8 0" stroke="#2a2522" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
     return '<path d="M54.5 76Q57.3 79.8 60 76.5Q62.7 79.8 65.5 76" stroke="#2a2522" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
   }
-  /* o: { mood, wear: {hat, neck, eyes, ear, body}, food, noshadow }. Big head, small body (chibi).
+  /* o: { mood, wear: {hat, neck, eyes, ear, body}, food, noshadow, plain (no New Year hat: shop and wardrobe samples) }. Big head, small body (chibi).
      Moods: happy, calm, love, party, sad, weak (asleep from hunger), sleep, eat, joy (eyes shut with a big smile), held (surprised "o"), dizzy. */
   function pandaSvg(o) {
     o = o || {}; var mood = o.mood || 'happy', w = o.wear || {}, g = ++GID, W = 'url(#pw' + g + ')', B = 'url(#pk' + g + ')';
@@ -155,6 +157,7 @@
       '<g fill="#f4f1ea"><circle cx="52.5" cy="18" r=".7"/><circle cx="55" cy="14" r=".55"/><circle cx="67.5" cy="18" r=".7"/><circle cx="65" cy="14" r=".55"/><circle cx="40" cy="10.5" r=".55"/><circle cx="80" cy="10.5" r=".55"/></g>' +
       '<path transform="matrix(.98 .21 0 1 34.6 21)" d="M0 1.2H26M0 5H26" stroke="#f4f1ea" stroke-width="1.4" fill="none"/><path transform="matrix(.98 -.21 0 1 60 26.5)" d="M0 1.2H26M0 5H26" stroke="#f4f1ea" stroke-width="1.4" fill="none"/></g>';
     if (w.hat === 'crown') s += '<path d="M40 20L42 3L51 12L60 0L69 12L78 3L80 20Z" fill="#f2c04b" stroke="#a87b16" stroke-width="1.6" stroke-linejoin="round"/><circle cx="60" cy="13" r="2.6" fill="#c8322a"/>';
+    if (!o.plain && NY()) s += NY().hat(w);
     s += '</g>';
     if (mood === 'eat' && FOOD[o.food || 'bamboo'] && (o.bite || 0) < 4) s += '<g transform="translate(86 78) rotate(-20) scale(' + (1.4 - (o.bite || 0) * .28) + ')"><g class="pdbite">' + FOOD[o.food || 'bamboo'] + '</g></g>';
     if (mood === 'sleep' || mood === 'weak') s += '<text class="pdz" x="96" y="18" font-size="14" font-weight="700" fill="#8d8aa8">z</text><text class="pdz z2" x="105" y="8" font-size="10" font-weight="700" fill="#8d8aa8">z</text>';
@@ -193,24 +196,26 @@
     '<path d="M236 172q2-12 4 0M242 172q3-14 5 0M340 172q2-10 4 0M346 172q3-13 5 0M258 172q2-9 3 0" stroke="#7fae5b" stroke-width="2.5" fill="none" stroke-linecap="round"/>' +
     '<g fill="#f7b7cc"><circle cx="250" cy="176" r="3"/><circle cx="312" cy="180" r="3"/></g><g fill="#f2c04b"><circle cx="250" cy="176" r="1.2"/><circle cx="312" cy="180" r="1.2"/></g>';
   var TOP = 110;
-  /* the panda's world, 360 x 200. st.nopanda: without the panda (the panda page draws a live one on top) */
+  /* the panda's world, 360 x 200. st.plain: never in New Year dress (samples in the Store and the Home picker). st.nopanda: without the panda (the panda page draws a live one on top) */
   function sceneSvg(st) {
-    var night = st.mood === 'sleep', w = st.wear || {};
+    var night = st.mood === 'sleep', w = st.wear || {}, X = !st.plain && NY() ? NY().scene : null, SKY = X ? X.sky(night) : night ? ['#2d3352', '#4c5277'] : ['#fbe7cc', '#f6eedf'], HL = X ? X.hills(night) : night ? ['#3d5a4a', '#33503f'] : ['#d5e6bd', '#c3dba6'];
     var T = st.tall ? TOP : 0;   /* the panda page shows more sky above the usual 360 x 200 picture */
     var s = '<svg class="pdscene" viewBox="0 ' + (-T) + ' 360 ' + (200 + T) + '" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">';
     var sk = 'pdsky' + (++GID);   /* its own id: several scenes can be on the page at once (the Store previews) */
-    s += '<defs><linearGradient id="' + sk + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + (night ? '#2d3352' : '#fbe7cc') + '"/><stop offset="1" stop-color="' + (night ? '#4c5277' : '#f6eedf') + '"/></linearGradient></defs>';
+    s += '<defs><linearGradient id="' + sk + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + SKY[0] + '"/><stop offset="1" stop-color="' + SKY[1] + '"/></linearGradient></defs>';
     s += '<rect y="' + (-T) + '" width="360" height="' + (200 + T) + '" fill="url(#' + sk + ')"/>';
     if (T && !night) s += '<g class="pdcloud" fill="#fff" opacity=".7"><ellipse cx="230" cy="-60" rx="26" ry="9"/><ellipse cx="246" cy="-67" rx="15" ry="9"/></g><g class="pdcloud c2" fill="#fff" opacity=".6"><ellipse cx="30" cy="-20" rx="20" ry="7"/></g>';
     if (T && night) s += '<g fill="#fff"><circle cx="40" cy="-70" r="1.3"/><circle cx="150" cy="-40" r="1.1"/><circle cx="330" cy="-80" r="1.4"/><circle cx="260" cy="-20" r="1"/><circle cx="90" cy="-90" r="1"/></g>';
-    s += night ? '<circle cx="300" cy="34" r="14" fill="#f6efc8"/><circle cx="294" cy="30" r="13" fill="#2d3352"/><g fill="#fff"><circle cx="60" cy="24" r="1.4"/><circle cx="120" cy="40" r="1"/><circle cx="210" cy="18" r="1.3"/><circle cx="250" cy="50" r="1"/></g>'
+    s += night ? '<circle cx="300" cy="34" r="14" fill="#f6efc8"/><circle cx="294" cy="30" r="13" fill="' + SKY[0] + '"/><g fill="#fff"><circle cx="60" cy="24" r="1.4"/><circle cx="120" cy="40" r="1"/><circle cx="210" cy="18" r="1.3"/><circle cx="250" cy="50" r="1"/></g>'
       : '<circle cx="300" cy="36" r="16" fill="#f7c66b" opacity=".9"/><g class="pdcloud" fill="#fff" opacity=".8"><ellipse cx="80" cy="34" rx="22" ry="8"/><ellipse cx="94" cy="28" rx="14" ry="8"/></g>';
-    s += '<path d="M0 150Q60 118 120 140T240 132T360 140V200H0Z" fill="' + (night ? '#3d5a4a' : '#d5e6bd') + '"/><path d="M0 168Q90 156 180 166T360 162V200H0Z" fill="' + (night ? '#33503f' : '#c3dba6') + '"/>';
+    s += '<path d="M0 150Q60 118 120 140T240 132T360 140V200H0Z" fill="' + HL[0] + '"/><path d="M0 168Q90 156 180 166T360 162V200H0Z" fill="' + HL[1] + '"/>';
+    if (X) s += X.back(st, T, night);
     var dd = st.deco || [];
     dd.forEach(function (d) { if (d !== 'pond' && d !== 'lantern' && DECO[d]) s += DECO[d]; });
-    if (HOUSE[st.house]) s += HOUSE[st.house];
-    else s += MEADOW + (dd.indexOf('lantern') >= 0 ? '<path d="M216 172V100M332 172V100" stroke="#8a5a32" stroke-width="5"/><path d="M208 104H340" stroke="#a0683a" stroke-width="6" stroke-linecap="round"/>' : '');
+    if (HOUSE[st.house]) s += HOUSE[st.house] + (X ? X.house(st.house) : '');
+    else s += (X ? X.meadow(dd.indexOf('lantern') >= 0) : MEADOW) + (dd.indexOf('lantern') >= 0 ? '<path d="M216 172V100M332 172V100" stroke="#8a5a32" stroke-width="5"/><path d="M208 104H340" stroke="#a0683a" stroke-width="6" stroke-linecap="round"/>' : '');
     if (dd.indexOf('lantern') >= 0) s += DECO.lantern;
+    if (X) s += X.front(st, T, !!HOUSE[st.house]);
     if (dd.indexOf('pond') >= 0) s += DECO.pond;
     if (!st.nopanda) s += '<svg x="62" y="66" width="128" height="132" viewBox="0 0 120 124" class="pd pd-' + st.mood + '">' + pandaSvg({ mood: st.mood, wear: w, food: st.food }).replace(/^<svg[^>]*>|<\/svg>$/g, '') + '</svg>';
     return s + '</svg>';
@@ -340,7 +345,7 @@
   function paintMini() {
     var m = document.getElementById('menu'); if (!m) return;
     if (!owned()) { if (mini.parentNode) mini.remove(); if (hung.parentNode) hung.remove(); return; }
-    var mood = moodNow(), w = wearing(), key = mood + JSON.stringify(w);
+    var mood = moodNow(), w = wearing(), key = mood + JSON.stringify(w) + !!NY();
     if (key !== miniKey) { miniKey = key; mini.innerHTML = '<div class="pzm">' + pandaSvg({ mood: mood, wear: w }) + '</div>'; }
     mini.classList.toggle('lie', mood === 'weak');
     mini.setAttribute('aria-label', t2('pd_open') + ': ' + name()); mini.title = name();
@@ -410,7 +415,7 @@
     shadow.style.width = sw + 'px'; shadow.style.opacity = k; shadow.style.transform = 'translate(' + (A.x * s - sw / 2) + 'px,' + ((GY + TOP) * s - 5) + 'px)';
     if (bub && !bub.hidden) {
       var bw = bub.offsetWidth / 2, W = stage.clientWidth, cx = Math.max(bw + 6, Math.min(W - bw - 6, A.x * s));
-      bub.style.transform = 'translate(' + (cx - bw) + 'px,' + Math.max(bub.offsetHeight + 4, top + 4 * s) + 'px) translateY(-100%)';
+      bub.style.transform = 'translate(' + (cx - bw) + 'px,' + Math.max(bub.offsetHeight + 4, top + (NY() ? -7 : 4) * s) + 'px) translateY(-100%)';
     }
   }
   /* the butterfly (daytime only) */
@@ -620,7 +625,8 @@
     stage = mk('div', 'pzstage');
     var box = mk('div'); box.innerHTML = sceneSvg({ mood: mood, wear: w, house: (S().eq || {}).house || '', deco: decos(), nopanda: true, tall: true });
     stage.appendChild(box.firstChild);
-    fly = mk('div', 'pzfly'); fly.innerHTML = BF; fly.hidden = mood === 'sleep' || mood === 'weak'; stage.appendChild(fly);
+    if (NY()) stage.appendChild(NY().snow(12, stage.clientWidth ? Math.round(stage.clientWidth * 310 / 360) + 40 + 'px' : '440px'));
+    fly = mk('div', 'pzfly'); fly.innerHTML = NY() ? NY().FLY : BF; fly.hidden = mood === 'sleep' || mood === 'weak'; stage.appendChild(fly);
     shadow = mk('div', 'pzshadow'); stage.appendChild(shadow);
     act = mk('div', 'pzact'); flip = mk('div', 'pzflip'); tilt = mk('div', 'pztilt'); inn = mk('div', 'pzin');
     tilt.appendChild(inn); flip.appendChild(tilt); act.appendChild(flip); stage.appendChild(act);
@@ -688,7 +694,7 @@
         var g = mk('div', 'grid');
         WEAR.forEach(function (id) {
           var it = Z.ITEMS[id], has = Z.count(id) > 0, on = e[it.slot] === id, one = {}; one[it.slot] = id;
-          g.appendChild(tile(Z.name(id), pandaSvg({ mood: 'happy', wear: one, noshadow: true }), on ? 'on' : has ? 'own' : 'lock', it.p, function () {
+          g.appendChild(tile(Z.name(id), pandaSvg({ mood: 'happy', wear: one, noshadow: true, plain: true }), on ? 'on' : has ? 'own' : 'lock', it.p, function () {
             if (!has) { buyThen(id, function () { Z.setWear(it.slot, id); talk('nice'); }); return; }
             Z.setWear(it.slot, on ? '' : id); paint2(); if (!on) talk('nice');
           }));
@@ -701,7 +707,7 @@
         var g1 = mk('div', 'grid');
         HOMES.forEach(function (id) {
           var it = Z.ITEMS[id], has = !id || Z.count(id) > 0, on = (e.house || '') === id;
-          g1.appendChild(tile(id ? Z.name(id) : t2('pd_meadow'), sceneSvg({ mood: 'happy', house: id, deco: [], nopanda: true }), on ? 'on' : has ? 'own' : 'lock', it ? it.p : 0, function () {
+          g1.appendChild(tile(id ? Z.name(id) : t2('pd_meadow'), sceneSvg({ mood: 'happy', house: id, deco: [], nopanda: true, plain: true }), on ? 'on' : has ? 'own' : 'lock', it ? it.p : 0, function () {
             if (!has) { buyThen(id, function () { Z.setHouse(id); talk('home'); }); return; }
             if (!on) { Z.setHouse(id); paint2(); talk('home'); }
           }));
@@ -711,7 +717,7 @@
         var g2 = mk('div', 'grid');
         DECOS.forEach(function (id) {
           var it = Z.ITEMS[id], has = Z.count(id) > 0, on = dd.indexOf(id) >= 0;
-          g2.appendChild(tile(Z.name(id), sceneSvg({ mood: 'happy', house: '', deco: [id], nopanda: true }), on ? 'on' : has ? 'own' : 'lock', it.p, function () {
+          g2.appendChild(tile(Z.name(id), sceneSvg({ mood: 'happy', house: '', deco: [id], nopanda: true, plain: true }), on ? 'on' : has ? 'own' : 'lock', it.p, function () {
             if (!has) { buyThen(id, function () { Z.setDeco(id, true); talk('home'); }); return; }
             Z.setDeco(id, !on); paint2(); if (!on) talk('home');
           }));
