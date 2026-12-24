@@ -46,6 +46,7 @@ js/features/pathart.js
 js/features/lessons.js
 js/features/stars.js
 js/features/shop.js
+js/features/xmasart.js
 js/features/panda.js
 js/features/home.js
 js/features/desktop.js

@@ -80,7 +80,7 @@
   };
   /* the New Year season (festive.js): winter world, a few extra lines; null outside the season */
   function NY() { return window.zhFest && zhFest.on() ? zhFest : null; }
-  function pick(m) { var a = (NY() && NY().say(m)) || SAY[m] || SAY.happy, x = a[Math.floor(Math.random() * a.length)]; return x[lang === 'ru' ? 1 : 0]; }
+  function pick(m) { var a = (NY() && NY().say(m, decos())) || SAY[m] || SAY.happy, x = a[Math.floor(Math.random() * a.length)]; return x[lang === 'ru' ? 1 : 0]; }
   function f(s, o) { return s.replace(/%(\w+)%/g, function (_, k) { return o[k] != null ? o[k] : ''; }); }
   function rnd(a, b) { return a + Math.random() * (b - a); }
 
@@ -117,18 +117,6 @@
     if (mood === 'held') return '<ellipse cx="60" cy="79.5" rx="3.6" ry="4.4" fill="#c94458"/>';
     if (mood === 'dizzy') return '<path d="M52 79q4-3.5 8 0t8 0" stroke="#2a2522" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
     return '<path d="M54.5 76Q57.3 79.8 60 76.5Q62.7 79.8 65.5 76" stroke="#2a2522" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
-  }
-  /* the Santa hat (a wardrobe item, sold all year); it is taller than the picture, so panda drawings show what sticks out (svg.pd overflow) */
-  function santaArt(id) {
-    return '<defs><linearGradient id="' + id + 'r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0574a"/><stop offset=".5" stop-color="#d22f28"/><stop offset="1" stop-color="#981a18"/></linearGradient>' +
-      '<radialGradient id="' + id + 'w" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#f7f8fb"/><stop offset="1" stop-color="#cdd8e6"/></radialGradient></defs>' +
-      '<path d="M29 23C31 5 43-9 61-12C80-15 97-6 102 8C103 13 98 15 95 12C92 9 89 8 86 9C90 13 92 18 91.5 24Q60 11 29 23Z" fill="url(#' + id + 'r)"/>' +
-      '<path d="M86 9C80 5 73 4 67 7M91 18C85 13 78 11 72 12" stroke="#7d1212" stroke-opacity=".45" stroke-width="1.8" fill="none" stroke-linecap="round"/>' +
-      '<path d="M38 8C43-1 51-6 61-7.5" stroke="#ffb3a6" stroke-opacity=".6" stroke-width="3.2" fill="none" stroke-linecap="round"/>' +
-      '<path d="M29 26.5Q60 9.5 91 26.5" stroke="#b9c7d8" stroke-width="12.5" fill="none" stroke-linecap="round"/>' +
-      '<path d="M29 25Q60 8 91 25" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round"/>' +
-      '<g fill="url(#' + id + 'w)"><circle cx="28" cy="25" r="7"/><circle cx="38" cy="21" r="6.8"/><circle cx="49" cy="18" r="6.8"/><circle cx="60" cy="17" r="6.9"/><circle cx="71" cy="18" r="6.8"/><circle cx="82" cy="21" r="6.8"/><circle cx="92" cy="25" r="7"/>' +
-      '<circle cx="101" cy="13" r="7.8"/></g><circle cx="98.5" cy="10" r="2.4" fill="#fff"/>';
   }
   /* o: { mood, wear: {hat, neck, eyes, ear, body}, food, noshadow }. Big head, small body (chibi).
      Moods: happy, calm, love, party, sad, weak (asleep from hunger), sleep, eat, joy (eyes shut with a big smile), held (surprised "o"), dizzy. */
@@ -169,7 +157,7 @@
       '<g fill="#f4f1ea"><circle cx="52.5" cy="18" r=".7"/><circle cx="55" cy="14" r=".55"/><circle cx="67.5" cy="18" r=".7"/><circle cx="65" cy="14" r=".55"/><circle cx="40" cy="10.5" r=".55"/><circle cx="80" cy="10.5" r=".55"/></g>' +
       '<path transform="matrix(.98 .21 0 1 34.6 21)" d="M0 1.2H26M0 5H26" stroke="#f4f1ea" stroke-width="1.4" fill="none"/><path transform="matrix(.98 -.21 0 1 60 26.5)" d="M0 1.2H26M0 5H26" stroke="#f4f1ea" stroke-width="1.4" fill="none"/></g>';
     if (w.hat === 'crown') s += '<path d="M40 20L42 3L51 12L60 0L69 12L78 3L80 20Z" fill="#f2c04b" stroke="#a87b16" stroke-width="1.6" stroke-linejoin="round"/><circle cx="60" cy="13" r="2.6" fill="#c8322a"/>';
-    if (w.hat === 'santa') s += '<g transform="' + (w.ear ? 'translate(120 0) scale(-1 1) ' : '') + 'rotate(-3 60 24)">' + santaArt('pn' + g) + '</g>';   /* a bow or flower on the right ear: the tip hangs to the left */
+    if (w.hat === 'santa') s += '<g transform="' + (w.ear ? 'translate(120 0) scale(-1 1) ' : '') + 'rotate(-3 60 24)">' + zhXmas.santa('pn' + g) + '</g>';   /* a bow or flower on the right ear: the tip hangs to the left */
     s += '</g>';
     if (mood === 'eat' && FOOD[o.food || 'bamboo'] && (o.bite || 0) < 4) s += '<g transform="translate(86 78) rotate(-20) scale(' + (1.4 - (o.bite || 0) * .28) + ')"><g class="pdbite">' + FOOD[o.food || 'bamboo'] + '</g></g>';
     if (mood === 'sleep' || mood === 'weak') s += '<text class="pdz" x="96" y="18" font-size="14" font-weight="700" fill="#8d8aa8">z</text><text class="pdz z2" x="105" y="8" font-size="10" font-weight="700" fill="#8d8aa8">z</text>';
@@ -204,7 +192,7 @@
     kite: '<g transform="translate(100 -2)"><g class="pdkite"><path d="M150 14L162 30L150 48L138 30Z" fill="#d33a2c" stroke="#8a1f1c" stroke-width="1.5"/><path d="M150 14V48M138 30H162" stroke="#f2c04b" stroke-width="1.5"/><path d="M150 48Q146 60 154 70Q148 80 156 92" stroke="#8a6a2e" stroke-width="1.2" fill="none"/><path d="M151 60l-5 2 5 2zM153 80l-5 2 5 2z" fill="#f2c04b"/></g></g>'
   };
   /* open meadow (before a house is bought): rocks, grass and little flowers */
-  var MEADOW = '<ellipse cx="292" cy="170" rx="24" ry="9" fill="#b9b0a1"/><ellipse cx="284" cy="166" rx="12" ry="6" fill="#cfc7b8"/><ellipse cx="322" cy="172" rx="12" ry="5" fill="#aaa092"/>' +
+  var ROCKS = '<ellipse cx="292" cy="170" rx="24" ry="9" fill="#b9b0a1"/><ellipse cx="284" cy="166" rx="12" ry="6" fill="#cfc7b8"/><ellipse cx="322" cy="172" rx="12" ry="5" fill="#aaa092"/>', MEADOW =
     '<path d="M236 172q2-12 4 0M242 172q3-14 5 0M340 172q2-10 4 0M346 172q3-13 5 0M258 172q2-9 3 0" stroke="#7fae5b" stroke-width="2.5" fill="none" stroke-linecap="round"/>' +
     '<g fill="#f7b7cc"><circle cx="250" cy="176" r="3"/><circle cx="312" cy="180" r="3"/></g><g fill="#f2c04b"><circle cx="250" cy="176" r="1.2"/><circle cx="312" cy="180" r="1.2"/></g>';
   var TOP = 110;
@@ -222,14 +210,20 @@
       : '<circle cx="300" cy="36" r="16" fill="#f7c66b" opacity=".9"/><g class="pdcloud" fill="#fff" opacity=".8"><ellipse cx="80" cy="34" rx="22" ry="8"/><ellipse cx="94" cy="28" rx="14" ry="8"/></g>';
     s += '<path d="M0 150Q60 118 120 140T240 132T360 140V200H0Z" fill="' + HL[0] + '"/><path d="M0 168Q90 156 180 166T360 162V200H0Z" fill="' + HL[1] + '"/>';
     if (X) s += X.back(st, T, night);
-    var dd = st.deco || [];
+    var dd = st.deco || [], xt = dd.indexOf('xtree') >= 0, sm = dd.indexOf('snowman') >= 0, hs = HOUSE[st.house], np = st.nopanda;
     dd.forEach(function (d) { if (d !== 'pond' && d !== 'lantern' && DECO[d]) s += DECO[d]; });
-    if (HOUSE[st.house]) s += HOUSE[st.house] + (X ? X.house(st.house) : '');
-    else s += (X ? X.meadow(dd.indexOf('lantern') >= 0) : MEADOW) + (dd.indexOf('lantern') >= 0 ? '<path d="M216 172V100M332 172V100" stroke="#8a5a32" stroke-width="5"/><path d="M208 104H340" stroke="#a0683a" stroke-width="6" stroke-linecap="round"/>' : '');
+    if (HOUSE[st.house]) s += hs + (X ? X.house(st.house) : '') + (xt ? zhXmas.houseLights(st.house) : '');
+    else s += (X ? X.meadow(!sm) : (sm ? '' : ROCKS) + MEADOW) + (dd.indexOf('lantern') >= 0 ? '<path d="M216 172V100M332 172V100" stroke="#8a5a32" stroke-width="5"/><path d="M208 104H340" stroke="#a0683a" stroke-width="6" stroke-linecap="round"/>' : '');
     if (dd.indexOf('lantern') >= 0) s += DECO.lantern;
-    if (X) s += X.front(st, T, !!HOUSE[st.house]);
+    /* the Christmas tree (Store item) with gifts and lights: beside the bamboo grove if there is one, small next to the panda in still pictures */
+    if (xt) s += (np ? zhXmas.treeSet(dd.indexOf('grove') >= 0 ? 100 : 78, 178, !T ? 1.1 : dd.indexOf('grove') >= 0 ? 1.2 : 1.36, !X) : zhXmas.treeSet(74, 178, .8, !X)) + zhXmas.topLights(-T - 1);
     if (dd.indexOf('pond') >= 0) s += DECO.pond;
-    if (!st.nopanda) s += '<svg x="62" y="66" width="128" height="132" viewBox="0 0 120 124" class="pd pd-' + st.mood + '">' + pandaSvg({ mood: st.mood, wear: w, food: st.food }).replace(/^<svg[^>]*>|<\/svg>$/g, '') + '</svg>';
+    /* the snowman (Store item): on the meadow; with a house, between the tree and the house, or in front of the house when that place is taken */
+    if (sm) {
+      var sp = !hs ? [dd.indexOf('lantern') >= 0 ? 274 : 288, 175, 1.35] : dd.indexOf('blossom') >= 0 || !np ? [336, 191, .8] : [xt && dd.indexOf('grove') >= 0 ? 181 : 174, 175, .85];
+      s += '<g transform="translate(' + sp[0] + ' ' + sp[1] + ') scale(' + sp[2] + ')">' + (X ? '' : '<ellipse cy="1" rx="24" ry="5" fill="#fff"/>') + zhXmas.snowman() + '</g>';
+    }
+    if (!st.nopanda) s += '<svg ' + (xt ? 'x="110" y="103" width="92" height="95"' : 'x="62" y="66" width="128" height="132"') + ' viewBox="0 0 120 124" class="pd pd-' + st.mood + '">' + pandaSvg({ mood: st.mood, wear: w, food: st.food }).replace(/^<svg[^>]*>|<\/svg>$/g, '') + '</svg>';
     return s + '</svg>';
   }
 
@@ -349,7 +343,8 @@
     '.pdsheet svg.pd{width:120px;height:124px}.pdsheet h3{margin:6px 0}.pdsheet p{color:var(--muted);margin:0 0 14px}.pdsheet .btns{display:grid;gap:10px}.pdsheet .ghost{background:transparent!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none!important}' +
     '.pdfoods{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}.pdfoods button{padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--surface);font:inherit;color:var(--ink);cursor:pointer}.pdfoods button:disabled{opacity:.45}.pdfoods svg{width:44px;height:44px;display:block;margin:0 auto 4px}' +
     '@keyframes pdup{from{transform:translateY(40px);opacity:0}}' +
-    '@media (prefers-reduced-motion:reduce){.pd *,.pd,.pdsway,.pdkite,.pdcloud,.pzmini .pzm,.pzin,.pzfly svg{animation:none!important}}';
+    '.pzstage .nytw{animation:nytw 3s steps(1) infinite}.pzstage .nytw.b{animation-delay:-1s}.pzstage .nytw.c{animation-delay:-2s}@keyframes nytw{0%{opacity:1}66%{opacity:.35}}' +   /* the tree's lights blink in steps, only in the panda's world */
+    '@media (prefers-reduced-motion:reduce){.pzstage .nytw,.pd *,.pd,.pdsway,.pdkite,.pdcloud,.pzmini .pzm,.pzin,.pzfly svg{animation:none!important}}';
   document.head.appendChild(css);
 
   /* ---------- the small panda on the home screen ---------- */
@@ -683,7 +678,7 @@
   /* wardrobe and home: try things on, like a dressing-up game. Changes are saved straight away (zhShop.setWear / setHouse / setDeco).
      Things not bought yet are shown locked with their price; tapping one offers to buy it. */
   var WEAR = ['santa', 'straw', 'lion', 'crown', 'doppi', 'scarf', 'bell', 'glasses', 'shades', 'bow', 'flower', 'jacket'];
-  var HOMES = ['', 'hut', 'tea', 'pagoda', 'palace'], DECOS = ['lantern', 'grove', 'kite', 'blossom', 'pond'];
+  var HOMES = ['', 'hut', 'tea', 'pagoda', 'palace'], DECOS = ['xtree', 'snowman', 'lantern', 'grove', 'kite', 'blossom', 'pond'];
   function closet(kind) {
     var Z = window.zhShop; if (!Z) return;
     var sh = mk('div', 'pdsheet'), box = mk('div', 'in pzcl'); sh.appendChild(box);
@@ -798,7 +793,7 @@
   }
 
   window.zhPanda = {
-    svg: pandaSvg, santa: santaArt, scene: sceneSvg, food: FOOD, owned: owned, wearing: wearing, askLeave: askLeave, paint: paint, name: name,
+    svg: pandaSvg, scene: sceneSvg, food: FOOD, owned: owned, wearing: wearing, askLeave: askLeave, paint: paint, name: name,
     /* after a lesson, review or game: the panda celebrates */
     cheer: function () { try { localStorage.setItem('zh-pd-ch', String(Date.now())); } catch (e) {} miniKey = ''; },
     /* a small celebrating panda (for the end of a bite) */

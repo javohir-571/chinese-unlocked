@@ -87,6 +87,8 @@
     tea: { p: 400, g: 'house', n: ['Tea house', 'Чайный домик'] },
     pagoda: { p: 700, g: 'house', n: ['Red pagoda', 'Красная пагода'] },
     palace: { p: 1200, g: 'house', n: ['Jade palace', 'Нефритовый дворец'] },
+    xtree: { p: 80, g: 'deco', n: ['Christmas tree', 'Новогодняя ёлка'] },
+    snowman: { p: 60, g: 'deco', n: ['Snowman', 'Снеговик'] },
     lantern: { p: 80, g: 'deco', n: ['Red lanterns', 'Красные фонарики'] },
     grove: { p: 100, g: 'deco', n: ['Bamboo grove', 'Бамбуковая роща'] },
     kite: { p: 120, g: 'deco', n: ['Dragon kite', 'Воздушный змей'] },
@@ -370,7 +372,7 @@
       s3.appendChild(mk('h4', 'shh4', t2('sh_food'))); s3.appendChild(grid(['bamboo', 'tangerine', 'baozi', 'mooncake']));
       var hw = mk('h4', 'shh4', t2('sh_wear')); hw.id = 'shWear'; s3.appendChild(hw); s3.appendChild(grid(['santa', 'scarf', 'bell', 'straw', 'lion', 'crown', 'doppi', 'glasses', 'shades', 'bow', 'flower', 'jacket']));
       s3.appendChild(mk('h4', 'shh4', t2('sh_house'))); s3.appendChild(grid(['hut', 'tea', 'pagoda', 'palace']));
-      s3.appendChild(mk('h4', 'shh4', t2('sh_deco'))); s3.appendChild(grid(['lantern', 'grove', 'kite', 'blossom', 'pond']));
+      s3.appendChild(mk('h4', 'shh4', t2('sh_deco'))); s3.appendChild(grid(['xtree', 'snowman', 'lantern', 'grove', 'kite', 'blossom', 'pond']));
     }
     /* gifts */
     var s4 = sec(true);
