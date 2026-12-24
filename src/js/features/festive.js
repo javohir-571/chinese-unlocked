@@ -1,11 +1,10 @@
 /* ===== New Year season 🎄 =====
    A seasonal layer on top of the app, on by itself from 15 December to 14 January (START / END below), then it disappears
    until the next December. Nothing is stored and nothing the learner owns is changed. Test: ?ny=1 (on), ?ny=0 (off).
-   - Panda: a Santa hat in every pose (a learner's own hat stays on, then a small Santa hat sits on one ear); its world is
-     snowy, with a fir tree, gifts, a snowman, string lights and falling snow; it chases a little star instead of a butterfly.
+   - Panda: its world is snowy, with a fir tree, gifts, a snowman, string lights and falling snow; it chases a little star instead of a butterfly.
    - App: string lights under the top bar (not on pages where you read or answer), snow falling on the main menu pages,
      a greeting card on Home, snow caps on the big buttons and the bottom bar, a winter lessons path.
-   Hooks: panda.js (pandaSvg, sceneSvg, pick, the butterfly), pathart.js (background) and shop.js / panda.js previews (plain).
+   Hooks: panda.js (sceneSvg, pick, the butterfly), pathart.js (background) and shop.js / panda.js previews (plain).
    Kept light on purpose: the snow is a dozen tiny elements moved by CSS transforms inside one fixed, clipped box ABOVE the page
    and BELOW the bars (behind the page it would turn the tall page into one huge graphics layer, see the Swipe notes). To
    remove the feature: delete this file from src/parts.txt (every hook checks window.zhFest first). */
@@ -25,25 +24,7 @@
   function f(s, o) { return s.replace(/%(\w+)%/g, function (_, k) { return o[k] != null ? o[k] : ''; }); }
   var GID = 0;
 
-  /* ---------- the Santa hat ---------- */
-  function hatArt(id) {
-    return '<defs><linearGradient id="' + id + 'r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0574a"/><stop offset=".5" stop-color="#d22f28"/><stop offset="1" stop-color="#981a18"/></linearGradient>' +
-      '<radialGradient id="' + id + 'w" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#f7f8fb"/><stop offset="1" stop-color="#cdd8e6"/></radialGradient></defs>' +
-      '<path d="M29 23C31 5 43-9 61-12C80-15 97-6 102 8C103 13 98 15 95 12C92 9 89 8 86 9C90 13 92 18 91.5 24Q60 11 29 23Z" fill="url(#' + id + 'r)"/>' +
-      '<path d="M86 9C80 5 73 4 67 7M91 18C85 13 78 11 72 12" stroke="#7d1212" stroke-opacity=".45" stroke-width="1.8" fill="none" stroke-linecap="round"/>' +
-      '<path d="M38 8C43-1 51-6 61-7.5" stroke="#ffb3a6" stroke-opacity=".6" stroke-width="3.2" fill="none" stroke-linecap="round"/>' +
-      '<path d="M29 26.5Q60 9.5 91 26.5" stroke="#b9c7d8" stroke-width="12.5" fill="none" stroke-linecap="round"/>' +
-      '<path d="M29 25Q60 8 91 25" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round"/>' +
-      '<g fill="url(#' + id + 'w)"><circle cx="28" cy="25" r="7"/><circle cx="38" cy="21" r="6.8"/><circle cx="49" cy="18" r="6.8"/><circle cx="60" cy="17" r="6.9"/><circle cx="71" cy="18" r="6.8"/><circle cx="82" cy="21" r="6.8"/><circle cx="92" cy="25" r="7"/>' +
-      '<circle cx="101" cy="13" r="7.8"/></g><circle cx="98.5" cy="10" r="2.4" fill="#fff"/>';
-  }
-  /* drawn inside the panda's head group (panda.js), so it moves with the head in every pose */
-  function hat(w) {
-    var id = 'nyh' + (++GID);
-    if (w && w.hat) return '<g transform="translate(17 13) rotate(-22) scale(-.42 .42) translate(-60 -24)">' + hatArt(id) + '</g>';   /* its own hat stays; a small one on the ear */
-    var flip = w && w.ear ? 'translate(120 0) scale(-1 1) ' : '';   /* a bow or flower on the right ear: the tip hangs to the left */
-    return '<g transform="' + flip + 'rotate(-3 60 24)">' + hatArt(id) + '</g>';
-  }
+  var hatArt = zhPanda.santa;   /* the Santa hat drawing (panda.js); here only for the snowman and the 中文 titles, the panda wears it only if bought */
 
   /* ---------- little drawings ---------- */
   var LC = ['#ff5a4d', '#ffcf4a', '#4fc07a', '#5aa9f0'];
@@ -134,7 +115,7 @@
   /* the little star it chases instead of a butterfly */
   var FLY = '<svg class="nyfly" viewBox="-11 -9 22 18"><circle r="9" fill="#ffe79a" opacity=".55"/>' + star(0, 0, 7) + '</svg>';
   var SAY = {
-    any: [['新年快乐! 🎄', '新年快乐! 🎄'], ['Happy New Year! 🎉', 'С Новым годом! 🎉'], ['How do you like my hat? 🎅', 'Как тебе моя шапка? 🎅'], ['Look at my tree! 🎄', 'Смотри, какая у меня ёлка! 🎄'], ['It’s snowing! ❄️', 'Снег идёт! ❄️'], ['What’s in the gifts? 🎁', 'А что в подарках? 🎁']],
+    any: [['新年快乐! 🎄', '新年快乐! 🎄'], ['Happy New Year! 🎉', 'С Новым годом! 🎉'], ['Look at my tree! 🎄', 'Смотри, какая у меня ёлка! 🎄'], ['It’s snowing! ❄️', 'Снег идёт! ❄️'], ['What’s in the gifts? 🎁', 'А что в подарках? 🎁']],
     fly: [['A little star! ⭐', 'Звёздочка! ⭐'], ['Come back, little star!', 'Звёздочка, вернись!']]
   };
   function say(m) {
@@ -162,7 +143,7 @@
     Object.defineProperty(A, 'ORDER', { get: function () { return on() ? ['nytree', 'nysnowman', 'nytree', 'nygifts', 'nytree', 'nysnowman', 'nygifts'].concat(ORD) : ORD; } });
   }
 
-  window.zhFest = { on: on, hat: hat, scene: scene, FLY: FLY, say: say, path: PATH, winterPath: winterPath, snow: function (n, h) { return flakes(n, h); } };
+  window.zhFest = { on: on, scene: scene, FLY: FLY, say: say, path: PATH, winterPath: winterPath, snow: function (n, h) { return flakes(n, h); } };
 
   /* ---------- falling snow: tiny elements, moved only by transforms ---------- */
   function flakes(n, h) {
@@ -196,7 +177,6 @@
   css.textContent =
     R + '{--nyfl:#fff;--nyfs:0 0 3px 1px rgba(110,145,190,.55);--nyfx:' + crystal('#8fb0d6') + ';--nyfo:.9}' +
     '@media (prefers-color-scheme:dark){' + R + ':not([data-theme="light"]){' + darkV + '}}' + R + '[data-theme="dark"]{' + darkV + '}' +
-    R + ' svg.pd{overflow:visible}' +
     /* lights blink in steps: a repaint now and then, not on every frame. Only in the panda's world: on Home and the paths a blinking
        group would split the tall page into extra graphics layers */
     '.pzstage .nytw{animation:nytw 3s steps(1) infinite}.pzstage .nytw.b{animation-delay:-1s}.pzstage .nytw.c{animation-delay:-2s}@keyframes nytw{0%{opacity:1}66%{opacity:.35}}' +
@@ -223,7 +203,6 @@
     '.nycard>svg{position:absolute;inset:0;width:100%;height:100%}.nycard .t{position:relative;padding:14px 18px;max-width:66%;text-shadow:0 1px 6px rgba(10,18,45,.65)}' +
     '.nycard .k{font-size:13.5px;font-weight:700;color:#ffe3a0}.nycard .z{font-family:"Noto Serif SC","Songti SC",serif;font-weight:700;font-size:31px;line-height:1.2;letter-spacing:.04em;white-space:nowrap}.nycard .p{font-size:13px;opacity:.92}' +
     '.nycard .c{display:inline-block;margin-top:8px;padding:3px 11px;border-radius:999px;background:rgba(22,34,72,.72);font-size:12.5px;font-weight:700;text-shadow:none}' +
-    R + ' .pzcl .pv{padding-top:14px}' +
     R + ' .cppath,' + R + ' .lnpath{background:#e2ecf7;border-color:#b5c9dd}' +
     '@media (prefers-reduced-motion:reduce){#nySnow,.nysnow{display:none!important}.pzstage .nytw,.nygar i,.nyfly{animation:none!important;opacity:1}}';
   document.head.appendChild(css);

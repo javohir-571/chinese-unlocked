@@ -76,6 +76,7 @@
     straw: { p: 150, g: 'wear', slot: 'hat', n: ['Bamboo hat', 'Бамбуковая шляпа'] },
     lion: { p: 300, g: 'wear', slot: 'hat', n: ['Lion dance hat', 'Шапка танца льва'] },
     crown: { p: 500, g: 'wear', slot: 'hat', n: ['Golden crown', 'Золотая корона'] },
+    santa: { p: 70, g: 'wear', slot: 'hat', n: ['Santa hat', 'Шапка Санты'] },
     doppi: { p: 150, g: 'wear', slot: 'hat', n: ['Uzbek doppi', 'Узбекская доппи'] },
     glasses: { p: 120, g: 'wear', slot: 'eyes', n: ['Round glasses', 'Круглые очки'] },
     shades: { p: 180, g: 'wear', slot: 'eyes', n: ['Sunglasses', 'Солнечные очки'] },
@@ -315,7 +316,7 @@
   var el = mk('div'); el.hidden = true; document.getElementById('page').appendChild(el);
   function preview(id) {
     var it = ITEMS[id], P = window.zhPanda, box = mk('div', 'pv'); if (!P) return box;
-    if (it.g === 'wear') { var w = {}; w[it.slot] = id; box.innerHTML = P.svg({ mood: 'happy', wear: w, plain: true }); }
+    if (it.g === 'wear') { var w = {}; w[it.slot] = id; box.innerHTML = P.svg({ mood: 'happy', wear: w }); }
     else if (it.g === 'food') box.innerHTML = '<svg viewBox="-24 -24 48 48">' + P.food[id] + '</svg>';
     else if (it.g === 'house' || it.g === 'deco') { box.innerHTML = P.scene({ mood: 'happy', house: it.g === 'house' ? id : '', deco: it.g === 'deco' ? [it.id || id] : [], plain: true }); box.firstChild.style.cssText = 'width:100%;height:auto;border-radius:12px'; }
     else if (id === 'panda') box.innerHTML = P.svg({ mood: 'party' });
@@ -367,7 +368,7 @@
       var s3 = sec(true);
       s3.appendChild(mk('h3', 'shh', t2('sh_panda')));
       s3.appendChild(mk('h4', 'shh4', t2('sh_food'))); s3.appendChild(grid(['bamboo', 'tangerine', 'baozi', 'mooncake']));
-      var hw = mk('h4', 'shh4', t2('sh_wear')); hw.id = 'shWear'; s3.appendChild(hw); s3.appendChild(grid(['scarf', 'bell', 'straw', 'lion', 'crown', 'doppi', 'glasses', 'shades', 'bow', 'flower', 'jacket']));
+      var hw = mk('h4', 'shh4', t2('sh_wear')); hw.id = 'shWear'; s3.appendChild(hw); s3.appendChild(grid(['santa', 'scarf', 'bell', 'straw', 'lion', 'crown', 'doppi', 'glasses', 'shades', 'bow', 'flower', 'jacket']));
       s3.appendChild(mk('h4', 'shh4', t2('sh_house'))); s3.appendChild(grid(['hut', 'tea', 'pagoda', 'palace']));
       s3.appendChild(mk('h4', 'shh4', t2('sh_deco'))); s3.appendChild(grid(['lantern', 'grove', 'kite', 'blossom', 'pond']));
     }
