@@ -388,12 +388,7 @@
 
   function sc() { return stage ? stage.clientWidth / 360 : 1; }
   function base() { return moodNow(); }
-  function bubble(text) {
-    if (!stage) return;
-    if (!bub) { bub = mk('div', 'pdbub'); stage.appendChild(bub); }
-    bub.textContent = ''; bub.appendChild(mk('i', '', text)); bub.hidden = false;
-    clearTimeout(bubT); bubT = setTimeout(function () { if (bub) bub.hidden = true; }, 3800);
-  }
+  function bubble() {}   /* the panda no longer talks (owner's choice) */
   /* which face to draw for the current action */
   function faceMood() {
     var b = base();
@@ -435,8 +430,8 @@
     var b = base(), now = performance.now(), W;
     if (b === 'weak') { start('lie', now); return; }   /* too hungry: lies down and sleeps until fed */
     if (b === 'sleep') W = { nap: 10, sit: 1.5, idle: 1, walk: .6, yawn: 1 };
-    else if (b === 'sad') W = { idle: 3, walk: 2, sit: 4, look: 2, nap: 1, crawl: 1, eat: .6, yawn: .6 };
-    else W = { idle: 2.5, walk: 4, roll: 1.4, crawl: 1, sit: 1.6, eat: 1.4, wave: 1.1, dance: b === 'party' ? 4 : 1.2, hop: 1.4, look: 1.2, chase: fly && !fly.hidden ? 1.6 : 0, nap: .5, stretch: .8 };
+    else if (b === 'sad') W = { idle: 3, walk: 2, sit: 4, look: 2, nap: 1, crawl: 1, yawn: .6 };
+    else W = { idle: 2.5, walk: 4, roll: 1.4, crawl: 1, sit: 1.6, wave: 1.1, dance: b === 'party' ? 4 : 1.2, hop: 1.4, look: 1.2, chase: fly && !fly.hidden ? 1.6 : 0, nap: .5, stretch: .8 };
     var tot = 0, k; for (k in W) tot += W[k];
     var r = Math.random() * tot, st = 'idle'; for (k in W) { r -= W[k]; if (r <= 0) { st = k; break; } }
     start(st, now);
@@ -515,7 +510,6 @@
       A.st = 'feed'; A.food = f ? f.id : 'bamboo'; A.bite = 0; A.done = false; A.until = t + 900; bubble(pick('eat'));
     } else if (A.st === 'feed' && t > A.until) {
       A.bite++; A.until = t + 900;
-      fx('text', mouthX + A.face * 14, mouthY + 30, lang === 'ru' ? 'ням!' : 'nom!');
       for (var i = 0; i < 4; i++) fx('crumb', mouthX + rnd(-8, 8), mouthY, '', CRUMB[A.food] || '#7cc35a');
       if (navigator.vibrate) try { navigator.vibrate(8); } catch (x) {}
       try { window.zhSfx && zhSfx.play('munch'); } catch (x) {}
