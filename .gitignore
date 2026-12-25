@@ -3,6 +3,9 @@ node_modules/
 firestore-debug.log
 firebase-debug.log
 
+# only a link to the separate Instagram folder: never publish it with the app
+/instagram
+
 # notification sender: local secrets and build files
 .dev.vars
 .wrangler/

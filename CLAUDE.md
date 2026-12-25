@@ -6,6 +6,12 @@ The owner is not a developer: explain in plain words, free services only, Englis
 test in a real browser before saying something is done, ask before risky changes (data format, Firestore rules, anything
 that could lose progress). The AI tutor "Lao Shi" stays off.
 
+Since 2026-12-24 all work is ordered through the manager chat in the parent folder `D:\Chinese Unlocked` (its `CLAUDE.md` says who does what).
+**Going live:** a push to `main` publishes the app. Show the owner screenshots first; push only after their yes to that exact version, and only from the manager chat.
+What the owner likes, decided and rejected for the app: `D:\Chinese Unlocked\notes\app-taste.md` (not in this public repository). Read it before changing the app.
+Instagram work (@chinese_unlocked) has its own folder and rules: `D:\Chinese Unlocked\Instagram`.
+`instagram/` here is only a link (junction) to that folder: never commit it, and never delete it recursively (that would delete the real files).
+
 ## Build: never edit index.html by hand
 `index.html` is built from the files in `src/` (order in `src/parts.txt`):
 
