@@ -1168,7 +1168,10 @@ body::after,#scene{display:none!important;animation:none!important}
   var PASSED = {};
   try { PASSED = JSON.parse(localStorage.getItem('zh-passed')) || {}; } catch (e) {}
   function lvCount(n) { return (learned[n] || []).length; }
-  function pct(n) {
+  /* the level percentage on screen: one calculation, in features/levelprog.js (which repaints once it has loaded) */
+  function pct(n) { return window.zhLevelStats ? zhLevelStats(n).all : PASSED[n] ? 100 : 0; }
+  /* the earlier rule, never shown: only so that a final exam it had opened stays open */
+  function oldPct(n) {
     if (PASSED[n]) return 100;
     var v = lvCount(n) / (LVW[n] ? LVW[n].length : TOTALS[n - 1]);
     if (TOPS[n]) v = v * 0.5 + testAvg(n) * 0.5;
@@ -7267,7 +7270,7 @@ function introQuiz() {
 
   /* ===== v3: exams, lesson links, stroke fix ===== */
 S2('locked', 'Locked: pass the previous level’s final exam (80%+) first.', 'Закрыто: сначала сдайте итоговый экзамен предыдущего уровня на 80%+.');
-S2('exam', 'Final exam', 'Итоговый экзамен'); S2('exLock', '🔒 Unlocks at 80% level progress (now {n}%)', '🔒 Откроется при 80% прогресса уровня (сейчас {n}%)');
+S2('exam', 'Final exam', 'Итоговый экзамен'); S2('exLock', '🔒 Unlocks at %need%% level progress (now %now%%)', '🔒 Откроется при %need%% прогресса уровня (сейчас %now%%)');
 S2('exBest', 'Best: {n}%', 'Лучший: {n}%'); S2('exPass', 'Score 80%+ to unlock the next level', 'Наберите 80%+, чтобы открыть следующий уровень');
 S2('revQ', 'Which character matches this meaning?', 'Какой иероглиф подходит к этому значению?'); S2('pyQ', 'Choose the correct pinyin', 'Выберите правильный пиньинь');
 S2('typeQ', 'Type the pinyin (tone marks optional)', 'Введите пиньинь (знаки тона необязательны)'); S2('matchQ', 'Match the pairs', 'Соедините пары');
@@ -7533,11 +7536,13 @@ function startExam(n) {
   next();
 }
 
+function examOpen(n) { return isAdm() || !!PASSED[n] || (PROG.exam || {})[n] != null || (!!window.zhLevelStats && pct(n) >= zhLevelStats(n).need) || oldPct(n) >= 80; }
+function examLockText(n) { return t2('exLock').replace('%need%', window.zhLevelStats ? zhLevelStats(n).need : 80).replace('%now%', pct(n)); }
 var _rh = renderHub;
 renderHub = function () {
   _rh(); var n = curLv; if (!TOPS[n]) return;
-  var open = isAdm() || pct(n) >= 80, b = mk('button', 'item' + (open ? '' : ' locked')), z = mk('span', 'zh', '考试'), box = mk('span'), best = (PROG.exam || {})[n]; z.lang = 'zh';
-  box.append(mk('span', 'name', t2('exam')), mk('span', 'desc', open ? (best != null ? tr('v2_exBest', Math.round(best * 100)) + ' · ' : '') + t2('exPass') : tr('v2_exLock', pct(n))));
+  var open = examOpen(n), b = mk('button', 'item' + (open ? '' : ' locked')), z = mk('span', 'zh', '考试'), box = mk('span'), best = (PROG.exam || {})[n]; z.lang = 'zh';
+  box.append(mk('span', 'name', t2('exam')), mk('span', 'desc', open ? (best != null ? tr('v2_exBest', Math.round(best * 100)) + ' · ' : '') + t2('exPass') : examLockText(n)));
   b.append(z, box); b.addEventListener('click', function () { show('exam:' + n); }); hub.appendChild(b);
 };
 var _show2 = show;
@@ -7545,7 +7550,7 @@ show = function (v) {
   var me = /^exam:(\d)$/.exec(v || '');
   if (me) {
     var n = +me[1]; if (!TOPS[n]) return;
-    if (!(isAdm() || pct(n) >= 80)) { say2(tr('v2_exLock', pct(n))); return; }
+    if (!examOpen(n)) { say2(examLockText(n)); return; }
     curLv = n; TOPICS = TOPS[n];
   }
   _show2(v);
@@ -14436,9 +14441,13 @@ window.zhDialogues = {
     var parts = [o.l.p, o.w.p, o.e.p], wts = [5, 2, 2];   /* lessons count most */
     if (G.length) { parts.push(o.g.p); wts.push(2); }
     var s = 0, ws = 0; parts.forEach(function (v, i) { s += v * wts[i]; ws += wts[i]; });
-    o.all = Math.round(s / ws);
+    o.all = (typeof PASSED === 'object' && PASSED[n]) ? 100 : Math.round(s / ws);   /* a level below the chosen start is complete */
+    o.need = Math.round(80 * (ws - 2) / ws);   /* the exam opens at 80% of everything except the exam itself (weight 2), in the same numbers as o.all */
     return o;
   }
+  /* THE level percentage: the levels list (pct in 02-core-ui.js), this card and the exam lock all use it. Never work it out anywhere else. */
+  window.zhLevelStats = stats;
+  try { paintLevels(); } catch (e) {}
   function bar(p, cls) { var b = mk('span', cls || 'lpbar'), i = mk('i'); i.style.width = p + '%'; b.appendChild(i); return b; }
 
   function paint() {

@@ -265,7 +265,7 @@ function introQuiz() {
 
   /* ===== v3: exams, lesson links, stroke fix ===== */
 S2('locked', 'Locked: pass the previous level’s final exam (80%+) first.', 'Закрыто: сначала сдайте итоговый экзамен предыдущего уровня на 80%+.');
-S2('exam', 'Final exam', 'Итоговый экзамен'); S2('exLock', '🔒 Unlocks at 80% level progress (now {n}%)', '🔒 Откроется при 80% прогресса уровня (сейчас {n}%)');
+S2('exam', 'Final exam', 'Итоговый экзамен'); S2('exLock', '🔒 Unlocks at %need%% level progress (now %now%%)', '🔒 Откроется при %need%% прогресса уровня (сейчас %now%%)');
 S2('exBest', 'Best: {n}%', 'Лучший: {n}%'); S2('exPass', 'Score 80%+ to unlock the next level', 'Наберите 80%+, чтобы открыть следующий уровень');
 S2('revQ', 'Which character matches this meaning?', 'Какой иероглиф подходит к этому значению?'); S2('pyQ', 'Choose the correct pinyin', 'Выберите правильный пиньинь');
 S2('typeQ', 'Type the pinyin (tone marks optional)', 'Введите пиньинь (знаки тона необязательны)'); S2('matchQ', 'Match the pairs', 'Соедините пары');

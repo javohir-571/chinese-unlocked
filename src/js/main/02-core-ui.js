@@ -166,7 +166,10 @@
   var PASSED = {};
   try { PASSED = JSON.parse(localStorage.getItem('zh-passed')) || {}; } catch (e) {}
   function lvCount(n) { return (learned[n] || []).length; }
-  function pct(n) {
+  /* the level percentage on screen: one calculation, in features/levelprog.js (which repaints once it has loaded) */
+  function pct(n) { return window.zhLevelStats ? zhLevelStats(n).all : PASSED[n] ? 100 : 0; }
+  /* the earlier rule, never shown: only so that a final exam it had opened stays open */
+  function oldPct(n) {
     if (PASSED[n]) return 100;
     var v = lvCount(n) / (LVW[n] ? LVW[n].length : TOTALS[n - 1]);
     if (TOPS[n]) v = v * 0.5 + testAvg(n) * 0.5;

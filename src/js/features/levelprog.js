@@ -48,9 +48,13 @@
     var parts = [o.l.p, o.w.p, o.e.p], wts = [5, 2, 2];   /* lessons count most */
     if (G.length) { parts.push(o.g.p); wts.push(2); }
     var s = 0, ws = 0; parts.forEach(function (v, i) { s += v * wts[i]; ws += wts[i]; });
-    o.all = Math.round(s / ws);
+    o.all = (typeof PASSED === 'object' && PASSED[n]) ? 100 : Math.round(s / ws);   /* a level below the chosen start is complete */
+    o.need = Math.round(80 * (ws - 2) / ws);   /* the exam opens at 80% of everything except the exam itself (weight 2), in the same numbers as o.all */
     return o;
   }
+  /* THE level percentage: the levels list (pct in 02-core-ui.js), this card and the exam lock all use it. Never work it out anywhere else. */
+  window.zhLevelStats = stats;
+  try { paintLevels(); } catch (e) {}
   function bar(p, cls) { var b = mk('span', cls || 'lpbar'), i = mk('i'); i.style.width = p + '%'; b.appendChild(i); return b; }
 
   function paint() {

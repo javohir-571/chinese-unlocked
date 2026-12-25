@@ -149,11 +149,13 @@ function startExam(n) {
   next();
 }
 
+function examOpen(n) { return isAdm() || !!PASSED[n] || (PROG.exam || {})[n] != null || (!!window.zhLevelStats && pct(n) >= zhLevelStats(n).need) || oldPct(n) >= 80; }
+function examLockText(n) { return t2('exLock').replace('%need%', window.zhLevelStats ? zhLevelStats(n).need : 80).replace('%now%', pct(n)); }
 var _rh = renderHub;
 renderHub = function () {
   _rh(); var n = curLv; if (!TOPS[n]) return;
-  var open = isAdm() || pct(n) >= 80, b = mk('button', 'item' + (open ? '' : ' locked')), z = mk('span', 'zh', '考试'), box = mk('span'), best = (PROG.exam || {})[n]; z.lang = 'zh';
-  box.append(mk('span', 'name', t2('exam')), mk('span', 'desc', open ? (best != null ? tr('v2_exBest', Math.round(best * 100)) + ' · ' : '') + t2('exPass') : tr('v2_exLock', pct(n))));
+  var open = examOpen(n), b = mk('button', 'item' + (open ? '' : ' locked')), z = mk('span', 'zh', '考试'), box = mk('span'), best = (PROG.exam || {})[n]; z.lang = 'zh';
+  box.append(mk('span', 'name', t2('exam')), mk('span', 'desc', open ? (best != null ? tr('v2_exBest', Math.round(best * 100)) + ' · ' : '') + t2('exPass') : examLockText(n)));
   b.append(z, box); b.addEventListener('click', function () { show('exam:' + n); }); hub.appendChild(b);
 };
 var _show2 = show;
@@ -161,7 +163,7 @@ show = function (v) {
   var me = /^exam:(\d)$/.exec(v || '');
   if (me) {
     var n = +me[1]; if (!TOPS[n]) return;
-    if (!(isAdm() || pct(n) >= 80)) { say2(tr('v2_exLock', pct(n))); return; }
+    if (!examOpen(n)) { say2(examLockText(n)); return; }
     curLv = n; TOPICS = TOPS[n];
   }
   _show2(v);
