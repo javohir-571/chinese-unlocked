@@ -42,11 +42,11 @@
 
   var ZH = /[㐀-鿿]/;
   function chars(text) { var s = {}, o = []; String(text).split('').forEach(function (c) { if (ZH.test(c) && !s[c]) { s[c] = 1; o.push(c); } }); return o; }
-  /* characters from words the learner has met (lessons started, words marked learned) */
+  /* characters from words the learner has learned (finished bites, ticked words), in the order of the lessons */
   function myChars() {
-    var all = [];
+    var all = [], L = zhLearned().w;
     for (var n = 1; n <= 6; n++) {
-      (TOPS[n] || []).forEach(function (T, i) { var k = n > 1 ? n + ':' + i : i; if (PROG[k] && typeof T[5] === 'string') all.push(T[5]); });
+      (TOPS[n] || []).forEach(function (T) { if (typeof T[5] === 'string') T[5].split(' ').forEach(function (w) { if (L[w]) all.push(w); }); });
       ((typeof learned !== 'undefined' && learned[n]) || []).forEach(function (w) { all.push(w); });
     }
     return chars(all.join(''));

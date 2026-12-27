@@ -34,14 +34,17 @@
   }
   window.__zhCelebrate = function (list) {
     if (!list || !list.length) return;
-    queue.push({ a: list[0], more: list.length - 1 });
+    queue = queue.concat(list);
     tryShow();
   };
+  /* several at once = one window: the highest of its kind (level certificates first), the others as "+N more" */
+  function best(list) { return list.filter(function (a) { return a.grp === (list.some(function (x) { return x.lv; }) ? 'lv' : list[0].grp); }).pop(); }
   function tryShow() {
     if (showing || !queue.length) return;
     if (busy()) { setTimeout(tryShow, 2500); return; }
-    var it = queue.shift(), Z = window.__zh || {};
+    var Z = window.__zh || {}, it;
     if (!Z.openCert) return;
+    it = { a: best(queue), more: queue.length - 1 }; queue = [];
     showing = true;
     Z.openCert(it.a);
     var m = document.getElementById('certModal'), body = document.getElementById('certBody');

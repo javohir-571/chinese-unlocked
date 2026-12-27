@@ -101,7 +101,7 @@ function uniqW(ws) { var seen = {}; return ws.filter(function (w) { var k = gl(w
 
 /* ---- lesson list: translated name + icon + progress ---- */
 var EMO = [[/greet|polite/i, '👋'], [/number|count|measure/i, '🔢'], [/introduc|name|yourself/i, '🙋'], [/family|people|friend/i, '👨‍👩‍👧'], [/time|date|day|calendar/i, '🕒'], [/food|eat|drink|restaurant|meal/i, '🍜'], [/place|direction|where|location|position/i, '📍'], [/verb|action|do\b/i, '🏃'], [/question|ask|how/i, '❓'], [/descri|adjective|weather|opposite/i, '🌤️'], [/shop|money|buy|price/i, '🛍️'], [/travel|transport|trip/i, '🚆'], [/health|body|doctor|hospital/i, '🩺'], [/work|job|office|business/i, '💼'], [/school|study|learn|educat/i, '📚'], [/home|house|room/i, '🏠'], [/hobby|sport|music|free/i, '🎵'], [/feel|emotion|mood/i, '😊'], [/nature|animal|plant/i, '🌳']];
-function topicIcon(T, i) { for (var k = 0; k < EMO.length; k++) if (EMO[k][0].test(T[1])) return EMO[k][1]; return ['✨', '📖', '🧩', '💬', '🌟'][i % 5]; }
+function topicIcon(T, i) { if (T.rev) return '🔁'; for (var k = 0; k < EMO.length; k++) if (EMO[k][0].test(T[1])) return EMO[k][1]; return ['✨', '📖', '🧩', '💬', '🌟'][i % 5]; }
 function lessonPct(i) { var p = PROG[tbk(i)]; return p && p.t ? Math.min(100, Math.round(p.d / p.t * 100)) : 0; }
 function renderLessons() {
   lessonsEl.textContent = '';

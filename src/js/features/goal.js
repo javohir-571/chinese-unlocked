@@ -80,12 +80,12 @@
     var G = load(), k = today();
     if (G.g && G.g.d === k && SIZE[G.g.k]) return G.g;
     var day = Math.floor(new Date(k + 'T12:00:00').getTime() / 864e5), type = TYPES[(day * 2) % TYPES.length], zi = SZ.indexOf(G.z);
-    var n = SIZE[type][zi];
+    var n = SIZE[type][zi], ready = !!window.zhLearned;   /* false while the page is still loading: the review words are not known yet */
     if (type === 'rev' && (window.zhReviewCount ? zhReviewCount() : 0) < n) type = 'bite';   /* not enough words due today */
     if (type === 'bite' && !lessonsLeft()) type = 'prac';
     G.g = { d: k, k: type, n: SIZE[type][zi] };
     Object.keys(G.c).forEach(function (d) { if (d < dk(new Date(Date.now() - 3 * 864e5))) delete G.c[d]; });   /* keep only recent counts */
-    save(G); return G.g;
+    if (ready) save(G); return G.g;
   }
   function count(type) { var c = load().c[today()] || {}; return +c[type] || 0; }
   function have(g) {
@@ -173,7 +173,7 @@
 
   /* place the card on the home screen, under the word of the day */
   function place() { var m = document.getElementById('menu'), w = m && m.querySelector('.wotd'); if (!m) return; if (w) w.parentNode.insertBefore(card, w.nextSibling); else m.insertBefore(card, m.firstChild); }
-  place(); paint();
+  place(); if (window.zhLearned) paint(); else setTimeout(paint, 0);
   var _al = applyLang; applyLang = function () { _al.apply(this, arguments); paint(); };
   var _showDg = show;
   show = function (v) { _showDg(v); if (!v) { if (!card.parentNode) place(); paint(); } };

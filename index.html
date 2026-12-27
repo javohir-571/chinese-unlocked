@@ -1401,7 +1401,8 @@ function zhPut(k, o) { return zhStore.put(k, o); }
   });
   back.addEventListener('click', function () {
     var tv = (current || '').split(':')[0];
-    show(tv === 'hz' ? hzFrom : tv === 'test' ? 'topic:' + current.split(':')[1] : tv === 'cards' ? 'vocab' : tv === 'topic' ? 'lessons' : (tv === 'lessons' || tv === 'vocab') ? 'hsk' + curLv : tv.indexOf('hsk') === 0 ? 'levels' : null);
+    if (tv === 'hz') { hzBack(); return; }
+    show(tv === 'test' ? 'topic:' + current.split(':')[1] : tv === 'cards' ? 'vocab' : tv === 'topic' ? 'lessons' : (tv === 'lessons' || tv === 'vocab') ? 'hsk' + curLv : tv.indexOf('hsk') === 0 ? 'levels' : null);
   });
 
   var TOPS = {}, LVW = {}, curLv = 1;
@@ -1901,8 +1902,20 @@ function zhPut(k, o) { return zhStore.put(k, o); }
     pictophonetic: ['Pictophonetic: one part hints at the meaning, another at the sound.', 'Фоно-семантический знак: одна часть подсказывает смысл, другая — звучание.']
   };
   var IDCS = '⿰⿱⿲⿳⿴⿵⿶⿷⿸⿹⿺⿻？';
-  var hzFrom = 'vocab', wid = 0;
-  function openHz(w) { hzFrom = current === 'search' ? 'search' : current === 'cards' ? 'cards' : (current || '').indexOf('topic:') === 0 ? current : (!current || current === 'menu') ? null : 'vocab'; show('hz:' + w); }
+  /* the page a word was opened from (also word -> part of a character -> ...): Back returns there, to the same place on it */
+  var hzTrail = [], hzReturn = false, wid = 0;
+  function openHz(w) {
+    var from = !current || current === 'menu' ? null : current;
+    if (!from || from.indexOf('hz:') !== 0) hzTrail = [];
+    if (from !== 'hz:' + w) hzTrail.push([from, window.scrollY]);
+    show('hz:' + w);
+  }
+  function hzBack() {
+    var f = hzTrail.pop() || [null, 0];
+    hzReturn = true;   /* pages that would start from the beginning (review.js) can go on where they were */
+    try { show(f[0]); } finally { hzReturn = false; }
+    if (f[1]) setTimeout(function () { if ((current || null) === f[0]) window.scrollTo(0, f[1]); }, 0);
+  }
   function nz(s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/v/g, 'u').replace(/[^a-z0-9]/g, ''); }
   function tn(s) { var n = s.normalize('NFD'); return /\u0304/.test(n) ? 1 : /\u0301/.test(n) ? 2 : /\u030c/.test(n) ? 3 : /\u0300/.test(n) ? 4 : 5; }
   function oi(c) { var i = ORDER.indexOf(c); return i < 0 ? 999 : i; }
@@ -2115,7 +2128,7 @@ function zhPut(k, o) { return zhStore.put(k, o); }
       var z = document.createElement('b'); z.lang = 'zh'; z.textContent = t.w; b.appendChild(z);
       if (t.py) { var p = document.createElement('i'); p.textContent = t.py; b.appendChild(p); }
       if (m) { var s = document.createElement('span'); s.textContent = m.length > 60 ? m.slice(0, 58) + '…' : m; b.appendChild(s); }
-      if (t.known) b.addEventListener('click', function () { openHz(t.w); hzFrom = 'translator'; });
+      if (t.known) b.addEventListener('click', function () { openHz(t.w); });
       box.appendChild(b);
     });
     trBrk.append(h, box);
@@ -7461,7 +7474,7 @@ function uniqW(ws) { var seen = {}; return ws.filter(function (w) { var k = gl(w
 
 /* ---- lesson list: translated name + icon + progress ---- */
 var EMO = [[/greet|polite/i, '👋'], [/number|count|measure/i, '🔢'], [/introduc|name|yourself/i, '🙋'], [/family|people|friend/i, '👨‍👩‍👧'], [/time|date|day|calendar/i, '🕒'], [/food|eat|drink|restaurant|meal/i, '🍜'], [/place|direction|where|location|position/i, '📍'], [/verb|action|do\b/i, '🏃'], [/question|ask|how/i, '❓'], [/descri|adjective|weather|opposite/i, '🌤️'], [/shop|money|buy|price/i, '🛍️'], [/travel|transport|trip/i, '🚆'], [/health|body|doctor|hospital/i, '🩺'], [/work|job|office|business/i, '💼'], [/school|study|learn|educat/i, '📚'], [/home|house|room/i, '🏠'], [/hobby|sport|music|free/i, '🎵'], [/feel|emotion|mood/i, '😊'], [/nature|animal|plant/i, '🌳']];
-function topicIcon(T, i) { for (var k = 0; k < EMO.length; k++) if (EMO[k][0].test(T[1])) return EMO[k][1]; return ['✨', '📖', '🧩', '💬', '🌟'][i % 5]; }
+function topicIcon(T, i) { if (T.rev) return '🔁'; for (var k = 0; k < EMO.length; k++) if (EMO[k][0].test(T[1])) return EMO[k][1]; return ['✨', '📖', '🧩', '💬', '🌟'][i % 5]; }
 function lessonPct(i) { var p = PROG[tbk(i)]; return p && p.t ? Math.min(100, Math.round(p.d / p.t * 100)) : 0; }
 function renderLessons() {
   lessonsEl.textContent = '';
@@ -9866,7 +9879,7 @@ function paintTopTheme() {
     if (k === 'days') { return Object.keys(d).filter(function (x) { return d[x].a > 0; }).length; }
     if (k === 'maxday') { var m = 0; Object.keys(d).forEach(function (x) { m = Math.max(m, d[x].s || 0); }); return m; }
     if (k === 'streak') return window.__zh ? window.__zh.bestStreak() : 0;
-    if (k === 'words') { var w = 0; Object.keys(learned).forEach(function (x) { w += (learned[x] || []).length; }); return w; }
+    if (k === 'words') return window.zhLearned ? zhLearned().total : 0;   /* ticked + finished bites: the same number as on the level pages */
     if (k === 'pc') return AS.pc || 0;
     if (k === 'run') return AS.run || 0;
     if (k === 'flawless') { var f = 0; Object.keys(TB || {}).forEach(function (x) { if (TB[x] >= 0.999) f++; }); return f; }
@@ -9888,7 +9901,7 @@ function paintTopTheme() {
   });
   add('marathon', 'sp', '🏃', 'Marathon Day', 'Марафонец', 'Study for 3 hours in a single day.', 'Занимайтесь 3 часа за один день.', 'maxday', hrs(3), 'h');
   [[100, 'Word Collector', 'Коллекционер слов'], [300, 'Growing Vocabulary', 'Растущий словарь'], [600, 'Word Builder', 'Строитель слов'], [1000, 'Thousand Words', 'Тысяча слов'], [2000, 'Walking Dictionary', 'Ходячий словарь'], [3500, 'Lexicon Master', 'Мастер лексики'], [5000, 'Living Dictionary', 'Живой словарь']].forEach(function (x) {
-    add('wd' + x[0], 'wd', '📚', x[1], x[2], 'Mark ' + x[0] + ' words as learned.', 'Отметьте ' + x[0] + ' слов как выученные.', 'words', x[0]);
+    add('wd' + x[0], 'wd', '📚', x[1], x[2], 'Learn ' + x[0] + ' words.', 'Выучите ' + x[0] + ' слов.', 'words', x[0]);
   });
   [[300, 'Sharp Mind', 'Острый ум'], [1000, 'Practice Pays Off', 'Практика приносит плоды'], [3000, 'Drill Sergeant', 'Мастер повторения'], [10000, 'Practice Legend', 'Легенда практики']].forEach(function (x) {
     add('pc' + x[0], 'pr', '🎯', x[1], x[2], 'Give ' + x[0] + ' correct answers in Practice.', 'Дайте ' + x[0] + ' правильных ответов в Практике.', 'pc', x[0]);
@@ -9903,8 +9916,11 @@ function paintTopTheme() {
   DEFS.forEach(function (a) { a.cur = function () { return a.val ? a.val() : metric(a.m); }; });
   var GROUPS = ['lv', 'st', 'tm', 'wd', 'pr', 'sp'];
   function gotCount() { var n = 0; DEFS.forEach(function (a) { if (AS.got[a.id]) n++; }); return n; }
+  var T0 = Date.now();
   function checkAch() {
     var p = loadProfile(); if (!p || !p.name) return;
+    /* signed in: wait a moment for the online copy, so what was already earned on another device is not celebrated again here */
+    if (Date.now() - T0 < 15000 && zhStore.owner() && navigator.onLine && !(window.__zhCloud && __zhCloud.ready())) return;
     var fresh = [];
     DEFS.forEach(function (a) { if (!AS.got[a.id] && a.cur() >= a.target) { AS.got[a.id] = Date.now(); fresh.push(a); } });
     if (!fresh.length) return;
@@ -10150,7 +10166,7 @@ applyLang();
           if (tb[key] != null) { td++; ts += tb[key]; }
         });
         var ex = (PROG.exam || {})[n];
-        o.L[n] = { lt: Ts.length, ld: done, lp: Ts.length ? Math.round(sum / Ts.length) : 0, td: td, ta: td ? Math.round(100 * ts / td) : -1, w: ((learned[n] || []).length) || 0, ex: ex != null ? Math.round(ex * 100) : -1 };
+        o.L[n] = { lt: Ts.length, ld: done, lp: Ts.length ? Math.round(sum / Ts.length) : 0, td: td, ta: td ? Math.round(100 * ts / td) : -1, w: window.zhLearned ? zhLearned().n[n] : 0, ex: ex != null ? Math.round(ex * 100) : -1 };
         o.ld += done; o.lt += Ts.length; sumAll += sum; cntAll += Ts.length;
       }
       o.lp = cntAll ? Math.round(sumAll / cntAll) : 0;
@@ -10261,7 +10277,8 @@ applyLang();
 </script>
 <script id="features">
 /* ===== Smart review (spaced repetition) =====
-   Every word the learner has met (words in lessons they started + words they marked as learned) becomes a card.
+   Every word the learner has learned (zhLearned in levelprog.js: words of finished lesson bites + words they ticked) becomes a card.
+   A word of a lesson that was only opened does not; cards the learner has already answered stay, whatever they came from.
    Each card comes back after a growing number of days: forgotten words come back soon, well-known words rarely.
    Stored in localStorage 'zh-srs' (synced to the cloud for signed-in users):
      { "<word>": { d: due time (ms), i: interval (days), e: ease (x100), r: correct in a row, l: times forgotten, t: time of the last answer }, "~n": { "<day>": new cards started that day } } */
@@ -10308,12 +10325,17 @@ applyLang();
   function today0() { var d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); }
   function dayKey() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 
-  /* every word the learner has met */
+  /* the words of the deck, in the order of the lessons */
   function metWords() {
-    var seen = {}, out = [];
+    if (!window.zhLearned) return [];   /* the page is still loading; levelprog.js paints the badge again */
+    var seen = {}, out = [], L = zhLearned().w, S = load();
     function add(w) { if (w && WORDS[w] && !seen[w]) { seen[w] = 1; out.push(w); } }
     for (var n = 1; n <= 6; n++) {
-      (TOPS[n] || []).forEach(function (T, i) { var k = n > 1 ? n + ':' + i : i; if (PROG[k] && typeof T[5] === 'string') T[5].split(' ').forEach(add); });
+      (TOPS[n] || []).forEach(function (T, i) {
+        var open = !!PROG[n > 1 ? n + ':' + i : i]; if (typeof T[5] !== 'string') return;
+        /* earlier versions put the words of every opened lesson here: those already answered (r right, l forgotten) stay */
+        T[5].split(' ').forEach(function (w) { if (L[w] || (open && S[w] && (S[w].r || S[w].l))) add(w); });
+      });
       ((typeof learned !== 'undefined' && learned[n]) || []).forEach(add);
     }
     return out;
@@ -10341,7 +10363,7 @@ applyLang();
 
   /* ---- screen ---- */
   var el = mk('div'); el.hidden = true; document.getElementById('page').appendChild(el);
-  var Q = [], done = 0, again = {};
+  var Q = [], done = 0, again = {}, cardLang = '';
   function meaning(w) { return (lang === 'ru' && RU[w]) || WORDS[w][2] || ''; }
   function home() {
     el.textContent = '';
@@ -10363,7 +10385,7 @@ applyLang();
   function card() {
     el.textContent = ''; window.scrollTo(0, 0);
     if (!Q.length) { finish(); return; }
-    var w = Q[0], S = load(), c0 = S[w];
+    var w = Q[0], S = load(), c0 = S[w]; cardLang = lang;
     var top = mk('div', 'rvtop'); top.append(mk('span', '', f(t2('rv_left'), { n: Q.length })), mk('span', '', 'HSK ' + lvOf(w)));
     var box = mk('div', 'rvcard'), z = mk('div', 'rvz', w); z.lang = 'zh';
     box.append(mk('p', 'rvq', t2('rv_q')), z);
@@ -10417,7 +10439,9 @@ applyLang();
   show = function (v) {
     var on = v === 'review';
     _showRv(v); el.hidden = !on;
-    if (on) { document.getElementById('title').textContent = t2('rv_ttl'); back.textContent = lang === 'ru' ? 'Назад' : 'Back'; home(); }
+    if (on) { document.getElementById('title').textContent = t2('rv_ttl'); back.textContent = lang === 'ru' ? 'Назад' : 'Back';
+      /* back from a word's page: the same card, answer still open */
+      if (!hzReturn || !el.querySelector('.rvcard')) home(); else if (cardLang !== lang) card(); }
     if (!v) paintBadge();
   };
   document.addEventListener('click', function (e) {
@@ -10469,11 +10493,11 @@ applyLang();
 
   var ZH = /[㐀-鿿]/;
   function chars(text) { var s = {}, o = []; String(text).split('').forEach(function (c) { if (ZH.test(c) && !s[c]) { s[c] = 1; o.push(c); } }); return o; }
-  /* characters from words the learner has met (lessons started, words marked learned) */
+  /* characters from words the learner has learned (finished bites, ticked words), in the order of the lessons */
   function myChars() {
-    var all = [];
+    var all = [], L = zhLearned().w;
     for (var n = 1; n <= 6; n++) {
-      (TOPS[n] || []).forEach(function (T, i) { var k = n > 1 ? n + ':' + i : i; if (PROG[k] && typeof T[5] === 'string') all.push(T[5]); });
+      (TOPS[n] || []).forEach(function (T) { if (typeof T[5] === 'string') T[5].split(' ').forEach(function (w) { if (L[w]) all.push(w); }); });
       ((typeof learned !== 'undefined' && learned[n]) || []).forEach(function (w) { all.push(w); });
     }
     return chars(all.join(''));
@@ -10877,12 +10901,12 @@ applyLang();
     var G = load(), k = today();
     if (G.g && G.g.d === k && SIZE[G.g.k]) return G.g;
     var day = Math.floor(new Date(k + 'T12:00:00').getTime() / 864e5), type = TYPES[(day * 2) % TYPES.length], zi = SZ.indexOf(G.z);
-    var n = SIZE[type][zi];
+    var n = SIZE[type][zi], ready = !!window.zhLearned;   /* false while the page is still loading: the review words are not known yet */
     if (type === 'rev' && (window.zhReviewCount ? zhReviewCount() : 0) < n) type = 'bite';   /* not enough words due today */
     if (type === 'bite' && !lessonsLeft()) type = 'prac';
     G.g = { d: k, k: type, n: SIZE[type][zi] };
     Object.keys(G.c).forEach(function (d) { if (d < dk(new Date(Date.now() - 3 * 864e5))) delete G.c[d]; });   /* keep only recent counts */
-    save(G); return G.g;
+    if (ready) save(G); return G.g;
   }
   function count(type) { var c = load().c[today()] || {}; return +c[type] || 0; }
   function have(g) {
@@ -10970,7 +10994,7 @@ applyLang();
 
   /* place the card on the home screen, under the word of the day */
   function place() { var m = document.getElementById('menu'), w = m && m.querySelector('.wotd'); if (!m) return; if (w) w.parentNode.insertBefore(card, w.nextSibling); else m.insertBefore(card, m.firstChild); }
-  place(); paint();
+  place(); if (window.zhLearned) paint(); else setTimeout(paint, 0);
   var _al = applyLang; applyLang = function () { _al.apply(this, arguments); paint(); };
   var _showDg = show;
   show = function (v) { _showDg(v); if (!v) { if (!card.parentNode) place(); paint(); } };
@@ -11413,6 +11437,60 @@ window.zhDialogues = {
   document.body.insertAdjacentHTML('afterbegin', DEFS);
   window.zhPathArt = { DEFS: '', ART: ART, ORDER: ORDER, TOP: TOP, background: background };
 })();
+/* ===== Review lessons =====
+   HSK 4 lessons 17 and 32 lost all their words when words moved to HSK 5. Progress is saved by lesson number, so no lesson
+   may be removed or moved: these two are review lessons instead. They repeat words taught in the lessons before them, so no
+   word, word position, level total or saved lesson changes, and a learner who had finished the empty lesson keeps it.
+   12 words = 3 bites (a half-done empty lesson, 1 of 2 steps, never shows less than before). T.rev = no "New word" cards.
+   lessons.js builds the bites from the same data as every lesson: words, explanations and examples (EN here, RU beside it). */
+(function () {
+  function put(n, i, t, words, secs) {
+    var T = TOPS[n][i]; if (!T || (T[5] || '').trim()) return;   /* only ever fill an empty lesson */
+    T[0] = t[0]; T[1] = t[1]; T[2] = t[2]; T[3] = t[3]; T[4] = t[4]; T[5] = words; T.rev = 1;
+    DEEPL[n][i] = secs.map(function (s) { return [s.en[0], s.en[1], s.ex.map(function (e) { return e.slice(0, 3).join('|'); })]; });
+    RULS[n][i] = secs.map(function (s) { return [s.ru[0], s.ru[1], s.ex.map(function (e) { return e[3]; })]; });
+  }
+  put(4, 16, ['复习（一）', 'Review: lessons 1–16', 'Повторение: уроки 1–16', 'Useful words from the lessons before this one.', 'Полезные слова из предыдущих уроков.'],
+    '面试 加班 资料 预习 商量 抱歉 误会 礼貌 羡慕 耐心 优点 放松', [
+    { en: ['Study and work', '预习 is to look at new material before class, and 复习 is to go over it again afterwards. 资料 are materials or information you read or collect: 学习资料 are study materials. 加班 already contains its object (班, a work shift), so no other object follows it: 他经常加班. With an interview, use 参加面试 (to take part in an interview) or 准备面试 (to prepare for one).'],
+      ru: ['Учёба и работа', '预习 – посмотреть новый материал до урока, а 复习 – повторить его после урока. 资料 – материалы или сведения, которые читают или собирают: 学习资料 – учебные материалы. В слове 加班 дополнение уже есть (班, рабочая смена), поэтому другого дополнения после него не бывает: 他经常加班. О собеседовании говорят 参加面试 (участвовать в собеседовании) или 准备面试 (готовиться к нему).'],
+      ex: [['我 在 准备 面试', 'Wǒ zài zhǔnbèi miànshì.', 'I am preparing for an interview.', 'Я готовлюсь к собеседованию.'],
+        ['爸爸 经常 加班', 'Bàba jīngcháng jiābān.', 'Dad often works overtime.', 'Папа часто работает сверхурочно.'],
+        ['请 把 资料 给 我', 'Qǐng bǎ zīliào gěi wǒ.', 'Please give me the materials.', 'Дайте мне, пожалуйста, материалы.'],
+        ['老师 让 我们 预习 课文', 'Lǎoshī ràng wǒmen yùxí kèwén.', 'The teacher asked us to prepare the text before class.', 'Учитель попросил нас подготовить текст заранее.']] },
+    { en: ['Talking with people', '商量 is to talk something over in order to decide together, and the other person comes first with 跟: 跟你商量这件事. 抱歉 is more formal than 对不起, and 很 makes it stronger: 很抱歉. 误会 is both a verb and a noun: 你误会我了 (you misunderstood me), 这是误会 (this is a misunderstanding). A polite person 有礼貌, a rude one 没有礼貌.'],
+      ru: ['Общение с людьми', '商量 – обсудить что-то, чтобы решить вместе, а собеседника ставят впереди с 跟: 跟你商量这件事. 抱歉 звучит официальнее, чем 对不起, а 很 его усиливает: 很抱歉. 误会 бывает и глаголом, и существительным: 你误会我了 (ты меня неправильно понял), 这是误会 (это недоразумение). О вежливом человеке говорят 有礼貌, о невежливом – 没有礼貌.'],
+      ex: [['我 想 跟 你 商量 这 件 事', 'Wǒ xiǎng gēn nǐ shāngliang zhè jiàn shì.', 'I want to talk this matter over with you.', 'Я хочу обсудить с тобой это дело.'],
+        ['很 抱歉 ， 我 来 晚 了', 'Hěn bàoqiàn, wǒ lái wǎn le.', 'I am very sorry, I am late.', 'Прошу прощения, я опоздал.'],
+        ['你 误会 我 了', 'Nǐ wùhuì wǒ le.', 'You misunderstood me.', 'Ты меня неправильно понял.'],
+        ['他 对 客人 很 有 礼貌', 'Tā duì kèrén hěn yǒu lǐmào.', 'He is very polite to guests.', 'Он очень вежлив с гостями.']] },
+    { en: ['Character and feelings', '耐心 and 优点 are things a person has, so they go with 有: 有耐心 (to be patient), 有优点 (to have strong points). The opposite of 优点 is 缺点, a weak point. After 羡慕 comes the person you envy, with no 对 before it: 我羡慕他. 放松 is to relax: 听音乐让我放松 means that music relaxes me.'],
+      ru: ['Характер и чувства', '耐心 и 优点 – то, что у человека есть, поэтому они сочетаются с 有: 有耐心 (быть терпеливым), 有优点 (иметь достоинства). Противоположность 优点 – 缺点, недостаток. После 羡慕 сразу идёт тот, кому завидуют, без 对: 我羡慕他. 放松 – расслабляться: 听音乐让我放松 значит, что музыка меня расслабляет.'],
+      ex: [['大家 都 羡慕 他', 'Dàjiā dōu xiànmù tā.', 'Everyone envies him.', 'Все ему завидуют.'],
+        ['老师 对 我们 很 有 耐心', 'Lǎoshī duì wǒmen hěn yǒu nàixīn.', 'The teacher is very patient with us.', 'Учитель очень терпелив с нами.'],
+        ['每 个 人 都 有 优点', 'Měi gè rén dōu yǒu yōudiǎn.', 'Everyone has strong points.', 'У каждого человека есть достоинства.'],
+        ['听 音乐 让 我 放松', 'Tīng yīnyuè ràng wǒ fàngsōng.', 'Listening to music relaxes me.', 'Музыка помогает мне расслабиться.']] }]);
+  put(4, 31, ['复习（二）', 'Review: lessons 18–31', 'Повторение: уроки 18–31', 'Useful words from the lessons before this one.', 'Полезные слова из предыдущих уроков.'],
+    '零食 垃圾 钥匙 座位 堵车 签证 出差 参观 气候 暖和 植物 体检', [
+    { en: ['At home and in town', '零食 are snacks eaten between meals, such as crisps or sweets. 座位 is a seat: before you sit down, ask 这个座位有人吗. Keys are counted with 把: 一把钥匙. 垃圾 is rubbish, and 垃圾桶 is the bin it goes into.'],
+      ru: ['Дома и в городе', '零食 – перекус между едой, например чипсы или конфеты. 座位 – место, на котором сидят: прежде чем сесть, спросите 这个座位有人吗. Ключи считают словом 把: 一把钥匙. 垃圾 – мусор, а 垃圾桶 – ведро или урна для него.'],
+      ex: [['别 吃 太 多 零食', 'Bié chī tài duō língshí.', 'Don’t eat too many snacks.', 'Не ешь слишком много сладостей и чипсов.'],
+        ['这里 的 垃圾 太 多 了', 'Zhèlǐ de lājī tài duō le.', 'There is too much rubbish here.', 'Здесь слишком много мусора.'],
+        ['我 的 钥匙 在 哪儿', 'Wǒ de yàoshi zài nǎr?', 'Where is my key?', 'Где мой ключ?'],
+        ['这 个 座位 有 人 吗', 'Zhè gè zuòwèi yǒu rén ma?', 'Is this seat taken?', 'Это место занято?']] },
+    { en: ['On the road', '出差 is to travel for work, and the place comes before it with 去: 去北京出差. 参观 is to visit a place and look around it, such as a school or a factory, but for visiting a person use 看: 去看朋友. 堵车 is said when the traffic is jammed: 路上堵车了. 签证 is a visa, and to apply for one is 办签证.'],
+      ru: ['В дороге', '出差 – ехать в командировку, а место ставят впереди с 去: 去北京出差. 参观 – посетить место и осмотреть его, например школу или завод, а о визите к человеку говорят 看: 去看朋友. 堵车 говорят, когда на дороге пробка: 路上堵车了. 签证 – виза, а оформить её – 办签证.'],
+      ex: [['因为 堵车 ， 他 迟到 了', 'Yīnwèi dǔchē, tā chídào le.', 'He was late because of a traffic jam.', 'Он опоздал из-за пробки.'],
+        ['去 中国 需要 签证 吗', 'Qù Zhōngguó xūyào qiānzhèng ma?', 'Do you need a visa to go to China?', 'Для поездки в Китай нужна виза?'],
+        ['爸爸 去 北京 出差 了', 'Bàba qù Běijīng chūchāi le.', 'Dad has gone to Beijing on a business trip.', 'Папа уехал в командировку в Пекин.'],
+        ['我们 参观 了 他 的 学校', 'Wǒmen cānguān le tā de xuéxiào.', 'We visited his school.', 'Мы осмотрели его школу.']] },
+    { en: ['Nature and health', '气候 is the usual climate of a place, while 天气 is the weather today or this week. 暖和 is pleasantly warm and is said about weather, rooms and clothes, while 热 is already hot. 植物 is the general word for plants, from trees to flowers. 体检 is a medical check-up, and to go for one is 去体检.'],
+      ru: ['Природа и здоровье', '气候 – обычный климат какого-то места, а 天气 – погода сегодня или на этой неделе. 暖和 – приятно тёплый, так говорят о погоде, комнате и одежде, а 热 – уже жарко. 植物 – общее слово для растений, от деревьев до цветов. 体检 – медосмотр, а пойти на него – 去体检.'],
+      ex: [['这里 的 气候 很 好', 'Zhèlǐ de qìhòu hěn hǎo.', 'The climate here is very good.', 'Здесь очень хороший климат.'],
+        ['今天 比 昨天 暖和', 'Jīntiān bǐ zuótiān nuǎnhuo.', 'Today is warmer than yesterday.', 'Сегодня теплее, чем вчера.'],
+        ['她 家 有 很 多 植物', 'Tā jiā yǒu hěn duō zhíwù.', 'She has many plants at home.', 'У неё дома много растений.'],
+        ['公司 让 我们 去 体检', 'Gōngsī ràng wǒmen qù tǐjiǎn.', 'The company asked us to go for a medical check-up.', 'Компания отправила нас на медосмотр.']] }]);
+})();
 /* ===== Lessons in "bites" (all levels) =====
    Every lesson is turned into short bites (about 4 new words each, 3-5 minutes) plus a checkpoint test.
    Bites are generated from the lesson's own words, example sentences and explanations (only words the learner
@@ -11456,6 +11534,7 @@ window.zhDialogues = {
   S2('bt_acc', 'Accuracy', 'Точность');
   S2('bt_time', 'Time', 'Время');
   S2('bt_words', 'Words learned', 'Выученные слова');
+  S2('bt_wordsr', 'Words reviewed', 'Повторённые слова');
   S2('bt_stars', 'Stars earned', 'Получено звёзд');
   S2('bt_quit', 'Leave this bite? Your progress in it will be lost.', 'Выйти? Прогресс в этой части будет потерян.');
   S2('bt_tones', 'Tone %n%', 'Тон %n%');
@@ -11554,7 +11633,7 @@ window.zhDialogues = {
       (B[at].dl = B[at].dl || []).push(x); dls.push(x);
     });
     curLv = keep; TOPICS = keepT;
-    return (CACHE[ck] = { n: n, i: i, words: words, bites: B, spare: spare, pool: pool, prior: prior, allEx: exs, dls: dls, dlSkip: dlSkip });
+    return (CACHE[ck] = { n: n, i: i, rev: !!T.rev, words: words, bites: B, spare: spare, pool: pool, prior: prior, allEx: exs, dls: dls, dlSkip: dlSkip });
   }
   /* a dialogue entry from dialogues.js as an exercise: lines [speaker, zh, pinyin, {en, ru}] */
   function talkItem(d) {
@@ -11595,7 +11674,7 @@ window.zhDialogues = {
     var B = P.bites[b], W = B.words, out = [], prev = P.bites.slice(0, b).reduce(function (a, x) { return a.concat(x.words); }, []);
     W.forEach(function (w, j) {
       var seen = prev.concat(W.slice(0, j));
-      out.push({ t: 'new', w: w, hint: breakdown(w) });
+      if (!P.rev) out.push({ t: 'new', w: w, hint: breakdown(w) });   /* a review lesson (reviewlessons.js) has no new words */
       if (j % 2 === 0) out.push({ t: 'listen', a: w, o: [w].concat(others(w, 2, P, seen)) });
       else out.push({ t: 'pick', w: w, o: [w].concat(others(w, 2, P, seen)) });
     });
@@ -11775,7 +11854,7 @@ window.zhDialogues = {
       if (!isCk) {
         var ws = b === 0 && n === 1 && i === 0 ? ['你好', '谢谢', '不客气', '再见'] : P.bites[b].words;
         var ch = mk('div', 'btchips'); ws.forEach(function (w) { var s = mk('span', '', w); s.lang = 'zh'; ch.appendChild(s); });
-        e.append(mk('p', 'qt', t2('bt_words')), ch);
+        e.append(mk('p', 'qt', t2(P.rev ? 'bt_wordsr' : 'bt_words')), ch);
       }
       try { if (window.zhGoalTick) zhGoalTick(); if (window.zhPaintReview) zhPaintReview(); } catch (x) {}
       beep(true); try { window.zhSfx && zhSfx.play('done'); } catch (x) {}
@@ -14161,12 +14240,12 @@ window.zhDialogues = {
   var BACK = null;
   function openWord(w) {
     BACK = { lv: curLv, gs: GS, y: window.scrollY };
-    try { openHz(w); hzFrom = 'gram'; } catch (e) { BACK = null; }
+    try { openHz(w); } catch (e) { BACK = null; }
   }
   var _showG = show;
   show = function (v) {
     var b = v === 'gram' && BACK && BACK.lv === curLv ? BACK : null;
-    if (v !== 'gram' && !(typeof v === 'string' && v.indexOf('hz:') === 0)) BACK = null;
+    if (v !== 'gram' && !/^(hz:|writing:=)/.test(v || '')) BACK = null;   /* a word page, and writing that word from there */
     _showG(v);
     if (b) { BACK = null; GS = b.gs; renderGram(); setTimeout(function () { window.scrollTo(0, b.y); }, 0); }
   };
@@ -14789,20 +14868,34 @@ window.zhDialogues = {
     '@media (max-width:420px){.lpcard .parts{grid-template-columns:repeat(2,1fr)}}';
   document.head.appendChild(css);
 
+  /* ---------- the words this learner has learned ----------
+     = words ticked in Vocabulary + the words of finished lesson bites (a lesson that was only opened adds nothing).
+     THE one list: level page, Smart review, "words learned" achievements, Practice and Writing all use it. */
+  /* finished bites of a lesson; progress from the old lesson style ({d, t} only) counts as lessons.js carries it over */
+  function bitesDone(p, nb) { return !p ? 0 : p.b != null ? p.b : p.t && p.d >= p.t ? nb : Math.min(nb, Math.floor(nb * (p.d || 0) / (p.t || 1))); }
+  function eachLearned(add) {
+    var ln = {}; try { ln = (typeof learned === 'object' && learned) || {}; } catch (e) {}
+    Object.keys(ln).forEach(function (n) { (ln[n] || []).forEach(add); });
+    for (var n = 1; n <= 6; n++) (TOPS[n] || []).forEach(function (T, i) {
+      var p = PROG[n > 1 ? n + ':' + i : i]; if (!p || !(p.b || p.d)) return;
+      try { var B = zhLessonPlan(n, i).bites, k = bitesDone(p, B.length); B.forEach(function (bt, j) { if (j < k) bt.words.forEach(add); }); } catch (e) {}
+    });
+  }
+  var LVOF = null;
+  /* {w: {word: 1}, n: {level: how many of its words}, total}: every word counts once, in the level it belongs to */
+  window.zhLearned = function () {
+    if (!LVOF) { LVOF = {}; for (var n = 1; n <= 6; n++) (LVW[n] || []).forEach(function (w) { LVOF[w] = n; }); }
+    var o = { w: {}, n: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 }, total: 0 };
+    eachLearned(function (w) { var l = LVOF[w]; if (!l || o.w[w]) return; o.w[w] = 1; o.n[l]++; o.total++; });
+    return o;
+  };
+
   function pct(a, b) { return b ? Math.min(100, Math.round(100 * a / b)) : 0; }
   function stats(n) {
     var T = TOPS[n] || [], ld = 0, lsum = 0;
     T.forEach(function (x, i) { var p = PROG[n > 1 ? n + ':' + i : i]; if (p && p.t) { lsum += Math.min(1, p.d / p.t); if (p.d >= p.t) ld++; } });
     var G = (typeof GRAM === 'object' && GRAM[n]) || [], gd = G.length ? Object.keys((PROG.gram && PROG.gram[n]) || {}).length : 0;
-    var W = (LVW[n] || []).length, seen = {}, wl = 0;
-    try { ((learned && learned[n]) || []).forEach(function (w) { seen[w] = 1; }); } catch (e) {}
-    /* words met in finished bites count as learned too */
-    T.forEach(function (x, i) {
-      var p = PROG[n > 1 ? n + ':' + i : i]; if (!p || !p.b) return;
-      try { var P = window.zhLessonPlan && zhLessonPlan(n, i); (P && P.bites || []).forEach(function (bt, j) { if (j < p.b) (bt.words || []).forEach(function (w) { seen[w] = 1; }); }); } catch (e) {}
-    });
-    var inLv = {}; (LVW[n] || []).forEach(function (w) { inLv[w] = 1; });
-    Object.keys(seen).forEach(function (w) { if (inLv[w]) wl++; });
+    var W = (LVW[n] || []).length, wl = zhLearned().n[n];
     var ex = (PROG.exam || {})[n] || 0, passed = !!((typeof PASSED === 'object' && PASSED[n]) || ex >= 0.8);
     var o = {
       l: { a: ld, b: T.length, p: T.length ? Math.round(100 * lsum / T.length) : 0 },
@@ -14819,7 +14912,7 @@ window.zhDialogues = {
   }
   /* THE level percentage: the levels list (pct in 02-core-ui.js), this card and the exam lock all use it. Never work it out anywhere else. */
   window.zhLevelStats = stats;
-  try { paintLevels(); } catch (e) {}
+  try { paintLevels(); if (window.zhPaintReview) zhPaintReview(); } catch (e) {}
   function bar(p, cls) { var b = mk('span', cls || 'lpbar'), i = mk('i'); i.style.width = p + '%'; b.appendChild(i); return b; }
 
   function paint() {
@@ -14848,22 +14941,17 @@ window.zhDialogues = {
     });
   }
   /* ---------- the words this learner knows (used by Practice and the grammar pages) ----------
-     = words ticked in Vocabulary + words met in finished lesson bites + every word of a level passed
+     = the learned words (above) + every word of a level passed
        (an exam of 80%+, or a level below the one chosen at the start) */
   var KN = null, KT = 0;
   window.zhKnown = function () {
     if (KN && Date.now() - KT < 1500) return KN;
     var K = {}, C = {};
     function add(w) { if (!w || K[w]) return; K[w] = 1; for (var i = 0; i < w.length; i++) C[w[i]] = 1; }
-    var ln = {}; try { ln = (typeof learned === 'object' && learned) || JSON.parse(localStorage.getItem('zh-learned')) || {}; } catch (e) {}
-    Object.keys(ln).forEach(function (n) { (ln[n] || []).forEach(add); });
+    eachLearned(add);
     for (var n = 1; n <= 6; n++) {
       var ex = (PROG.exam || {})[n] || 0;
       if ((typeof PASSED === 'object' && PASSED[n]) || ex >= 0.8) (LVW[n] || []).forEach(add);
-      (TOPS[n] || []).forEach(function (T, i) {
-        var p = PROG[n > 1 ? n + ':' + i : i]; if (!p || !p.b) return;
-        try { var P = window.zhLessonPlan && zhLessonPlan(n, i); (P && P.bites || []).forEach(function (bt, j) { if (j < p.b) (bt.words || []).forEach(add); }); } catch (e) {}
-      });
     }
     KN = { w: K, c: C }; KT = Date.now(); return KN;
   };
@@ -14983,14 +15071,17 @@ window.zhDialogues = {
   }
   window.__zhCelebrate = function (list) {
     if (!list || !list.length) return;
-    queue.push({ a: list[0], more: list.length - 1 });
+    queue = queue.concat(list);
     tryShow();
   };
+  /* several at once = one window: the highest of its kind (level certificates first), the others as "+N more" */
+  function best(list) { return list.filter(function (a) { return a.grp === (list.some(function (x) { return x.lv; }) ? 'lv' : list[0].grp); }).pop(); }
   function tryShow() {
     if (showing || !queue.length) return;
     if (busy()) { setTimeout(tryShow, 2500); return; }
-    var it = queue.shift(), Z = window.__zh || {};
+    var Z = window.__zh || {}, it;
     if (!Z.openCert) return;
+    it = { a: best(queue), more: queue.length - 1 }; queue = [];
     showing = true;
     Z.openCert(it.a);
     var m = document.getElementById('certModal'), body = document.getElementById('certBody');
@@ -16332,7 +16423,7 @@ window.zhDialogues = {
         var m = meanOf(c);
         t.append(z, el('i', '', String(ctx[i] || pyOf(c)).toLowerCase()), el('span', '', m.length > 50 ? m.slice(0, 48) + '…' : m));
         t.title = m;
-        t.addEventListener('click', function () { openHz(c); hzFrom = 'translator'; });
+        t.addEventListener('click', function () { openHz(c); });
         grid.appendChild(t);
       });
     }
@@ -16458,7 +16549,7 @@ window.zhDialogues = {
   };
   var _shCp = show;
   show = function (v) {
-    if (v !== 'gram' && !(typeof v === 'string' && v.indexOf('hz:') === 0)) FROM = REV = false;
+    if (v !== 'gram' && !/^(hz:|writing:=)/.test(v || '')) FROM = REV = false;
     _shCp(v);
   };
   /* Back on a pattern opened from the path goes to the path (window capture runs before the grammar page's own handler) */

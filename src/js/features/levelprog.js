@@ -24,20 +24,34 @@
     '@media (max-width:420px){.lpcard .parts{grid-template-columns:repeat(2,1fr)}}';
   document.head.appendChild(css);
 
+  /* ---------- the words this learner has learned ----------
+     = words ticked in Vocabulary + the words of finished lesson bites (a lesson that was only opened adds nothing).
+     THE one list: level page, Smart review, "words learned" achievements, Practice and Writing all use it. */
+  /* finished bites of a lesson; progress from the old lesson style ({d, t} only) counts as lessons.js carries it over */
+  function bitesDone(p, nb) { return !p ? 0 : p.b != null ? p.b : p.t && p.d >= p.t ? nb : Math.min(nb, Math.floor(nb * (p.d || 0) / (p.t || 1))); }
+  function eachLearned(add) {
+    var ln = {}; try { ln = (typeof learned === 'object' && learned) || {}; } catch (e) {}
+    Object.keys(ln).forEach(function (n) { (ln[n] || []).forEach(add); });
+    for (var n = 1; n <= 6; n++) (TOPS[n] || []).forEach(function (T, i) {
+      var p = PROG[n > 1 ? n + ':' + i : i]; if (!p || !(p.b || p.d)) return;
+      try { var B = zhLessonPlan(n, i).bites, k = bitesDone(p, B.length); B.forEach(function (bt, j) { if (j < k) bt.words.forEach(add); }); } catch (e) {}
+    });
+  }
+  var LVOF = null;
+  /* {w: {word: 1}, n: {level: how many of its words}, total}: every word counts once, in the level it belongs to */
+  window.zhLearned = function () {
+    if (!LVOF) { LVOF = {}; for (var n = 1; n <= 6; n++) (LVW[n] || []).forEach(function (w) { LVOF[w] = n; }); }
+    var o = { w: {}, n: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 }, total: 0 };
+    eachLearned(function (w) { var l = LVOF[w]; if (!l || o.w[w]) return; o.w[w] = 1; o.n[l]++; o.total++; });
+    return o;
+  };
+
   function pct(a, b) { return b ? Math.min(100, Math.round(100 * a / b)) : 0; }
   function stats(n) {
     var T = TOPS[n] || [], ld = 0, lsum = 0;
     T.forEach(function (x, i) { var p = PROG[n > 1 ? n + ':' + i : i]; if (p && p.t) { lsum += Math.min(1, p.d / p.t); if (p.d >= p.t) ld++; } });
     var G = (typeof GRAM === 'object' && GRAM[n]) || [], gd = G.length ? Object.keys((PROG.gram && PROG.gram[n]) || {}).length : 0;
-    var W = (LVW[n] || []).length, seen = {}, wl = 0;
-    try { ((learned && learned[n]) || []).forEach(function (w) { seen[w] = 1; }); } catch (e) {}
-    /* words met in finished bites count as learned too */
-    T.forEach(function (x, i) {
-      var p = PROG[n > 1 ? n + ':' + i : i]; if (!p || !p.b) return;
-      try { var P = window.zhLessonPlan && zhLessonPlan(n, i); (P && P.bites || []).forEach(function (bt, j) { if (j < p.b) (bt.words || []).forEach(function (w) { seen[w] = 1; }); }); } catch (e) {}
-    });
-    var inLv = {}; (LVW[n] || []).forEach(function (w) { inLv[w] = 1; });
-    Object.keys(seen).forEach(function (w) { if (inLv[w]) wl++; });
+    var W = (LVW[n] || []).length, wl = zhLearned().n[n];
     var ex = (PROG.exam || {})[n] || 0, passed = !!((typeof PASSED === 'object' && PASSED[n]) || ex >= 0.8);
     var o = {
       l: { a: ld, b: T.length, p: T.length ? Math.round(100 * lsum / T.length) : 0 },
@@ -54,7 +68,7 @@
   }
   /* THE level percentage: the levels list (pct in 02-core-ui.js), this card and the exam lock all use it. Never work it out anywhere else. */
   window.zhLevelStats = stats;
-  try { paintLevels(); } catch (e) {}
+  try { paintLevels(); if (window.zhPaintReview) zhPaintReview(); } catch (e) {}
   function bar(p, cls) { var b = mk('span', cls || 'lpbar'), i = mk('i'); i.style.width = p + '%'; b.appendChild(i); return b; }
 
   function paint() {
@@ -83,22 +97,17 @@
     });
   }
   /* ---------- the words this learner knows (used by Practice and the grammar pages) ----------
-     = words ticked in Vocabulary + words met in finished lesson bites + every word of a level passed
+     = the learned words (above) + every word of a level passed
        (an exam of 80%+, or a level below the one chosen at the start) */
   var KN = null, KT = 0;
   window.zhKnown = function () {
     if (KN && Date.now() - KT < 1500) return KN;
     var K = {}, C = {};
     function add(w) { if (!w || K[w]) return; K[w] = 1; for (var i = 0; i < w.length; i++) C[w[i]] = 1; }
-    var ln = {}; try { ln = (typeof learned === 'object' && learned) || JSON.parse(localStorage.getItem('zh-learned')) || {}; } catch (e) {}
-    Object.keys(ln).forEach(function (n) { (ln[n] || []).forEach(add); });
+    eachLearned(add);
     for (var n = 1; n <= 6; n++) {
       var ex = (PROG.exam || {})[n] || 0;
       if ((typeof PASSED === 'object' && PASSED[n]) || ex >= 0.8) (LVW[n] || []).forEach(add);
-      (TOPS[n] || []).forEach(function (T, i) {
-        var p = PROG[n > 1 ? n + ':' + i : i]; if (!p || !p.b) return;
-        try { var P = window.zhLessonPlan && zhLessonPlan(n, i); (P && P.bites || []).forEach(function (bt, j) { if (j < p.b) (bt.words || []).forEach(add); }); } catch (e) {}
-      });
     }
     KN = { w: K, c: C }; KT = Date.now(); return KN;
   };

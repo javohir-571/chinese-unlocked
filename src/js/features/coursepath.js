@@ -109,7 +109,7 @@
   };
   var _shCp = show;
   show = function (v) {
-    if (v !== 'gram' && !(typeof v === 'string' && v.indexOf('hz:') === 0)) FROM = REV = false;
+    if (v !== 'gram' && !/^(hz:|writing:=)/.test(v || '')) FROM = REV = false;
     _shCp(v);
   };
   /* Back on a pattern opened from the path goes to the path (window capture runs before the grammar page's own handler) */

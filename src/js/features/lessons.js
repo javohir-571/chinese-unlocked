@@ -41,6 +41,7 @@
   S2('bt_acc', 'Accuracy', 'Точность');
   S2('bt_time', 'Time', 'Время');
   S2('bt_words', 'Words learned', 'Выученные слова');
+  S2('bt_wordsr', 'Words reviewed', 'Повторённые слова');
   S2('bt_stars', 'Stars earned', 'Получено звёзд');
   S2('bt_quit', 'Leave this bite? Your progress in it will be lost.', 'Выйти? Прогресс в этой части будет потерян.');
   S2('bt_tones', 'Tone %n%', 'Тон %n%');
@@ -139,7 +140,7 @@
       (B[at].dl = B[at].dl || []).push(x); dls.push(x);
     });
     curLv = keep; TOPICS = keepT;
-    return (CACHE[ck] = { n: n, i: i, words: words, bites: B, spare: spare, pool: pool, prior: prior, allEx: exs, dls: dls, dlSkip: dlSkip });
+    return (CACHE[ck] = { n: n, i: i, rev: !!T.rev, words: words, bites: B, spare: spare, pool: pool, prior: prior, allEx: exs, dls: dls, dlSkip: dlSkip });
   }
   /* a dialogue entry from dialogues.js as an exercise: lines [speaker, zh, pinyin, {en, ru}] */
   function talkItem(d) {
@@ -180,7 +181,7 @@
     var B = P.bites[b], W = B.words, out = [], prev = P.bites.slice(0, b).reduce(function (a, x) { return a.concat(x.words); }, []);
     W.forEach(function (w, j) {
       var seen = prev.concat(W.slice(0, j));
-      out.push({ t: 'new', w: w, hint: breakdown(w) });
+      if (!P.rev) out.push({ t: 'new', w: w, hint: breakdown(w) });   /* a review lesson (reviewlessons.js) has no new words */
       if (j % 2 === 0) out.push({ t: 'listen', a: w, o: [w].concat(others(w, 2, P, seen)) });
       else out.push({ t: 'pick', w: w, o: [w].concat(others(w, 2, P, seen)) });
     });
@@ -360,7 +361,7 @@
       if (!isCk) {
         var ws = b === 0 && n === 1 && i === 0 ? ['你好', '谢谢', '不客气', '再见'] : P.bites[b].words;
         var ch = mk('div', 'btchips'); ws.forEach(function (w) { var s = mk('span', '', w); s.lang = 'zh'; ch.appendChild(s); });
-        e.append(mk('p', 'qt', t2('bt_words')), ch);
+        e.append(mk('p', 'qt', t2(P.rev ? 'bt_wordsr' : 'bt_words')), ch);
       }
       try { if (window.zhGoalTick) zhGoalTick(); if (window.zhPaintReview) zhPaintReview(); } catch (x) {}
       beep(true); try { window.zhSfx && zhSfx.play('done'); } catch (x) {}

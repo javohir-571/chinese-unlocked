@@ -128,4 +128,25 @@ test('database writes in 20 minutes of studying (5 bites): old and new version',
   console.log('# writes in 20 minutes', JSON.stringify(out)); assert.ok(out.old.studyMinutes >= 10 && out.new.studyMinutes >= 10, 'study time counted'); assert.ok(out.new.total <= out.old.total / 6);
 });
 
+test('review lessons and learned words next to the version before them (still cached on another device)', async () => {
+  const p4 = { 'zh-passed': { 1: 1, 2: 1, 3: 1 } }, card = { d: Date.now() - 1, i: 3, e: 250, r: 2, l: 0, t: 5 }, l0 = { b: 2, c: 1, d: 3, t: 3 };
+  await seed('A', { ...A0, ...p4, 'zh-prog': { intro: true, '4:0': l0, '4:20': { b: 0, c: 0, d: 0, t: 6 } }, 'zh-srs': { 垃圾: card } });
+  const prev = await signedIn('v1', 'A', 'prev'), a = await signedIn('v2', 'A');
+  /* the empty lesson finished on the old version = finished here too; two bites done here = never less there */
+  await prev.ev("PROG['4:16']={b:1,c:1,d:2,t:2};sv2()"); await a.ev("PROG['4:31']={b:2,c:0,d:2,t:4};sv2()"); await saveNow(prev); await saveNow(a); await until('A', c => c['zh-prog']['4:16'] && c['zh-prog']['4:31'], 'both online');
+  await a.go(); await a.synced(); await a.ev("show('hsk4');show('topic:16')"); assert.deepEqual(await a.ev("PROG['4:16']"), { b: 3, c: 1, d: 4, t: 4 }); await saveNow(a); await until('A', c => c['zh-prog']['4:16'].t === 4, 'carried over');
+  await prev.go('prev'); await prev.synced(); await prev.ev("show('hsk4');show('topic:16');show('topic:31')"); await prev.ev(DO.lesson('4:1')); await saveNow(prev); await until('A', c => c['zh-prog']['4:1'], 'the old version saved'); await a.go(); await a.synced();
+  const c = await cloud('A'); assert.deepEqual(c['zh-prog']['4:16'], { b: 3, c: 1, d: 4, t: 4 }); assert.deepEqual(c['zh-prog']['4:31'], { b: 2, c: 0, d: 2, t: 4 }); assert.deepEqual(c['zh-srs']['垃圾'], card, 'the review card is untouched');
+  assert.ok(await a.ev("(show('review'),document.getElementById('page').innerText.length>0&&zhReviewCount()>0)"));
+  /* an achievement earned here reaches the old version, and the old version does not take it back */
+  await a.ev("for(let i=0;i<14;i++){const b=zhLessonPlan(4,i).bites.length;PROG['4:'+i]={b:b,c:1,d:b+1,t:b+1}}sv2();__zh.checkAch()"); assert.ok(await a.ev('!!__zh.AS.got.wd100')); await saveNow(a); await until('A', c => c['zh-ach'].got.wd100, 'online');
+  await prev.go('prev'); await prev.synced(); await prev.ev(DO.lesson('4:2') + '__zh.checkAch();'); await saveNow(prev); await sleep(1500); assert.ok((await cloud('A'))['zh-ach'].got.wd100 && (await prev.ls())['zh-ach'].got.wd100); await prev.dev.end(); await a.dev.end();
+});
+
+test('an achievement already earned on one device is not celebrated again on another', async () => {
+  const B = {}; for (let i = 0; i < 14; i++) B[i] = { b: 4, c: 1, d: 5, t: 5 }; await seed('A', { ...A0, 'zh-prog': { intro: true, ...B } }); const a = await signedIn('c1', 'A', 'prev'), b = await signedIn('c2', 'A', 'prev'); await b.hide();
+  await a.go('new'); await a.until('!!__zh.AS.got.wd100', 'earned after the update'); await saveNow(a); await until('A', c => c['zh-ach'].got.wd100, 'online'); const t = (await cloud('A'))['zh-ach'].got.wd100;
+  await b.go('new', "sessionStorage.x=1"); await b.synced(); await sleep(8000); assert.equal(await b.ev("document.getElementById('certModal').hidden"), true); assert.equal((await b.ls())['zh-ach'].got.wd100, t); await a.dev.end(); await b.dev.end();
+});
+
 test('no code errors on any page', () => assert.deepEqual([...new Set(problems)], []));

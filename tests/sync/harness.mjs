@@ -3,6 +3,7 @@
 import { spawn, execFileSync } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import os from 'node:os'; import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, '../..'), PROJECT = 'demo-chinese-unlocked', EMU = { host: '127.0.0.1', port: +(process.env.FIRESTORE_EMULATOR_HOST || ':8080').split(':').pop() };
 export const OLD = process.env.OLD_VERSION || 'de17d08';   /* the last version before safe sync */
+export const PREV = process.env.PREV_VERSION || 'faabb04';   /* the last version before review lessons / learned words (learning.test.mjs) */
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 const sdk = fs.readFileSync(ROOT + '/src/vendor/firebase-sdk.html', 'utf8'), fake = fs.readFileSync(HERE + '/fake-firebase.js', 'utf8'), clock = fs.readFileSync(HERE + '/fake-clock.js', 'utf8');
 function page(html) {
@@ -10,7 +11,8 @@ function page(html) {
   if (!html.includes('<head>')) throw new Error('head not found');
   return Buffer.from(html.replace('<head>', () => '<head><script>' + clock + '</script>').split(sdk).join('<script>' + fake.replace(/<\/script/gi, '<\\/script') + '</script>\n').replace('projectId:"learn-chinese-57861"', `projectId:"${PROJECT}"`));
 }
-const pages = { new: page(fs.readFileSync(ROOT + '/index.html', 'utf8')), old: page(execFileSync('git', ['-C', ROOT, 'show', OLD + ':index.html'], { maxBuffer: 3e7 }).toString('utf8')) };
+const past = v => page(execFileSync('git', ['-C', ROOT, 'show', v + ':index.html'], { maxBuffer: 3e7 }).toString('utf8'));
+const pages = { new: page(fs.readFileSync(ROOT + '/index.html', 'utf8')), old: past(OLD), prev: past(PREV) };
 export const net = {};   /* per device: {off, reads, writes, delay, lose} */
 export const N = d => (net[d] = net[d] || { off: false, reads: 0, writes: {}, log: [] });
 const srv = http.createServer((q, s) => {
@@ -28,7 +30,7 @@ const srv = http.createServer((q, s) => {
       }); r.on('error', () => s.destroy()); r.end(body);
     }); return;
   }
-  const p = decodeURIComponent(u.pathname).slice(1) || 'new.html', v = /^(new|old)\.html$/.exec(p);
+  const p = decodeURIComponent(u.pathname).slice(1) || 'new.html', v = /^(new|old|prev)\.html$/.exec(p);
   if (v) { s.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return s.end(pages[v[1]]); }
   const f = path.resolve(ROOT, p); if (!/^(data|icons)[\\/]/.test(path.relative(ROOT, f)) || !fs.existsSync(f)) { s.writeHead(404); return s.end(); }
   s.writeHead(200); s.end(fs.readFileSync(f));
@@ -76,7 +78,7 @@ export async function device(name) {
     x.ev = async e => { const r = await send('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true }, s); if (r.result?.exceptionDetails) throw new Error(name + ': ' + (r.result.exceptionDetails.exception?.description || r.result.exceptionDetails.text) + '\n in ' + e); if (r.error) throw new Error(r.error.message); return r.result?.result?.value; };
     x.until = async (e, why, ms = 20000) => { const t0 = Date.now(); for (;;) { let v; try { v = await x.ev(e); } catch (er) { v = null; } if (v) return v; if (Date.now() - t0 > ms) throw new Error(`${name}: waited for ${why || e}`); await sleep(150); } };
     x.go = async (v2 = ver, setup) => { ver = v2; const n = x.loads; if (setup) await x.ev(setup); await send('Page.navigate', { url: `${BASE}${v2}.html?dev=${name}${o.speed ? '&speed=' + o.speed : ''}` }, s); for (let i = 0; i < 200 && x.loads === n; i++) await sleep(100); await x.until("typeof __zhCloud === 'object' && !!window.__zh", 'the app'); };
-    x.synced = () => x.until('__zhCloud.ready()' + (ver === 'new' ? " && !!zhStore.get('zh-sync') && !!JSON.parse(zhStore.get('zh-sync')).ut" : ''), 'the first sync');
+    x.synced = () => x.until('__zhCloud.ready()' + (ver !== 'old' ? " && !!zhStore.get('zh-sync') && !!JSON.parse(zhStore.get('zh-sync')).ut" : ''), 'the first sync');
     x.signIn = async uid => { await x.ev(`__test.signIn(${JSON.stringify(uid)})`); };
     x.hide = async () => { await x.ev("Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>'hidden'});Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'))"); };
     x.unhide = async () => { await x.ev("delete document.visibilityState;delete document.hidden;document.dispatchEvent(new Event('visibilitychange'))"); };

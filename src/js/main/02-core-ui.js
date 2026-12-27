@@ -76,7 +76,8 @@
   });
   back.addEventListener('click', function () {
     var tv = (current || '').split(':')[0];
-    show(tv === 'hz' ? hzFrom : tv === 'test' ? 'topic:' + current.split(':')[1] : tv === 'cards' ? 'vocab' : tv === 'topic' ? 'lessons' : (tv === 'lessons' || tv === 'vocab') ? 'hsk' + curLv : tv.indexOf('hsk') === 0 ? 'levels' : null);
+    if (tv === 'hz') { hzBack(); return; }
+    show(tv === 'test' ? 'topic:' + current.split(':')[1] : tv === 'cards' ? 'vocab' : tv === 'topic' ? 'lessons' : (tv === 'lessons' || tv === 'vocab') ? 'hsk' + curLv : tv.indexOf('hsk') === 0 ? 'levels' : null);
   });
 
   var TOPS = {}, LVW = {}, curLv = 1;

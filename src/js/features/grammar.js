@@ -111,12 +111,12 @@
   var BACK = null;
   function openWord(w) {
     BACK = { lv: curLv, gs: GS, y: window.scrollY };
-    try { openHz(w); hzFrom = 'gram'; } catch (e) { BACK = null; }
+    try { openHz(w); } catch (e) { BACK = null; }
   }
   var _showG = show;
   show = function (v) {
     var b = v === 'gram' && BACK && BACK.lv === curLv ? BACK : null;
-    if (v !== 'gram' && !(typeof v === 'string' && v.indexOf('hz:') === 0)) BACK = null;
+    if (v !== 'gram' && !/^(hz:|writing:=)/.test(v || '')) BACK = null;   /* a word page, and writing that word from there */
     _showG(v);
     if (b) { BACK = null; GS = b.gs; renderGram(); setTimeout(function () { window.scrollTo(0, b.y); }, 0); }
   };

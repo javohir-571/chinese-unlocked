@@ -1,5 +1,6 @@
 /* ===== Smart review (spaced repetition) =====
-   Every word the learner has met (words in lessons they started + words they marked as learned) becomes a card.
+   Every word the learner has learned (zhLearned in levelprog.js: words of finished lesson bites + words they ticked) becomes a card.
+   A word of a lesson that was only opened does not; cards the learner has already answered stay, whatever they came from.
    Each card comes back after a growing number of days: forgotten words come back soon, well-known words rarely.
    Stored in localStorage 'zh-srs' (synced to the cloud for signed-in users):
      { "<word>": { d: due time (ms), i: interval (days), e: ease (x100), r: correct in a row, l: times forgotten, t: time of the last answer }, "~n": { "<day>": new cards started that day } } */
@@ -46,12 +47,17 @@
   function today0() { var d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); }
   function dayKey() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 
-  /* every word the learner has met */
+  /* the words of the deck, in the order of the lessons */
   function metWords() {
-    var seen = {}, out = [];
+    if (!window.zhLearned) return [];   /* the page is still loading; levelprog.js paints the badge again */
+    var seen = {}, out = [], L = zhLearned().w, S = load();
     function add(w) { if (w && WORDS[w] && !seen[w]) { seen[w] = 1; out.push(w); } }
     for (var n = 1; n <= 6; n++) {
-      (TOPS[n] || []).forEach(function (T, i) { var k = n > 1 ? n + ':' + i : i; if (PROG[k] && typeof T[5] === 'string') T[5].split(' ').forEach(add); });
+      (TOPS[n] || []).forEach(function (T, i) {
+        var open = !!PROG[n > 1 ? n + ':' + i : i]; if (typeof T[5] !== 'string') return;
+        /* earlier versions put the words of every opened lesson here: those already answered (r right, l forgotten) stay */
+        T[5].split(' ').forEach(function (w) { if (L[w] || (open && S[w] && (S[w].r || S[w].l))) add(w); });
+      });
       ((typeof learned !== 'undefined' && learned[n]) || []).forEach(add);
     }
     return out;
@@ -79,7 +85,7 @@
 
   /* ---- screen ---- */
   var el = mk('div'); el.hidden = true; document.getElementById('page').appendChild(el);
-  var Q = [], done = 0, again = {};
+  var Q = [], done = 0, again = {}, cardLang = '';
   function meaning(w) { return (lang === 'ru' && RU[w]) || WORDS[w][2] || ''; }
   function home() {
     el.textContent = '';
@@ -101,7 +107,7 @@
   function card() {
     el.textContent = ''; window.scrollTo(0, 0);
     if (!Q.length) { finish(); return; }
-    var w = Q[0], S = load(), c0 = S[w];
+    var w = Q[0], S = load(), c0 = S[w]; cardLang = lang;
     var top = mk('div', 'rvtop'); top.append(mk('span', '', f(t2('rv_left'), { n: Q.length })), mk('span', '', 'HSK ' + lvOf(w)));
     var box = mk('div', 'rvcard'), z = mk('div', 'rvz', w); z.lang = 'zh';
     box.append(mk('p', 'rvq', t2('rv_q')), z);
@@ -155,7 +161,9 @@
   show = function (v) {
     var on = v === 'review';
     _showRv(v); el.hidden = !on;
-    if (on) { document.getElementById('title').textContent = t2('rv_ttl'); back.textContent = lang === 'ru' ? 'Назад' : 'Back'; home(); }
+    if (on) { document.getElementById('title').textContent = t2('rv_ttl'); back.textContent = lang === 'ru' ? 'Назад' : 'Back';
+      /* back from a word's page: the same card, answer still open */
+      if (!hzReturn || !el.querySelector('.rvcard')) home(); else if (cardLang !== lang) card(); }
     if (!v) paintBadge();
   };
   document.addEventListener('click', function (e) {

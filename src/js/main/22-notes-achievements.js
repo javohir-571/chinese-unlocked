@@ -156,7 +156,7 @@
     if (k === 'days') { return Object.keys(d).filter(function (x) { return d[x].a > 0; }).length; }
     if (k === 'maxday') { var m = 0; Object.keys(d).forEach(function (x) { m = Math.max(m, d[x].s || 0); }); return m; }
     if (k === 'streak') return window.__zh ? window.__zh.bestStreak() : 0;
-    if (k === 'words') { var w = 0; Object.keys(learned).forEach(function (x) { w += (learned[x] || []).length; }); return w; }
+    if (k === 'words') return window.zhLearned ? zhLearned().total : 0;   /* ticked + finished bites: the same number as on the level pages */
     if (k === 'pc') return AS.pc || 0;
     if (k === 'run') return AS.run || 0;
     if (k === 'flawless') { var f = 0; Object.keys(TB || {}).forEach(function (x) { if (TB[x] >= 0.999) f++; }); return f; }
@@ -178,7 +178,7 @@
   });
   add('marathon', 'sp', '🏃', 'Marathon Day', 'Марафонец', 'Study for 3 hours in a single day.', 'Занимайтесь 3 часа за один день.', 'maxday', hrs(3), 'h');
   [[100, 'Word Collector', 'Коллекционер слов'], [300, 'Growing Vocabulary', 'Растущий словарь'], [600, 'Word Builder', 'Строитель слов'], [1000, 'Thousand Words', 'Тысяча слов'], [2000, 'Walking Dictionary', 'Ходячий словарь'], [3500, 'Lexicon Master', 'Мастер лексики'], [5000, 'Living Dictionary', 'Живой словарь']].forEach(function (x) {
-    add('wd' + x[0], 'wd', '📚', x[1], x[2], 'Mark ' + x[0] + ' words as learned.', 'Отметьте ' + x[0] + ' слов как выученные.', 'words', x[0]);
+    add('wd' + x[0], 'wd', '📚', x[1], x[2], 'Learn ' + x[0] + ' words.', 'Выучите ' + x[0] + ' слов.', 'words', x[0]);
   });
   [[300, 'Sharp Mind', 'Острый ум'], [1000, 'Practice Pays Off', 'Практика приносит плоды'], [3000, 'Drill Sergeant', 'Мастер повторения'], [10000, 'Practice Legend', 'Легенда практики']].forEach(function (x) {
     add('pc' + x[0], 'pr', '🎯', x[1], x[2], 'Give ' + x[0] + ' correct answers in Practice.', 'Дайте ' + x[0] + ' правильных ответов в Практике.', 'pc', x[0]);
@@ -193,8 +193,11 @@
   DEFS.forEach(function (a) { a.cur = function () { return a.val ? a.val() : metric(a.m); }; });
   var GROUPS = ['lv', 'st', 'tm', 'wd', 'pr', 'sp'];
   function gotCount() { var n = 0; DEFS.forEach(function (a) { if (AS.got[a.id]) n++; }); return n; }
+  var T0 = Date.now();
   function checkAch() {
     var p = loadProfile(); if (!p || !p.name) return;
+    /* signed in: wait a moment for the online copy, so what was already earned on another device is not celebrated again here */
+    if (Date.now() - T0 < 15000 && zhStore.owner() && navigator.onLine && !(window.__zhCloud && __zhCloud.ready())) return;
     var fresh = [];
     DEFS.forEach(function (a) { if (!AS.got[a.id] && a.cur() >= a.target) { AS.got[a.id] = Date.now(); fresh.push(a); } });
     if (!fresh.length) return;

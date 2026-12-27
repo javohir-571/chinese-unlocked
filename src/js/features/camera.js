@@ -380,7 +380,7 @@
         var m = meanOf(c);
         t.append(z, el('i', '', String(ctx[i] || pyOf(c)).toLowerCase()), el('span', '', m.length > 50 ? m.slice(0, 48) + '…' : m));
         t.title = m;
-        t.addEventListener('click', function () { openHz(c); hzFrom = 'translator'; });
+        t.addEventListener('click', function () { openHz(c); });
         grid.appendChild(t);
       });
     }

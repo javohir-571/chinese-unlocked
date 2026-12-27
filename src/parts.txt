@@ -44,6 +44,7 @@ js/features/writing.js
 js/features/goal.js
 js/features/dialogues.js
 js/features/pathart.js
+js/features/reviewlessons.js
 js/features/lessons.js
 js/features/stars.js
 js/features/shop.js

@@ -9,8 +9,20 @@
     pictophonetic: ['Pictophonetic: one part hints at the meaning, another at the sound.', 'Фоно-семантический знак: одна часть подсказывает смысл, другая — звучание.']
   };
   var IDCS = '⿰⿱⿲⿳⿴⿵⿶⿷⿸⿹⿺⿻？';
-  var hzFrom = 'vocab', wid = 0;
-  function openHz(w) { hzFrom = current === 'search' ? 'search' : current === 'cards' ? 'cards' : (current || '').indexOf('topic:') === 0 ? current : (!current || current === 'menu') ? null : 'vocab'; show('hz:' + w); }
+  /* the page a word was opened from (also word -> part of a character -> ...): Back returns there, to the same place on it */
+  var hzTrail = [], hzReturn = false, wid = 0;
+  function openHz(w) {
+    var from = !current || current === 'menu' ? null : current;
+    if (!from || from.indexOf('hz:') !== 0) hzTrail = [];
+    if (from !== 'hz:' + w) hzTrail.push([from, window.scrollY]);
+    show('hz:' + w);
+  }
+  function hzBack() {
+    var f = hzTrail.pop() || [null, 0];
+    hzReturn = true;   /* pages that would start from the beginning (review.js) can go on where they were */
+    try { show(f[0]); } finally { hzReturn = false; }
+    if (f[1]) setTimeout(function () { if ((current || null) === f[0]) window.scrollTo(0, f[1]); }, 0);
+  }
   function nz(s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/v/g, 'u').replace(/[^a-z0-9]/g, ''); }
   function tn(s) { var n = s.normalize('NFD'); return /\u0304/.test(n) ? 1 : /\u0301/.test(n) ? 2 : /\u030c/.test(n) ? 3 : /\u0300/.test(n) ? 4 : 5; }
   function oi(c) { var i = ORDER.indexOf(c); return i < 0 ? 999 : i; }
@@ -223,7 +235,7 @@
       var z = document.createElement('b'); z.lang = 'zh'; z.textContent = t.w; b.appendChild(z);
       if (t.py) { var p = document.createElement('i'); p.textContent = t.py; b.appendChild(p); }
       if (m) { var s = document.createElement('span'); s.textContent = m.length > 60 ? m.slice(0, 58) + '…' : m; b.appendChild(s); }
-      if (t.known) b.addEventListener('click', function () { openHz(t.w); hzFrom = 'translator'; });
+      if (t.known) b.addEventListener('click', function () { openHz(t.w); });
       box.appendChild(b);
     });
     trBrk.append(h, box);

@@ -82,7 +82,7 @@
           if (tb[key] != null) { td++; ts += tb[key]; }
         });
         var ex = (PROG.exam || {})[n];
-        o.L[n] = { lt: Ts.length, ld: done, lp: Ts.length ? Math.round(sum / Ts.length) : 0, td: td, ta: td ? Math.round(100 * ts / td) : -1, w: ((learned[n] || []).length) || 0, ex: ex != null ? Math.round(ex * 100) : -1 };
+        o.L[n] = { lt: Ts.length, ld: done, lp: Ts.length ? Math.round(sum / Ts.length) : 0, td: td, ta: td ? Math.round(100 * ts / td) : -1, w: window.zhLearned ? zhLearned().n[n] : 0, ex: ex != null ? Math.round(ex * 100) : -1 };
         o.ld += done; o.lt += Ts.length; sumAll += sum; cntAll += Ts.length;
       }
       o.lp = cntAll ? Math.round(sumAll / cntAll) : 0;
