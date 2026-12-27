@@ -263,7 +263,7 @@
 
   /* ===== HSK 3 completion ===== */
   (function () {
-    var X = `为|wéi|for; to be|для; ради; быть
+    var X = `为|wèi|for; to be (wéi)|для; ради; быть (wéi)
 中|zhōng|middle; in|середина; в
 可|kě|can; may|можно; мочь
 该|gāi|should; ought to|следует; должен
@@ -556,7 +556,7 @@
 停|tíng|to stop|останавливаться
 气|qì|air; gas; anger|воздух; газ; злость
 性|xìng|nature; gender|природа; пол
-倒|dǎo|to fall; to pour|падать; наливать
+倒|dǎo|to fall; to pour (dào)|падать; наливать (dào)
 约|yuē|to arrange; about|договариваться; около
 数|shù|to count; number|считать; число
 城|chéng|city; town|город
@@ -580,7 +580,7 @@
 期|qī|period|период
 证|zhèng|proof; certificate|доказательство; удостоверение
 演|yǎn|to perform|исполнять; играть
-背|bèi|back; to carry|спина; нести на спине
+背|bèi|back; to carry (bēi)|спина; нести на спине (bēi)
 幅|fú|width; measure word|ширина; счётное слово
 压|yā|to press; pressure|давить; давление
 付|fù|to pay|платить
@@ -601,7 +601,7 @@
 多数|duōshù|majority|большинство
 推出|tuīchū|to launch|выпускать; представлять
 巧|qiǎo|clever; coincidental|ловкий; кстати
-教学|jiāoxué|teaching|преподавание
+教学|jiàoxué|teaching|преподавание
 暂停|zàntíng|to pause|приостанавливать
 此次|cǐcì|this time|на этот раз
 好笑|hǎoxiào|funny|смешной
@@ -776,7 +776,7 @@
 副|fù|deputy; pair|вспомогательный; пара
 架|jià|to put up; measure word|ставить на опору; счётное слово
 颗|kē|measure word (small round things)|счётное слово (мелких предметов)
-系|xì|system; to tie|система; связывать
+系|xì|system; to tie (jì)|система; завязывать (jì)
 级|jí|level; grade|уровень; ступень
 代|dài|generation; to replace|эпоха; заменять
 式|shì|style; type|стиль; образец
@@ -881,7 +881,7 @@
 执行|zhíxíng|to implement; to carry out|выполнять
 显然|xiǎnrán|clearly; evidently; obviously|очевидно
 状况|zhuàngkuàng|condition; state; situation|положение дел
-分享|fēnxiǎng|to share (let others have some of sth go|делиться
+分享|fēnxiǎng|to share|делиться
 时代|shídài|era; times|эпоха
 伟大|wěidà|huge; great; grand|великий
 人物|rénwù|person; personage|личность; персонаж
@@ -1121,9 +1121,9 @@
 不足|bùzú|insufficient; lacking|недостаточный; нехватка
 报警|bàojǐng|to sound an alarm|вызвать полицию; сигнализировать
 业务|yèwù|business; professional work|дело; профессиональная деятельность
-驾驶|jiàshǐ|to pilot ; to drive|управлять (транспортом)
+驾驶|jiàshǐ|to drive; to pilot|управлять (транспортом)
 计算|jìsuàn|to count; to calculate|вычислять
-开发|kāifā|to exploit ; to open up (for|разрабатывать; осваивать
+开发|kāifā|to develop; to open up (land, resources)|разрабатывать; осваивать
 始终|shǐzhōng|from beginning to end; all along|всё время; неизменно
 出版|chūbǎn|to publish|издавать
 诊断|zhěnduàn|to diagnose|ставить диагноз
@@ -1133,13 +1133,13 @@
 平衡|pínghéng|balance; equilibrium|равновесие; баланс
 开放|kāifàng|to open; open|открывать(ся); открытый
 全体|quántǐ|all; entire|весь состав; все
-搜索|sōusuǒ|to search ; to search (a databa|искать; поиск
+搜索|sōusuǒ|to search; to look for|искать; поиск
 展开|zhǎnkāi|to unfold; to spread out; to open up|развёртывать; разворачивать
 把握|bǎwò|to grasp; certainty|держать; уверенность
 注册|zhùcè|to register; to enroll|регистрироваться
 需求|xūqiú|requirement; to require|потребность; спрос
 展现|zhǎnxiàn|to display; to show|раскрывать; являть
-谈话|tánhuà|to talk ; to have a conversatio|беседа
+谈话|tánhuà|to talk; conversation|беседа
 平安|píng'ān|safe and sound; well|в целости и сохранности
 传说|chuánshuō|legend; folk tale|легенда; говорят
 环节|huánjié|link; part of a process|звено; этап
@@ -1150,8 +1150,8 @@
 全力|quánlì|with all one's strength|изо всех сил
 石头|shítou|stone|камень
 主持|zhǔchí|to take charge of|вести (собрание); руководить
-签名|qiānmíng|to sign ; to|подписываться; подпись
-先进|xiānjìn|advanced ; to advance|передовой
+签名|qiānmíng|to sign one's name; signature|подписываться; подпись
+先进|xiānjìn|advanced|передовой
 摄影|shèyǐng|to take a photograph; photography|фотографировать; фотосъёмка
 今日|jīnrì|today|сегодня
 在场|zàichǎng|to be present; to be on the scene|присутствовать
@@ -1163,19 +1163,19 @@
 采用|cǎiyòng|to adopt; to employ|применять; принимать на вооружение
 沟通|gōutōng|to join; to connect; to link up|общаться; налаживать связь
 手指|shǒuzhǐ|finger|палец
-提升|tíshēng|to promote (to a higher-ranking position|повышать; продвигать
+提升|tíshēng|to promote; to raise|повышать; продвигать
 天空|tiānkōng|sky|небо
-制度|zhìdù|system (e.g. political, adminstrative et|система; порядок
+制度|zhìdù|system (of rules)|система; порядок
 工业|gōngyè|industry|промышленность
 从事|cóngshì|to go for; to engage in|заниматься
 无关|wúguān|unrelated|не иметь отношения
 奇迹|qíjì|miracle; miraculous|чудо
-动手|dòngshǒu|to set about ; to hit|приступать к делу; пускать в ход руки
+动手|dòngshǒu|to get to work; to hit|приступать к делу; пускать в ход руки
 靠近|kàojìn|to be close to; to approach|приближаться
 制定|zhìdìng|to draw up; to formulate|разрабатывать; составлять
 直播|zhíbō|to broadcast live; live broa|прямая трансляция
 应当|yīngdāng|should; ought to|следует; должен
-交往|jiāowǎng|to associate ; to have contact (wi|общаться; контактировать
+交往|jiāowǎng|to associate with; contact|общаться; контактировать
 各自|gèzì|each; respective|каждый по отдельности
 糟糕|zāogāo|too bad; how terrible|плохо; ужасно
 空中|kōngzhōng|in the sky; in the air|в воздухе
@@ -1219,12 +1219,12 @@
 利润|lìrùn|profits|прибыль
 随意|suíyì|as one wishes|по желанию; произвольно
 好奇|hàoqí|inquisitive; curious|любопытный
-集体|jítǐ|collective ; joint|коллектив
+集体|jítǐ|collective; group|коллектив
 预计|yùjì|to forecast; to predict|предполагать; прогнозировать
 装饰|zhuāngshì|to decorate; decoration|украшать; украшение
 锅|guō|pot; pan; wok; cauldron|кастрюля; котёл
 太太|tàitai|married woman; Mrs.|госпожа; жена
-强调|qiángdiào|to emphasize ; to stress|подчёркивать
+强调|qiángdiào|to emphasize; to stress|подчёркивать
 分配|fēnpèi|to distribute; to assign|распределять
 账户|zhànghù|bank account; online account|счёт (в банке)
 当成|dàngchéng|to consider as; to take to be|принимать за
@@ -1237,7 +1237,7 @@
 建造|jiànzào|to construct; to build|строить
 思维|sīwéi|thought; thinking|мышление
 电视台|diànshìtái|television station|телестанция
-疼痛|téngtòng|pain; to be painful; to|боль
+疼痛|téngtòng|pain; painful|боль
 返回|fǎnhuí|to return to; to come back|возвращаться
 玫瑰|méiguī|rose|роза
 过度|guòdù|excessive; over-|чрезмерный
@@ -1249,13 +1249,13 @@
 吨|dūn|ton|тонна
 相似|xiāngsì|similar; alike|похожий
 宿舍|sùshè|dormitory; dorm room|общежитие
-线路|xiànlù|line; circuit; wire; (traf|линия; маршрут
+线路|xiànlù|line; route; circuit|линия; маршрут
 可靠|kěkào|reliable|надёжный
 决心|juéxīn|determination; resolution|решимость
 乡村|xiāngcūn|rustic; village|деревня
 蔬菜|shūcài|vegetables|овощи
 补充|bǔchōng|to replenish; to supplement|дополнять; пополнять
-克服|kèfú|overcome ; to co|преодолевать
+克服|kèfú|to overcome|преодолевать
 同一|tóngyī|identical; the same|один и тот же
 过于|guòyú|too much; excessively|слишком
 有利|yǒulì|advantageous; favorable|выгодный
@@ -1275,9 +1275,9 @@
 不利|bùlì|unfavorable; disadvantageous|неблагоприятный
 难度|nándù|degree of difficulty|сложность
 铁路|tiělù|railroad; railway|железная дорога
-目光|mùguāng|gaze; attention; expression in on|взгляд
+目光|mùguāng|gaze; look|взгляд
 有力|yǒulì|powerful; forceful|сильный; убедительный
-约定|yuēdìng|to agree on sth ; to c|договариваться; договорённость
+约定|yuēdìng|to agree on; agreement|договариваться; договорённость
 技能|jìnéng|technical ability; skill|навык
 消费|xiāofèi|to consume; to spend|потреблять
 实行|shíxíng|to implement; to carry out|осуществлять
@@ -1293,7 +1293,7 @@
 整整|zhěngzhěng|whole; full|целых
 不良|bùliáng|bad; harmful|плохой; вредный
 真诚|zhēnchéng|sincere; genuine; true|искренний
-前来|qiánlái|to come ; before|приходить
+前来|qiánlái|to come|приходить
 平台|píngtái|platform; terrace|платформа
 依据|yījù|according to; basis|основываться; основание
 观念|guānniàn|notion; thought|представление
@@ -1306,14 +1306,14 @@
 牙齿|yáchǐ|tooth; dental|зубы
 尊敬|zūnjìng|to respect; to revere; to esteem|уважать
 包装|bāozhuāng|to pack; to package|упаковывать; упаковка
-开通|kāitōng|to open ; to|открывать (доступ); открывать (линию)
+开通|kāitōng|to open (a service, a route)|открывать (доступ); открывать (линию)
 宠物|chǒngwù|house pet|домашнее животное
 四处|sìchù|all over the place|повсюду
 病情|bìngqíng|state of an illness|состояние больного
 场所|chǎngsuǒ|location; place|место
 成本|chéngběn|costs|себестоимость; затраты
 亲人|qīnrén|one's close relatives|близкие
-早已|zǎoyǐ|for a long time; long since; i|давно уже
+早已|zǎoyǐ|long ago; long since|давно уже
 睡眠|shuìmián|sleep; to sleep|сон
 比例|bǐlì|proportion; scale|пропорция
 输入|shūrù|to import; to input|вводить; импортировать
@@ -1360,19 +1360,19 @@
 危害|wēihài|to jeopardize; to harm|вред; наносить вред
 四周|sìzhōu|all around|вокруг
 休闲|xiūxián|leisure; relaxation|досуг; отдых
-签字|qiānzì|to sign ; signature|подписываться
+签字|qiānzì|to sign; signature|подписываться
 戏剧|xìjù|a drama; a play; theater|драма; театр
 围绕|wéirào|to revolve around|вращаться вокруг; сосредоточиваться на
 在内|zàinèi|in it; among them|включая
 偶然|ǒurán|incidentally; occasional|случайно
 掌声|zhǎngshēng|applause|аплодисменты
-接收|jiēshōu|reception ; to re|принимать
+接收|jiēshōu|to receive; to accept|принимать
 种子|zhǒngzi|seed|семя
 模糊|móhu|vague; indistinct|расплывчатый
 差别|chābié|difference; distinction; disparity|различие
 更新|gēngxīn|to replace the old with new; to renew|обновлять
-录音|lùyīn|to record ; sound recording|записывать звук
-接待|jiēdài|to receive ; to admit (allow|принимать (гостей)
+录音|lùyīn|to record (sound); recording|записывать звук
+接待|jiēdài|to receive (guests)|принимать (гостей)
 推动|tuīdòng|to push|двигать; стимулировать
 适用|shìyòng|to be applicable|быть применимым
 客观|kèguān|objective; impartial|объективный
@@ -1395,7 +1395,7 @@
 土豆|tǔdòu|potato; peanut|картофель
 展览|zhǎnlǎn|to put on display; to exhibit|выставка; выставлять
 流感|liúgǎn|flu; influenza|грипп
-行驶|xíngshǐ|to travel along a route (of vehicles etc|ехать; двигаться (о транспорте)
+行驶|xíngshǐ|to travel (of vehicles)|ехать; двигаться (о транспорте)
 超出|chāochū|to exceed; to overstep|превышать
 饮食|yǐnshí|eating and drinking; food and drink|питание
 脚步|jiǎobù|footstep; step|шаг; поступь
@@ -1405,14 +1405,14 @@
 货物|huòwù|goods; commodity|товар; груз
 群体|qúntǐ|community; colony|группа; коллектив
 发达|fādá|well-developed; flourishing|развитый
-提交|tíjiāo|to submit ; to refer (a pr|подавать; представлять
+提交|tíjiāo|to submit; to hand in|подавать; представлять
 人工|réngōng|artificial; manpower|искусственный; ручной труд
 共享|gòngxiǎng|to share; to enjoy together|делиться; совместно пользоваться
 信用|xìnyòng|trustworthiness; credit|доверие; кредитоспособность
 乡|xiāng|village; countryside|деревня; сельская местность
 天上|tiānshàng|celestial; heavenly|на небе
 回收|huíshōu|to recycle; to reclaim|возвращать; перерабатывать
-存款|cúnkuǎn|to deposit money ; bank s|вклад; класть деньги в банк
+存款|cúnkuǎn|to deposit money; savings|вклад; класть деньги в банк
 语气|yǔqì|tone; manner of speaking|тон; интонация
 形状|xíngzhuàng|form; shape|форма
 短期|duǎnqī|short term; short-term|краткосрочный
@@ -1441,7 +1441,7 @@
 夜间|yèjiān|nighttime|ночное время
 有助于|yǒuzhùyú|to contribute to; to promote|способствовать
 等候|děnghòu|to wait; to wait for|ожидать
-面积|miànjī|area ; su|площадь
+面积|miànjī|area|площадь
 桃|táo|peach|персик
 用力|yònglì|to exert oneself physically|прилагать силу
 广泛|guǎngfàn|extensive; wide range|широкий; обширный
@@ -1452,7 +1452,7 @@
 悄悄|qiāoqiāo|quiet; making little or no noise|тихонько
 差距|chājù|disparity; gap|разрыв; разница
 证书|zhèngshū|credentials; certificate|свидетельство; диплом
-病房|bìngfáng|ward ; sickroom|больничная палата
+病房|bìngfáng|hospital ward; sickroom|больничная палата
 研发|yánfā|research and development; to develop|исследовать и разрабатывать
 西装|xīzhuāng|suit; Western-style clothes|костюм
 优惠|yōuhuì|privilege; favorable|льгота; скидка
@@ -1462,16 +1462,16 @@
 销量|xiāoliàng|sales volume|объём продаж
 灵活|línghuó|flexible; nimble|гибкий
 分类|fēnlèi|to classify|классифицировать
-外部|wàibù|the outside; external; ext|внешняя сторона
+外部|wàibù|outside; external|внешняя сторона
 亲切|qīnqiè|amiable; cordial|сердечный
 充足|chōngzú|adequate; sufficient|достаточный
-名称|míngchēng|name ; name (of an organizat|название
+名称|míngchēng|name (of a thing or organisation)|название
 向上|xiàngshàng|upward; up|вверх
 预约|yùyuē|booking; reservation|записываться заранее
 艰苦|jiānkǔ|difficult; hard|трудный; суровый
 抢救|qiǎngjiù|to rescue|спасать
 名牌|míngpái|famous brand; nameplate|известная марка
-更换|gēnghuàn|to replace ; to cha|заменять
+更换|gēnghuàn|to replace; to change|заменять
 丢失|diūshī|to lose; to misplace|терять
 近期|jìnqī|near in time; in the near future|в ближайшее время
 地理|dìlǐ|geography|география
@@ -1483,7 +1483,7 @@
 由此|yóucǐ|hereby; from this|отсюда
 罚款|fákuǎn|to fine; penalty|штраф
 租金|zūjīn|rent|арендная плата
-心态|xīntài|attitude ; state of one's|душевный настрой
+心态|xīntài|state of mind; attitude|душевный настрой
 总体|zǒngtǐ|completely; totally|в целом
 题目|tímù|subject; title|тема; заголовок; задание
 应对|yìngduì|to answer; to reply; to handle|справляться; отвечать
@@ -1491,7 +1491,7 @@
 删除|shānchú|to delete; to cancel|удалять
 强度|qiángdù|strength; intensity|интенсивность; прочность
 车厢|chēxiāng|carriage|вагон
-一次性|yīcìxìng|one-off ; one-time|одноразовый
+一次性|yīcìxìng|one-time; disposable|одноразовый
 变动|biàndòng|to change; to fluctuate|изменяться; изменение
 失眠|shīmián|to suffer from insomnia|бессонница
 烧烤|shāokǎo|barbecue; to roast|барбекю
@@ -1534,8 +1534,8 @@
 时常|shícháng|often; frequently|часто
 彩色|cǎisè|color; multicolored|цветной
 上涨|shàngzhǎng|to rise; to go up|повышаться (о ценах)
-单元|dānyuán|unit ; element|подъезд; блок
-海关|hǎiguān|customs (i.e. border crossing inspection|таможня
+单元|dānyuán|unit (of a building or textbook)|подъезд; блок
+海关|hǎiguān|customs (at a border)|таможня
 消极|xiāojí|negative; passive|негативный; пассивный
 自觉|zìjué|conscious; aware|сознательный
 收看|shōukàn|to watch|смотреть (телепередачу)
@@ -1563,7 +1563,7 @@
 点心|diǎnxin|light refreshments; pastry|лёгкая закуска; выпечка
 番茄|fānqié|tomato|помидор
 比喻|bǐyù|to compare; to liken to|метафора; сравнивать
-到期|dàoqī|to fall due ; to expire (visa|истекать (о сроке)
+到期|dàoqī|to fall due; to expire|истекать (о сроке)
 修建|xiūjiàn|to build; to construct|строить
 高大|gāodà|tall; lofty; towering|высокий; рослый
 动画|dònghuà|animation; cartoon|анимация
@@ -1592,18 +1592,18 @@
 门诊|ménzhěn|outpatient service|амбулаторный приём
 故乡|gùxiāng|home; homeland|родина
 邮票|yóupiào|stamp|почтовая марка
-开幕|kāimù|to open ; to inaugurate|открытие (мероприятия)
+开幕|kāimù|to open (an event); opening|открытие (мероприятия)
 树木|shùmù|tree|деревья
-武术|wǔshù|military skill or technique (in former t|боевые искусства
+武术|wǔshù|martial arts|боевые искусства
 开幕式|kāimùshì|opening ceremony|церемония открытия
-特有|tèyǒu|specific ; characteristic|свойственный; особый
+特有|tèyǒu|special; peculiar to|свойственный; особый
 领带|lǐngdài|necktie|галстук
 熬夜|áoyè|to stay up late or all night|не спать до поздней ночи
 折扣|zhékòu|discount|скидка
 主观|zhǔguān|subjective|субъективный
 先后|xiānhòu|successively|один за другим
 敢于|gǎnyú|to have the courage to do sth|осмеливаться
-书房|shūfáng|study ; studio|кабинет
+书房|shūfáng|study (room)|кабинет
 广大|guǎngdà|vast or extensive; large-sc|обширный; широкий
 总数|zǒngshù|total; sum|общее число
 剪刀|jiǎndāo|scissors|ножницы
@@ -1611,7 +1611,7 @@
 食用|shíyòng|to eat; to consume; edible|употреблять в пищу
 过期|guòqī|to be overdue|просрочиться
 大于|dàyú|greater than; bigger than; more than|больше чем
-中期|zhōngqī|middle ; medium-ter|средний период
+中期|zhōngqī|middle period; medium term|средний период
 里头|lǐtou|inside; interior|внутри
 存放|cúnfàng|to deposit; to store|хранить
 科研|kēyán|research|научные исследования
@@ -1639,7 +1639,7 @@
 儿女|érnǚ|children; sons and daughters|дети
 账号|zhànghào|account; username|аккаунт
 住宿|zhùsù|to stay at; lodging|проживание
-站台|zhàntái|platform ; (o|платформа; перрон
+站台|zhàntái|platform (at a station)|платформа; перрон
 跑道|pǎodào|athletic track; track|беговая дорожка
 创业|chuàngyè|to begin an undertaking|начинать своё дело
 暴雨|bàoyǔ|torrential rain; rainstorm|ливень
@@ -1650,7 +1650,7 @@
 试用|shìyòng|to try sth out; to be on probation|пробовать; испытательный срок
 雨水|yǔshuǐ|rainwater|дождевая вода
 旅行社|lǚxíngshè|travel agency|турагентство
-急诊|jízhěn|to give or receive urgent medical treatm|неотложная помощь
+急诊|jízhěn|emergency treatment|неотложная помощь
 柜子|guìzi|cupboard; cabinet|шкаф
 沙子|shāzi|sand; grit|песок
 学科|xuékē|subject; branch of learning|учебная дисциплина
@@ -1663,7 +1663,7 @@
 纪录片|jìlùpiàn|newsreel|документальный фильм
 汗水|hànshuǐ|sweat; perspiration|пот
 姥姥|lǎolao|mother's mother; maternal grandm|бабушка (по матери)
-离职|lízhí|to leave one's job temporarily (e.g. for|уходить с должности
+离职|lízhí|to leave one's job|уходить с должности
 带动|dàidòng|to spur; to provide impetus; to drive|вести за собой; стимулировать
 城区|chéngqū|city district; urban area|городской район
 大批|dàpī|large quantities of|большая партия; множество
@@ -1685,7 +1685,7 @@
 音量|yīnliàng|loudness; volume|громкость
 碰见|pèngjiàn|to run into; to meet|встретить случайно
 年夜饭|niányèfàn|New Year's Eve family dinner|новогодний ужин
-涨价|zhǎngjià|to appreciate ; to increase in|дорожать
+涨价|zhǎngjià|to go up in price|дорожать
 样式|yàngshì|type; style|стиль; фасон
 亲情|qīnqíng|affection; family love|семейные узы
 住址|zhùzhǐ|address|адрес проживания
@@ -1717,7 +1717,7 @@
 鼠标|shǔbiāo|mouse|мышь (компьютерная)
 中医|zhōngyī|traditional Chinese medical science|традиционная китайская медицина
 年初|niánchū|beginning of the year|начало года
-乘务员|chéngwùyuán|attendant on an airplane, train, boat et|проводник; бортпроводник
+乘务员|chéngwùyuán|attendant (on a train or plane)|проводник; бортпроводник
 售价|shòujià|selling price|продажная цена
 中外|zhōngwài|Sino-foreign; Chinese-foreign|Китай и заграница
 中级|zhōngjí|middle level|средний уровень
@@ -1740,14 +1740,14 @@
 姥爷|lǎoye|maternal grandfather|дедушка (по матери)
 省会|shěnghuì|provincial capital|столица провинции
 高科技|gāokējì|high tech; high technology|высокие технологии
-挂号|guàhào|to register ; to send|записываться на приём
+挂号|guàhào|to register (at a hospital)|записываться на приём
 读音|dúyīn|pronunciation|произношение
 夜市|yèshì|night market|ночной рынок
 用法|yòngfǎ|usage|способ употребления
 主食|zhǔshí|staple food|основная пища
 跳高|tiàogāo|high jump|прыжки в высоту
 家电|jiādiàn|household electric appliance|бытовая техника
-压岁钱|yāsuìqián|money given to children as a gift on Chi|новогодние деньги в подарок
+压岁钱|yāsuìqián|New Year money for children|новогодние деньги в подарок
 西餐|xīcān|Western-style food|западная кухня
 短处|duǎnchù|shortcoming; defect|недостаток
 酸甜苦辣|suāntiánkǔlà|sour, sweet, bitter and spicy hot|кислое, сладкое, горькое и острое
@@ -2010,7 +2010,7 @@
     var X = `但|dàn|but; however|но; однако
 这样|zhèyàng|like this; so|так; таким образом
 时|shí|time; when|время; когда
-打|dá|dozen|дюжина
+打|dǎ|to hit; to play; to make (a call); dozen (dá)|бить; играть; звонить; дюжина (dá)
 那么|nàme|like that; so|так; такой
 这么|zhème|so; this much|так; столь
 手|shǒu|hand|рука (кисть)
@@ -2105,7 +2105,7 @@
 
   /* ===== HSK 2 themed lessons (completion batch 2) ===== */
   (function () {
-    var TT = [["运动与动作", "Sports & actions", "Спорт и действия", "Key words and grammar for this topic. Tap any word to open its details.", "Ключевые слова и грамматика темы. Нажмите на слово, чтобы открыть подробности.", "篮球 足球 球 踢 跑 游 动 飞 鸟 打 打开 帮 帮忙 忘 完 考", ["他喜欢踢足球，也喜欢打篮球。|Tā xǐhuan tī zúqiú, yě xǐhuan dǎ lánqiú.|He likes playing football and basketball.|Он любит играть в футбол и в баскетбол.", "请帮我打开门。|Qǐng bāng wǒ dǎkāi mén.|Please open the door for me.|Пожалуйста, помоги мне открыть дверь."], "yùndòng"], ["人物与成长", "People & growing up", "Люди и взросление", "Key words and grammar for this topic. Tap any word to open its details.", "Ключевые слова и грамматика темы. Нажмите на слово, чтобы открыть подробности.", "个子 头 手 姓名 名 女孩儿 男孩儿 小孩儿 小时候 高中 位", ["这个小孩儿很高兴。|Zhège xiǎoháir hěn gāoxìng.|This child is very happy.|Этот малыш очень рад.", "这位老师小时候住在北京。|Zhè wèi lǎoshī xiǎoshíhou zhù zài Běijīng.|This teacher lived in Beijing as a child.|Этот учитель в детстве жил в Пекине."], "rénwù"], ["时间与数量", "Time & quantity", "Время и количество", "Key words and grammar for this topic. Tap any word to open its details.", "Ключевые слова и грамматика темы. Нажмите на слово, чтобы открыть подробности.", "周 时 过年 开学 从小 快要 有时 正 万", ["下周我们开学。|Xiàzhōu wǒmen kāixué.|School starts for us next week.|На следующей неделе у нас начинаются занятия.", "我们快要过年了。|Wǒmen kuàiyào guònián le.|The New Year is almost here.|Скоро Новый год."], "shíjiān"], ["评价与说话", "Opinions & ways of speaking", "Оценки и способы речи", "Key words and grammar for this topic. Tap any word to open its details.", "Ключевые слова и грамматика темы. Нажмите на слово, чтобы открыть подробности.", "不错 坏 有意思 没意思 不好意思 但 啊 地 跟 这样 这么 那么 那样 网上", ["这本书很有意思，我看了两遍。|Zhè běn shū hěn yǒuyìsi, wǒ kàn le liǎng biàn.|This book is very interesting; I read it twice.|Эта книга очень интересная, я прочитал её дважды.", "不好意思，我来晚了。|Bù hǎoyìsi, wǒ lái wǎn le.|Sorry, I’m late.|Извините, я опоздал."], "píngjià"]], DD = [[["How sport and action words are built", "球 is 王 (jade) plus 求: a jade ball. 篮 is 竹 (bamboo) plus 监: a basket, so 篮球 is “basket ball”, and 足 pictures a knee over a foot, so 足球 is “foot ball”. 踢 and 跑 both carry 足 (foot) with 易 and 包 as sound clues, and 游 carries 氵 (water) with 斿: you kick and run with the foot, and swim in water. 动 contains 力 (strength): to move. 飞 pictures a bird with spread wings and 鸟 is a bird. 打 is 扌 (a hand) plus 丁: to strike, so 打开 is to strike open, and 帮 is to help. 忘 is 亡 (to perish) over 心: a thing lost from the heart, so to forget. 完 is to finish, and 考 means to take a test.", ["他们 每 天 下午 踢 足球|Tāmen měi tiān xiàwǔ tī zúqiú.|They play football every afternoon.", "那 个 孩子 跑 得 很 快|Nà ge háizi pǎo de hěn kuài.|That child runs very fast.", "小 鸟 在 天 上 飞|Xiǎo niǎo zài tiān shàng fēi.|The little bird is flying in the sky.", "请 帮 我 打开 电脑|Qǐng bāng wǒ dǎkāi diànnǎo.|Please turn on the computer for me."]], ["Kick or hit, help or do a favour", "Ball games use 踢 for the foot and 打 for the hand or a racket: 踢足球, 打篮球. 打 appears in many other phrases, such as 打电话, 打车 and 打开; its usual reading is dǎ, although the dictionary also lists dá, “a dozen”. 动 alone means “to move”: 别动 is “don’t move”. 跑 and 游 are the plain verbs “run” and “swim”, while 跑步 and 游泳 name the activities. 帮 takes an object (帮我), but 帮忙 is verb-object and splits: 帮个忙. 忘 is to forget: 我忘了, and 完 is a result after a verb: 吃完, 写完. 考 is to take a test, and 考试 is an exam.", ["他 喜欢 打篮球 ， 不 喜欢 踢足球|Tā xǐhuan dǎlánqiú, bù xǐhuan tīzúqiú.|He likes playing basketball but not football.", "我 忘 了 他 的 名字|Wǒ wàng le tā de míngzi.|I forgot his name.", "你 吃 完 了 吗|Nǐ chī wán le ma?|Have you finished eating?", "你 能 帮 我 一 个 忙 吗|Nǐ néng bāng wǒ yí gè máng ma?|Could you do me a favour?"]]], [["How people and body words are built", "手 pictures a hand with its fingers, and 头 (simplified from 頭) means head; a 个子 is a person’s build or height, and 子 pictures a child. 姓 is 女 (woman) plus 生 (to be born), a trace of old clans named through mothers, and 名 is 夕 (evening) plus 口: in the dark you call your name aloud, so 姓名 is a full name. 孩 is 子 (child) plus 亥, and 儿 comes from 兒, a child, so 小孩儿 is a child, and 女孩儿 and 男孩儿 are a girl and a boy; the 儿 is a spoken “r” ending. 候 is 亻 plus 侯, so 时候 is a time, and 小时候 is “small time”: childhood. 高 pictures a tall tower and 中 a line through the middle, so 高中 is senior high school. 位 is 亻 plus 立: a person standing in their place, and so a polite measure word for people.", ["请 写 下 你 的 姓名|Qǐng xiě xià nǐ de xìngmíng.|Please write down your full name.", "你 姓 什么|Nǐ xìng shénme?|What is your surname?", "我 头 疼 ， 想 休息 一会儿|Wǒ tóu téng, xiǎng xiūxi yíhuìr.|My head aches and I want to rest for a moment.", "他 的 个子 很 高 ， 手 也 很 大|Tā de gèzi hěn gāo, shǒu yě hěn dà.|He is tall, and his hands are big too."]], ["Names, counting people and childhood", "姓 is a verb for your family name: 你姓什么? 名字 is your given name or full name, and 姓名 is the formal “full name” you write on a form. 名 also counts people in a formal way: 一名学生. 位 is the polite measure word for people: 一位老师. 小时候 is “when I was little”, a time phrase: 我小时候住在北京. 个子 describes build: 个子高. 手 and 头 are body parts: 头疼 is “a headache”, and 手 is also in 手机 and 手表. 小孩儿 is a casual word for a child, close to 孩子, and 女孩儿 and 男孩儿 are a girl and a boy; the 儿 is often left out in writing. 高中 is the three years of senior high school that lead to 大学.", ["我 小时候 很 喜欢 看 电视|Wǒ xiǎoshíhou hěn xǐhuan kàn diànshì.|When I was little I loved watching TV.", "这 位 医生 是 我 的 朋友|Zhè wèi yīshēng shì wǒ de péngyou.|This doctor is my friend.", "那 个 女孩儿 和 那 个 男孩儿 是 同学|Nà ge nǚháir hé nà ge nánháir shì tóngxué.|That girl and that boy are classmates.", "她 是 高中 的 老师|Tā shì gāozhōng de lǎoshī.|She is a senior high school teacher."]]], [["How time words are built", "周 means a cycle, so 周 is a week and 一周 is a week long. 时 is 日 (sun) plus 寺: time. 年 once showed a person carrying a harvest of grain, and 过 is 辶 plus 寸, to pass, so 过年 is to pass the year, to celebrate the New Year. 学 shows a child 子 under a roof, and 开 once showed two hands lifting a door bar, so 开学 is the opening of school. 从 shows one person following another: “from”, so 从小 is “since small”. 快 is 忄 (heart) plus 夬, quick, and 要 once pictured a waist, so 快要 means “quickly about to”. 有 shows a hand holding a piece of meat: to have, so 有时 is “to have times”, sometimes. 正 is 止 (a foot) heading straight toward a line: right on target, and so “exactly, just”. 万 once pictured a scorpion (萬) and was borrowed for ten thousand.", ["下 周 我们 开学|Xià zhōu wǒmen kāixué.|We start school next week.", "一 周 有 七 天|Yì zhōu yǒu qī tiān.|A week has seven days.", "他 从小 就 喜欢 踢足球|Tā cóngxiǎo jiù xǐhuan tīzúqiú.|He has loved playing football since he was little.", "天 快要 下雨 了 ， 我们 回 家 吧|Tiān kuàiyào xiàyǔ le, wǒmen huí jiā ba.|It’s about to rain, so let’s go home."]], ["Sometimes, right now and ten thousand", "周 is a shorter form of 星期: 下周 is the same as 下个星期, and 周末 is the weekend. 时 is a short, written “when”: 吃饭时; in speech people say 时候. 快要 goes before a verb and 了: 快要下雨了, “it’s about to rain”; do not put a fixed time before it, so not 明天快要下雨. 有时 pairs up: 我有时坐地铁，有时走路. 正 shows that something is under way: 他正看电视呢, a lighter version of 正在. 万 is ten thousand and Chinese counts by it: 一万, 十万, and 两万 (not 二万). 过年 is verb-object: 过年回家, and the same 过 appears in 过生日. 从小 is “since childhood”: 他从小喜欢唱歌.", ["我 有时 坐 地铁 ， 有时 走路|Wǒ yǒushí zuò dìtiě, yǒushí zǒulù.|Sometimes I take the subway and sometimes I walk.", "他 正 看 电视 呢|Tā zhèng kàn diànshì ne.|He is watching TV right now.", "我 的 大学 有 两 万 个 学生|Wǒ de dàxué yǒu liǎng wàn gè xuésheng.|My university has twenty thousand students.", "过年 的 时候 ， 我 要 回 家|Guònián de shíhou, wǒ yào huí jiā.|At New Year I’m going home."]]], [["How judgement words are built", "错 is 钅 (metal) plus 昔 and means wrong, so 不错 is “not wrong”: pretty good. 坏 has 土 (earth) on its left, the idea of ground giving way, so it means bad or broken. 意 is 音 (sound) over 心, and 思 is 田 over 心: both carry a heart, so 意思 is meaning, and 有意思 is “has meaning”, interesting, while 没意思 is boring. 不好意思 literally says that the sense is “not good enough”: you feel embarrassed or you are sorry. 但 is 亻 plus 旦 and means “but”. 啊 has 口 (a mouth) because it is a spoken sound, and 地 is 土 plus 也. 跟 is 足 (a foot) plus 艮: to follow at someone’s heels, hence “with”. 样 is a shape, so 这样 is “this shape”, this way, and 这么, 那么 and 那样 point to “this much” or “that way”. 网 pictures a net, so 网上 is “on the net”, online.", ["他 的 汉语 很 不错|Tā de Hànyǔ hěn búcuò.|His Chinese is quite good.", "我 的 手机 坏 了|Wǒ de shǒujī huài le.|My phone is broken.", "这 个 电影 很 有意思|Zhè ge diànyǐng hěn yǒuyìsi.|This film is very interesting.", "不好意思 ， 请问 车站 在 哪儿|Bù hǎoyìsi, qǐngwèn chēzhàn zài nǎr?|Excuse me, where is the station?"]], ["Polite words, “de” and “this way”", "不错 is a mild compliment, “not bad”. 坏 means bad or broken: 手机坏了 and 坏人; 不好 is a milder “not good”. 有意思 is interesting (a book, a person), while 好玩儿 is fun (a game, an activity); 没意思 is boring. 不好意思 is a polite “excuse me” and also “embarrassed”: 我不好意思问; 对不起 is kept for a real apology. 但 is a short “but”, as in 虽然…但…. 啊 softens or warms a sentence: 好啊, 是啊. 地 links a describing word to a verb: 高兴地说, “say happily”; keep the three de’s apart: 的 joins a noun, 地 joins a verb, and 得 follows a verb. 跟 means “with”: 我跟他去; 跟…一样 means “the same as”. 这么 and 那么 go before adjectives: 这么大, 那么远; 这样 and 那样 mean “like this” and “like that”: 这样做. 网上 means “online”: 在网上买东西.", ["他 高兴 地 笑 了|Tā gāoxìng de xiào le.|He laughed happily.", "我 想 跟 你 一起 去|Wǒ xiǎng gēn nǐ yìqǐ qù.|I want to go with you.", "这么 大 的 雨 ， 我们 别 出门 了|Zhème dà de yǔ, wǒmen bié chūmén le.|With rain this heavy, let’s not go out.", "他 在 网上 买 了 一 本 书|Tā zài wǎngshàng mǎi le yì běn shū.|He bought a book online."]]]], RR = [[["Как устроены слова о спорте и действиях", "球 — 王 («нефрит») плюс 求: нефритовый шар. 篮 — 竹 («бамбук») плюс 监: корзина, поэтому 篮球 — «корзина-мяч», а 足 изображает колено над стопой, поэтому 足球 — «нога-мяч». В 踢 и 跑 есть 足 («нога») с 易 и 包 как подсказками звучания, а в 游 — 氵 («вода») с 斿: пинают и бегают ногами, а плавают в воде. В 动 есть 力 («сила»): двигаться. 飞 изображает птицу с раскинутыми крыльями, а 鸟 — птица. 打 — 扌 («рука») плюс 丁: ударять, поэтому 打开 — «ударом открыть», а 帮 — помогать. 忘 — 亡 («погибнуть») над 心: вещь, потерянная из сердца, то есть забыть. 完 значит «закончить», а 考 — «сдавать экзамен».", ["Они каждый день после обеда играют в футбол.", "Этот ребёнок бегает очень быстро.", "Маленькая птичка летает в небе.", "Пожалуйста, включи мне компьютер."]], ["Пинать или бить, помочь или оказать услугу", "В играх с мячом 踢 употребляют для ноги, а 打 — для руки или ракетки: 踢足球, 打篮球. 打 встречается и во многих других выражениях, например 打电话, 打车 и 打开; обычное чтение — dǎ, хотя словарь даёт и dá, «дюжина». Сам по себе 动 значит «двигаться»: 别动 — «не двигайся». 跑 и 游 — простые глаголы «бежать» и «плыть», а 跑步 и 游泳 называют занятия. 帮 берёт объект (帮我), а 帮忙 — глагол с объектом внутри и разделяется: 帮个忙. 忘 — забыть: 我忘了, а 完 — результат после глагола: 吃完, 写完. 考 — сдавать экзамен, а 考试 — экзамен.", ["Он любит играть в баскетбол, но не любит футбол.", "Я забыл его имя.", "Ты уже поел?", "Ты не мог бы оказать мне услугу?"]]], [["Как устроены слова о людях и теле", "手 изображает кисть с пальцами, а 头 (упрощённое от 頭) значит «голова»; 个子 — рост или телосложение человека, а 子 изображает ребёнка. 姓 — 女 («женщина») плюс 生 («рождаться»), след древних родов, названных по матерям, а 名 — 夕 («вечер») плюс 口: в темноте называют своё имя вслух, поэтому 姓名 — фамилия и имя. 孩 — 子 («ребёнок») плюс 亥, а 儿 происходит от 兒, «дитя», поэтому 小孩儿 — ребёнок, а 女孩儿 и 男孩儿 — девочка и мальчик; 儿 — это произносимое окончание «р». 候 — 亻 плюс 侯, поэтому 时候 — время, а 小时候 — «малое время»: детство. 高 изображает высокую башню, а 中 — линию посередине, поэтому 高中 — старшая школа. 位 — 亻 плюс 立: человек, стоящий на своём месте, а значит, вежливое счётное слово для людей.", ["Пожалуйста, напишите свои фамилию и имя.", "Какая у тебя фамилия?", "У меня болит голова, и я хочу немного отдохнуть.", "Он высокий, и руки у него тоже большие."]], ["Имена, счёт людей и детство", "姓 — глагол для родовой фамилии: 你姓什么? 名字 — имя или полное имя, а 姓名 — официальное «фамилия и имя», которое пишут в анкете. 名 тоже официально считает людей: 一名学生. 位 — вежливое счётное слово для людей: 一位老师. 小时候 значит «когда я был маленьким» и служит обстоятельством времени: 我小时候住在北京. 个子 описывает рост и телосложение: 个子高. 手 и 头 — части тела: 头疼 значит «головная боль», а 手 есть ещё в 手机 и 手表. 小孩儿 — разговорное слово для ребёнка, близкое к 孩子, а 女孩儿 и 男孩儿 — девочка и мальчик; 儿 на письме часто опускают. 高中 — три года старшей школы, ведущие к 大学.", ["В детстве я очень любил смотреть телевизор.", "Этот врач — мой друг.", "Эта девочка и тот мальчик — одноклассники.", "Она учитель старшей школы."]]], [["Как устроены слова о времени", "周 значит «круг, цикл», поэтому 周 — неделя, а 一周 — неделя по длительности. 时 — 日 («солнце») плюс 寺: время. 年 когда-то показывало человека, несущего урожай зерна, а 过 — 辶 плюс 寸, проходить, поэтому 过年 — «проходить год», встречать Новый год. 学 показывает ребёнка 子 под крышей, а 开 когда-то показывало две руки, поднимающие засов двери, поэтому 开学 — начало учебного года. 从 показывает одного человека, идущего за другим: «от», поэтому 从小 — «с малых лет». 快 — 忄 («сердце») плюс 夬, быстрый, а 要 когда-то изображало талию, поэтому 快要 значит «вот-вот». 有 показывает руку, держащую кусок мяса: иметь, поэтому 有时 — «бывают времена», иногда. 正 — 止 («стопа»), идущая прямо к черте: точно в цель, а значит, «как раз, именно». 万 когда-то изображало скорпиона (萬), а потом было занято для «десяти тысяч».", ["На следующей неделе у нас начинаются занятия.", "В неделе семь дней.", "Он с детства любит играть в футбол.", "Скоро пойдёт дождь, пойдёмте домой."]], ["Иногда, прямо сейчас и десять тысяч", "周 — сокращённая форма 星期: 下周 то же, что 下个星期, а 周末 — выходные. 时 — краткое письменное «когда»: 吃饭时; в речи говорят 时候. 快要 стоит перед глаголом и 了: 快要下雨了, «вот-вот пойдёт дождь»; не ставьте перед ним точное время, поэтому нельзя 明天快要下雨. 有时 употребляется парами: 我有时坐地铁，有时走路. 正 показывает, что действие в процессе: 他正看电视呢, более лёгкий вариант 正在. 万 — десять тысяч, и китайцы считают ими: 一万, 十万, а «двадцать тысяч» — 两万 (не 二万). 过年 — глагол с объектом: 过年回家, и тот же 过 есть в 过生日. 从小 значит «с детства»: 他从小喜欢唱歌.", ["Иногда я езжу на метро, а иногда хожу пешком.", "Он как раз смотрит телевизор.", "В моём университете двадцать тысяч студентов.", "На Новый год я поеду домой."]]], [["Как устроены слова оценки", "错 — 钅 («металл») плюс 昔, значит «неправильный», поэтому 不错 — «не неправильный»: довольно хорошо. В 坏 слева стоит 土 («земля»), мысль об оседающей почве, поэтому оно значит «плохой» или «сломанный». 意 — 音 («звук») над 心, а 思 — 田 над 心: в обоих есть сердце, поэтому 意思 — смысл, а 有意思 — «имеет смысл», интересный, тогда как 没意思 — скучный. 不好意思 буквально говорит, что смысл «недостаточно хорош»: вам неловко или вы просите прощения. 但 — 亻 плюс 旦, значит «но». В 啊 есть 口 («рот»), потому что это звук речи, а 地 — 土 плюс 也. 跟 — 足 («нога») плюс 艮: идти по пятам, отсюда «с». 样 — образ, поэтому 这样 — «этот образ», таким образом, а 这么, 那么 и 那样 указывают на «настолько» или «так». 网 изображает сеть, поэтому 网上 — «в сети», онлайн.", ["Его китайский довольно хорош.", "Мой телефон сломался.", "Этот фильм очень интересный.", "Извините, где здесь станция?"]], ["Вежливые слова, «de» и «вот так»", "不错 — мягкий комплимент, «неплохо». 坏 значит «плохой» или «сломанный»: 手机坏了 и 坏人; 不好 — более мягкое «нехорошо». 有意思 — интересный (книга, человек), а 好玩儿 — весёлый (игра, занятие); 没意思 — скучный. 不好意思 — вежливое «извините» и ещё «неловко»: 我不好意思问; 对不起 оставляют для настоящего извинения. 但 — короткое «но», как в 虽然…但…. 啊 смягчает или согревает фразу: 好啊, 是啊. 地 связывает определяющее слово с глаголом: 高兴地说, «сказать радостно»; различайте три de: 的 присоединяет существительное, 地 присоединяет глагол, а 得 стоит после глагола. 跟 значит «с»: 我跟他去; 跟…一样 значит «такой же, как». 这么 и 那么 стоят перед прилагательными: 这么大, 那么远; 这样 и 那样 значат «вот так» и «так»: 这样做. 网上 значит «онлайн»: 在网上买东西.", ["Он радостно засмеялся.", "Я хочу пойти с тобой.", "При таком сильном дожде давайте не будем выходить.", "Он купил книгу в интернете."]]]];
+    var TT = [["运动与动作", "Sports & actions", "Спорт и действия", "Key words and grammar for this topic. Tap any word to open its details.", "Ключевые слова и грамматика темы. Нажмите на слово, чтобы открыть подробности.", "篮球 足球 球 踢 跑 游 动 飞 鸟 打 打开 帮 帮忙 忘 完 考", ["他喜欢踢足球，也喜欢打篮球。|Tā xǐhuan tī zúqiú, yě xǐhuan dǎ lánqiú.|He likes playing football and basketball.|Он любит играть в футбол и в баскетбол.", "请帮我打开门。|Qǐng bāng wǒ dǎkāi mén.|Please open the door for me.|Пожалуйста, помоги мне открыть дверь."], "yùndòng"], ["人物与成长", "People & growing up", "Люди и взросление", "Key words and grammar for this topic. Tap any word to open its details.", "Ключевые слова и грамматика темы. Нажмите на слово, чтобы открыть подробности.", "个子 头 手 姓名 名 女孩儿 男孩儿 小孩儿 小时候 高中 位", ["这个小孩儿很高兴。|Zhège xiǎoháir hěn gāoxìng.|This child is very happy.|Этот малыш очень рад.", "这位老师小时候住在北京。|Zhè wèi lǎoshī xiǎoshíhou zhù zài Běijīng.|This teacher lived in Beijing as a child.|Этот учитель в детстве жил в Пекине."], "rénwù"], ["时间与数量", "Time & quantity", "Время и количество", "Key words and grammar for this topic. Tap any word to open its details.", "Ключевые слова и грамматика темы. Нажмите на слово, чтобы открыть подробности.", "周 时 过年 开学 从小 快要 有时 正 万", ["下周我们开学。|Xiàzhōu wǒmen kāixué.|School starts for us next week.|На следующей неделе у нас начинаются занятия.", "我们快要过年了。|Wǒmen kuàiyào guònián le.|The New Year is almost here.|Скоро Новый год."], "shíjiān"], ["评价与说话", "Opinions & ways of speaking", "Оценки и способы речи", "Key words and grammar for this topic. Tap any word to open its details.", "Ключевые слова и грамматика темы. Нажмите на слово, чтобы открыть подробности.", "不错 坏 有意思 没意思 不好意思 但 啊 地 跟 这样 这么 那么 那样 网上", ["这本书很有意思，我看了两遍。|Zhè běn shū hěn yǒuyìsi, wǒ kàn le liǎng biàn.|This book is very interesting; I read it twice.|Эта книга очень интересная, я прочитал её дважды.", "不好意思，我来晚了。|Bù hǎoyìsi, wǒ lái wǎn le.|Sorry, I’m late.|Извините, я опоздал."], "píngjià"]], DD = [[["How sport and action words are built", "球 is 王 (jade) plus 求: a jade ball. 篮 is 竹 (bamboo) plus 监: a basket, so 篮球 is “basket ball”, and 足 pictures a knee over a foot, so 足球 is “foot ball”. 踢 and 跑 both carry 足 (foot) with 易 and 包 as sound clues, and 游 carries 氵 (water) with 斿: you kick and run with the foot, and swim in water. 动 contains 力 (strength): to move. 飞 pictures a bird with spread wings and 鸟 is a bird. 打 is 扌 (a hand) plus 丁: to strike, so 打开 is to strike open, and 帮 is to help. 忘 is 亡 (to perish) over 心: a thing lost from the heart, so to forget. 完 is to finish, and 考 means to take a test.", ["他们 每 天 下午 踢 足球|Tāmen měi tiān xiàwǔ tī zúqiú.|They play football every afternoon.", "那 个 孩子 跑 得 很 快|Nà ge háizi pǎo de hěn kuài.|That child runs very fast.", "小 鸟 在 天 上 飞|Xiǎo niǎo zài tiān shàng fēi.|The little bird is flying in the sky.", "请 帮 我 打开 电脑|Qǐng bāng wǒ dǎkāi diànnǎo.|Please turn on the computer for me."]], ["Kick or hit, help or do a favour", "Ball games use 踢 for the foot and 打 for the hand or a racket: 踢足球, 打篮球. 打 appears in many other phrases, such as 打电话, 打车 and 打开; its usual reading is dǎ; read dá, it means “a dozen”. 动 alone means “to move”: 别动 is “don’t move”. 跑 and 游 are the plain verbs “run” and “swim”, while 跑步 and 游泳 name the activities. 帮 takes an object (帮我), but 帮忙 is verb-object and splits: 帮个忙. 忘 is to forget: 我忘了, and 完 is a result after a verb: 吃完, 写完. 考 is to take a test, and 考试 is an exam.", ["他 喜欢 打篮球 ， 不 喜欢 踢足球|Tā xǐhuan dǎlánqiú, bù xǐhuan tīzúqiú.|He likes playing basketball but not football.", "我 忘 了 他 的 名字|Wǒ wàng le tā de míngzi.|I forgot his name.", "你 吃 完 了 吗|Nǐ chī wán le ma?|Have you finished eating?", "你 能 帮 我 一 个 忙 吗|Nǐ néng bāng wǒ yí gè máng ma?|Could you do me a favour?"]]], [["How people and body words are built", "手 pictures a hand with its fingers, and 头 (simplified from 頭) means head; a 个子 is a person’s build or height, and 子 pictures a child. 姓 is 女 (woman) plus 生 (to be born), a trace of old clans named through mothers, and 名 is 夕 (evening) plus 口: in the dark you call your name aloud, so 姓名 is a full name. 孩 is 子 (child) plus 亥, and 儿 comes from 兒, a child, so 小孩儿 is a child, and 女孩儿 and 男孩儿 are a girl and a boy; the 儿 is a spoken “r” ending. 候 is 亻 plus 侯, so 时候 is a time, and 小时候 is “small time”: childhood. 高 pictures a tall tower and 中 a line through the middle, so 高中 is senior high school. 位 is 亻 plus 立: a person standing in their place, and so a polite measure word for people.", ["请 写 下 你 的 姓名|Qǐng xiě xià nǐ de xìngmíng.|Please write down your full name.", "你 姓 什么|Nǐ xìng shénme?|What is your surname?", "我 头 疼 ， 想 休息 一会儿|Wǒ tóu téng, xiǎng xiūxi yíhuìr.|My head aches and I want to rest for a moment.", "他 的 个子 很 高 ， 手 也 很 大|Tā de gèzi hěn gāo, shǒu yě hěn dà.|He is tall, and his hands are big too."]], ["Names, counting people and childhood", "姓 is a verb for your family name: 你姓什么? 名字 is your given name or full name, and 姓名 is the formal “full name” you write on a form. 名 also counts people in a formal way: 一名学生. 位 is the polite measure word for people: 一位老师. 小时候 is “when I was little”, a time phrase: 我小时候住在北京. 个子 describes build: 个子高. 手 and 头 are body parts: 头疼 is “a headache”, and 手 is also in 手机 and 手表. 小孩儿 is a casual word for a child, close to 孩子, and 女孩儿 and 男孩儿 are a girl and a boy; the 儿 is often left out in writing. 高中 is the three years of senior high school that lead to 大学.", ["我 小时候 很 喜欢 看 电视|Wǒ xiǎoshíhou hěn xǐhuan kàn diànshì.|When I was little I loved watching TV.", "这 位 医生 是 我 的 朋友|Zhè wèi yīshēng shì wǒ de péngyou.|This doctor is my friend.", "那 个 女孩儿 和 那 个 男孩儿 是 同学|Nà ge nǚháir hé nà ge nánháir shì tóngxué.|That girl and that boy are classmates.", "她 是 高中 的 老师|Tā shì gāozhōng de lǎoshī.|She is a senior high school teacher."]]], [["How time words are built", "周 means a cycle, so 周 is a week and 一周 is a week long. 时 is 日 (sun) plus 寺: time. 年 once showed a person carrying a harvest of grain, and 过 is 辶 plus 寸, to pass, so 过年 is to pass the year, to celebrate the New Year. 学 shows a child 子 under a roof, and 开 once showed two hands lifting a door bar, so 开学 is the opening of school. 从 shows one person following another: “from”, so 从小 is “since small”. 快 is 忄 (heart) plus 夬, quick, and 要 once pictured a waist, so 快要 means “quickly about to”. 有 shows a hand holding a piece of meat: to have, so 有时 is “to have times”, sometimes. 正 is 止 (a foot) heading straight toward a line: right on target, and so “exactly, just”. 万 once pictured a scorpion (萬) and was borrowed for ten thousand.", ["下 周 我们 开学|Xià zhōu wǒmen kāixué.|We start school next week.", "一 周 有 七 天|Yì zhōu yǒu qī tiān.|A week has seven days.", "他 从小 就 喜欢 踢足球|Tā cóngxiǎo jiù xǐhuan tīzúqiú.|He has loved playing football since he was little.", "天 快要 下雨 了 ， 我们 回 家 吧|Tiān kuàiyào xiàyǔ le, wǒmen huí jiā ba.|It’s about to rain, so let’s go home."]], ["Sometimes, right now and ten thousand", "周 is a shorter form of 星期: 下周 is the same as 下个星期, and 周末 is the weekend. 时 is a short, written “when”: 吃饭时; in speech people say 时候. 快要 goes before a verb and 了: 快要下雨了, “it’s about to rain”; do not put a fixed time before it, so not 明天快要下雨. 有时 pairs up: 我有时坐地铁，有时走路. 正 shows that something is under way: 他正看电视呢, a lighter version of 正在. 万 is ten thousand and Chinese counts by it: 一万, 十万, and 两万 (not 二万). 过年 is verb-object: 过年回家, and the same 过 appears in 过生日. 从小 is “since childhood”: 他从小喜欢唱歌.", ["我 有时 坐 地铁 ， 有时 走路|Wǒ yǒushí zuò dìtiě, yǒushí zǒulù.|Sometimes I take the subway and sometimes I walk.", "他 正 看 电视 呢|Tā zhèng kàn diànshì ne.|He is watching TV right now.", "我 的 大学 有 两 万 个 学生|Wǒ de dàxué yǒu liǎng wàn gè xuésheng.|My university has twenty thousand students.", "过年 的 时候 ， 我 要 回 家|Guònián de shíhou, wǒ yào huí jiā.|At New Year I’m going home."]]], [["How judgement words are built", "错 is 钅 (metal) plus 昔 and means wrong, so 不错 is “not wrong”: pretty good. 坏 has 土 (earth) on its left, the idea of ground giving way, so it means bad or broken. 意 is 音 (sound) over 心, and 思 is 田 over 心: both carry a heart, so 意思 is meaning, and 有意思 is “has meaning”, interesting, while 没意思 is boring. 不好意思 literally says that the sense is “not good enough”: you feel embarrassed or you are sorry. 但 is 亻 plus 旦 and means “but”. 啊 has 口 (a mouth) because it is a spoken sound, and 地 is 土 plus 也. 跟 is 足 (a foot) plus 艮: to follow at someone’s heels, hence “with”. 样 is a shape, so 这样 is “this shape”, this way, and 这么, 那么 and 那样 point to “this much” or “that way”. 网 pictures a net, so 网上 is “on the net”, online.", ["他 的 汉语 很 不错|Tā de Hànyǔ hěn búcuò.|His Chinese is quite good.", "我 的 手机 坏 了|Wǒ de shǒujī huài le.|My phone is broken.", "这 个 电影 很 有意思|Zhè ge diànyǐng hěn yǒuyìsi.|This film is very interesting.", "不好意思 ， 请问 车站 在 哪儿|Bù hǎoyìsi, qǐngwèn chēzhàn zài nǎr?|Excuse me, where is the station?"]], ["Polite words, “de” and “this way”", "不错 is a mild compliment, “not bad”. 坏 means bad or broken: 手机坏了 and 坏人; 不好 is a milder “not good”. 有意思 is interesting (a book, a person), while 好玩儿 is fun (a game, an activity); 没意思 is boring. 不好意思 is a polite “excuse me” and also “embarrassed”: 我不好意思问; 对不起 is kept for a real apology. 但 is a short “but”, as in 虽然…但…. 啊 softens or warms a sentence: 好啊, 是啊. 地 links a describing word to a verb: 高兴地说, “say happily”; keep the three de’s apart: 的 joins a noun, 地 joins a verb, and 得 follows a verb. 跟 means “with”: 我跟他去; 跟…一样 means “the same as”. 这么 and 那么 go before adjectives: 这么大, 那么远; 这样 and 那样 mean “like this” and “like that”: 这样做. 网上 means “online”: 在网上买东西.", ["他 高兴 地 笑 了|Tā gāoxìng de xiào le.|He laughed happily.", "我 想 跟 你 一起 去|Wǒ xiǎng gēn nǐ yìqǐ qù.|I want to go with you.", "这么 大 的 雨 ， 我们 别 出门 了|Zhème dà de yǔ, wǒmen bié chūmén le.|With rain this heavy, let’s not go out.", "他 在 网上 买 了 一 本 书|Tā zài wǎngshàng mǎi le yì běn shū.|He bought a book online."]]]], RR = [[["Как устроены слова о спорте и действиях", "球 — 王 («нефрит») плюс 求: нефритовый шар. 篮 — 竹 («бамбук») плюс 监: корзина, поэтому 篮球 — «корзина-мяч», а 足 изображает колено над стопой, поэтому 足球 — «нога-мяч». В 踢 и 跑 есть 足 («нога») с 易 и 包 как подсказками звучания, а в 游 — 氵 («вода») с 斿: пинают и бегают ногами, а плавают в воде. В 动 есть 力 («сила»): двигаться. 飞 изображает птицу с раскинутыми крыльями, а 鸟 — птица. 打 — 扌 («рука») плюс 丁: ударять, поэтому 打开 — «ударом открыть», а 帮 — помогать. 忘 — 亡 («погибнуть») над 心: вещь, потерянная из сердца, то есть забыть. 完 значит «закончить», а 考 — «сдавать экзамен».", ["Они каждый день после обеда играют в футбол.", "Этот ребёнок бегает очень быстро.", "Маленькая птичка летает в небе.", "Пожалуйста, включи мне компьютер."]], ["Пинать или бить, помочь или оказать услугу", "В играх с мячом 踢 употребляют для ноги, а 打 — для руки или ракетки: 踢足球, 打篮球. 打 встречается и во многих других выражениях, например 打电话, 打车 и 打开; обычное чтение — dǎ; в чтении dá это «дюжина». Сам по себе 动 значит «двигаться»: 别动 — «не двигайся». 跑 и 游 — простые глаголы «бежать» и «плыть», а 跑步 и 游泳 называют занятия. 帮 берёт объект (帮我), а 帮忙 — глагол с объектом внутри и разделяется: 帮个忙. 忘 — забыть: 我忘了, а 完 — результат после глагола: 吃完, 写完. 考 — сдавать экзамен, а 考试 — экзамен.", ["Он любит играть в баскетбол, но не любит футбол.", "Я забыл его имя.", "Ты уже поел?", "Ты не мог бы оказать мне услугу?"]]], [["Как устроены слова о людях и теле", "手 изображает кисть с пальцами, а 头 (упрощённое от 頭) значит «голова»; 个子 — рост или телосложение человека, а 子 изображает ребёнка. 姓 — 女 («женщина») плюс 生 («рождаться»), след древних родов, названных по матерям, а 名 — 夕 («вечер») плюс 口: в темноте называют своё имя вслух, поэтому 姓名 — фамилия и имя. 孩 — 子 («ребёнок») плюс 亥, а 儿 происходит от 兒, «дитя», поэтому 小孩儿 — ребёнок, а 女孩儿 и 男孩儿 — девочка и мальчик; 儿 — это произносимое окончание «р». 候 — 亻 плюс 侯, поэтому 时候 — время, а 小时候 — «малое время»: детство. 高 изображает высокую башню, а 中 — линию посередине, поэтому 高中 — старшая школа. 位 — 亻 плюс 立: человек, стоящий на своём месте, а значит, вежливое счётное слово для людей.", ["Пожалуйста, напишите свои фамилию и имя.", "Какая у тебя фамилия?", "У меня болит голова, и я хочу немного отдохнуть.", "Он высокий, и руки у него тоже большие."]], ["Имена, счёт людей и детство", "姓 — глагол для родовой фамилии: 你姓什么? 名字 — имя или полное имя, а 姓名 — официальное «фамилия и имя», которое пишут в анкете. 名 тоже официально считает людей: 一名学生. 位 — вежливое счётное слово для людей: 一位老师. 小时候 значит «когда я был маленьким» и служит обстоятельством времени: 我小时候住在北京. 个子 описывает рост и телосложение: 个子高. 手 и 头 — части тела: 头疼 значит «головная боль», а 手 есть ещё в 手机 и 手表. 小孩儿 — разговорное слово для ребёнка, близкое к 孩子, а 女孩儿 и 男孩儿 — девочка и мальчик; 儿 на письме часто опускают. 高中 — три года старшей школы, ведущие к 大学.", ["В детстве я очень любил смотреть телевизор.", "Этот врач — мой друг.", "Эта девочка и тот мальчик — одноклассники.", "Она учитель старшей школы."]]], [["Как устроены слова о времени", "周 значит «круг, цикл», поэтому 周 — неделя, а 一周 — неделя по длительности. 时 — 日 («солнце») плюс 寺: время. 年 когда-то показывало человека, несущего урожай зерна, а 过 — 辶 плюс 寸, проходить, поэтому 过年 — «проходить год», встречать Новый год. 学 показывает ребёнка 子 под крышей, а 开 когда-то показывало две руки, поднимающие засов двери, поэтому 开学 — начало учебного года. 从 показывает одного человека, идущего за другим: «от», поэтому 从小 — «с малых лет». 快 — 忄 («сердце») плюс 夬, быстрый, а 要 когда-то изображало талию, поэтому 快要 значит «вот-вот». 有 показывает руку, держащую кусок мяса: иметь, поэтому 有时 — «бывают времена», иногда. 正 — 止 («стопа»), идущая прямо к черте: точно в цель, а значит, «как раз, именно». 万 когда-то изображало скорпиона (萬), а потом было занято для «десяти тысяч».", ["На следующей неделе у нас начинаются занятия.", "В неделе семь дней.", "Он с детства любит играть в футбол.", "Скоро пойдёт дождь, пойдёмте домой."]], ["Иногда, прямо сейчас и десять тысяч", "周 — сокращённая форма 星期: 下周 то же, что 下个星期, а 周末 — выходные. 时 — краткое письменное «когда»: 吃饭时; в речи говорят 时候. 快要 стоит перед глаголом и 了: 快要下雨了, «вот-вот пойдёт дождь»; не ставьте перед ним точное время, поэтому нельзя 明天快要下雨. 有时 употребляется парами: 我有时坐地铁，有时走路. 正 показывает, что действие в процессе: 他正看电视呢, более лёгкий вариант 正在. 万 — десять тысяч, и китайцы считают ими: 一万, 十万, а «двадцать тысяч» — 两万 (не 二万). 过年 — глагол с объектом: 过年回家, и тот же 过 есть в 过生日. 从小 значит «с детства»: 他从小喜欢唱歌.", ["Иногда я езжу на метро, а иногда хожу пешком.", "Он как раз смотрит телевизор.", "В моём университете двадцать тысяч студентов.", "На Новый год я поеду домой."]]], [["Как устроены слова оценки", "错 — 钅 («металл») плюс 昔, значит «неправильный», поэтому 不错 — «не неправильный»: довольно хорошо. В 坏 слева стоит 土 («земля»), мысль об оседающей почве, поэтому оно значит «плохой» или «сломанный». 意 — 音 («звук») над 心, а 思 — 田 над 心: в обоих есть сердце, поэтому 意思 — смысл, а 有意思 — «имеет смысл», интересный, тогда как 没意思 — скучный. 不好意思 буквально говорит, что смысл «недостаточно хорош»: вам неловко или вы просите прощения. 但 — 亻 плюс 旦, значит «но». В 啊 есть 口 («рот»), потому что это звук речи, а 地 — 土 плюс 也. 跟 — 足 («нога») плюс 艮: идти по пятам, отсюда «с». 样 — образ, поэтому 这样 — «этот образ», таким образом, а 这么, 那么 и 那样 указывают на «настолько» или «так». 网 изображает сеть, поэтому 网上 — «в сети», онлайн.", ["Его китайский довольно хорош.", "Мой телефон сломался.", "Этот фильм очень интересный.", "Извините, где здесь станция?"]], ["Вежливые слова, «de» и «вот так»", "不错 — мягкий комплимент, «неплохо». 坏 значит «плохой» или «сломанный»: 手机坏了 и 坏人; 不好 — более мягкое «нехорошо». 有意思 — интересный (книга, человек), а 好玩儿 — весёлый (игра, занятие); 没意思 — скучный. 不好意思 — вежливое «извините» и ещё «неловко»: 我不好意思问; 对不起 оставляют для настоящего извинения. 但 — короткое «но», как в 虽然…但…. 啊 смягчает или согревает фразу: 好啊, 是啊. 地 связывает определяющее слово с глаголом: 高兴地说, «сказать радостно»; различайте три de: 的 присоединяет существительное, 地 присоединяет глагол, а 得 стоит после глагола. 跟 значит «с»: 我跟他去; 跟…一样 значит «такой же, как». 这么 и 那么 стоят перед прилагательными: 这么大, 那么远; 这样 и 那样 значат «вот так» и «так»: 这样做. 网上 значит «онлайн»: 在网上买东西.", ["Он радостно засмеялся.", "Я хочу пойти с тобой.", "При таком сильном дожде давайте не будем выходить.", "Он купил книгу в интернете."]]]];
     var used = {}; TOPS[2].forEach(function (t) { if (typeof t[5] === 'string') t[5].split(' ').forEach(function (w) { used[w] = 1; }); });
     TT.forEach(function (t, k) { var seen = {}; t[5] = t[5].split(' ').filter(function (w) { if (!WORDS[w] || seen[w] || LVW[2].indexOf(w) < 0 || used[w]) return false; seen[w] = 1; return true; }).join(' '); t[5].split(' ').forEach(function (w) { used[w] = 1; }); TOPS[2].push(t); DEEPL[2].push(DD[k]); RULS[2].push(RR[k]); });
   })();

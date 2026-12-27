@@ -1,6 +1,6 @@
 /* ---- final exam: no answers shown while taking it; full review at the end ---- */
 S2('exRev', 'Your answers', 'Ваши ответы'); S2('exYour', 'Your answer', 'Ваш ответ'); S2('exRight', 'Correct answer', 'Правильный ответ');
-S2('exAll', 'All', 'Все'); S2('exWrong', 'Mistakes only', 'Только ошибки'); S2('exNoMist', 'No mistakes. Well done!', 'Ошибок нет. Отлично!');
+S2('exTabAll', 'All', 'Все'); S2('exWrong', 'Mistakes only', 'Только ошибки'); S2('exNoMist', 'No mistakes. Well done!', 'Ошибок нет. Отлично!');
 S2('w_mean', '{w} ({p}) means “{m}”.', '{w} ({p}) — «{m}».');
 S2('w_py', '{w} is read {p}.', '{w} читается {p}.');
 S2('w_rev', '“{m}” is {w} ({p}).', '«{m}» — это {w} ({p}).');
@@ -26,7 +26,7 @@ function exOpts(host, prompt, opts, ans, onDone) {
 function exType(host, w, onDone) {
   host.textContent = ''; var p = mk('div', 'qp'); p.appendChild(mk('p', 'qt', t2('typeQ'))); var big = mk('div', 'exz sent', w); big.lang = 'zh';
   var inp = mk('input', 'input'); inp.autocapitalize = 'off'; inp.autocomplete = 'off'; inp.spellcheck = false; var nb = mk('button', 'start', t2('cont'));
-  nb.addEventListener('click', function () { nb.disabled = true; onDone({ ok: norm(inp.value) === norm(WORDS[w][1]), given: inp.value.trim() || '—', right: WORDS[w][1] }); });
+  nb.addEventListener('click', function () { nb.disabled = true; onDone({ ok: WORDS[w][1].split('/').some(function (p) { return norm(inp.value) === norm(p); }), given: inp.value.trim() || '—', right: WORDS[w][1] }); });
   inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') nb.click(); });
   p.append(big, mk('div', 'mean', wm(w).split(';')[0]), inp); host.append(p, nb);
 }
@@ -91,13 +91,13 @@ function examQs(n) {
   return out;
 }
 function startExam(n) {
-  var qs = shuf(examQs(n)), qi = 0, recs = [], pool = LVW[n] || [];
+  var qs = shuf(examQs(n)), qi = 0, recs = [], pool = LVW[n] || []; window.zhExamBusy = false;
   examEl.textContent = ''; var bar = mk('div', 'lbar'), trk = mk('span', 'pbt'), fl = mk('span', 'pbf'), pc = mk('span', 'pc'), host = mk('div'); trk.appendChild(fl); bar.append(trk, pc); examEl.append(bar, host);
   function next() {
     if (qi >= qs.length) return finish();
     var q = qs[qi]; fl.style.width = Math.round(100 * qi / qs.length) + '%'; pc.textContent = (qi + 1) + '/' + qs.length; host.textContent = '';
     var pr = '', why = '', pq = mk('div', 'qp'), big, w = q.w;
-    function done(r) { recs.push({ ok: r.ok, i: q.i, p: pr, given: r.given, right: r.right, why: r.ok ? '' : why }); qi++; next(); window.scrollTo(0, 0); }
+    function done(r) { recs.push({ ok: r.ok, i: q.i, p: pr, given: r.given, right: r.right, why: r.ok ? '' : why }); qi++; window.zhExamBusy = true; next(); window.scrollTo(0, 0); }
     if (q.t === 'mean' || q.t === 'py') {
       pr = w + ' — ' + t2(q.t === 'mean' ? 'meanQ' : 'pyQ');
       why = q.t === 'mean' ? fmtq(t2('w_mean'), { w: w, p: WORDS[w][1], m: wm(w).split(';')[0] }) : fmtq(t2('w_py'), { w: w, p: WORDS[w][1] });
@@ -124,6 +124,7 @@ function startExam(n) {
     ruFill(examEl);
   }
   function finish() {
+    window.zhExamBusy = false;
     var ok = recs.filter(function (r) { return r.ok; }).length, weak = {}; recs.forEach(function (r) { if (!r.ok) weak[r.i] = 1; });
     var sc = Math.round(100 * ok / qs.length), pass = sc >= 80; PROG.exam = PROG.exam || {}; if (sc / 100 > (PROG.exam[n] || 0)) PROG.exam[n] = sc / 100; sv2(); fl.style.width = '100%'; pc.textContent = '100%'; host.textContent = '';
     var c = mk('div', 'tcard'); c.append(mk('span', 'tem', pass ? '🏆' : '📚'), mk('h3', 'sec', t2('score') + ': ' + sc + '% (' + ok + '/' + qs.length + ')'), mk('div', 'bub', pass ? t2(n >= 6 ? 'exAll' : 'exPassed') : t2('exFail')));
@@ -135,7 +136,7 @@ function startExam(n) {
     host.appendChild(mk('h3', 'sec', t2('exRev')));
     var tabs = mk('div'); tabs.style.cssText = 'display:flex;gap:8px;margin:6px 0 12px'; var list = mk('div'); var showWrong = false;
     function tabBtn(k, wrongOnly) { var b = mk('button', 'chip', t2(k)); b.addEventListener('click', function () { showWrong = wrongOnly; [].forEach.call(list.children, function (d) { d.hidden = wrongOnly && d.dataset.ok === '1'; }); [].forEach.call(tabs.children, function (x) { x.style.borderColor = ''; }); b.style.borderColor = 'var(--ink)'; }); return b; }
-    var tA = tabBtn('exAll', false), tW = tabBtn('exWrong', true); tA.style.borderColor = 'var(--ink)'; tabs.append(tA, tW); host.append(tabs, list);
+    var tA = tabBtn('exTabAll', false), tW = tabBtn('exWrong', true); tA.style.borderColor = 'var(--ink)'; tabs.append(tA, tW); host.append(tabs, list);
     recs.forEach(function (r, k) {
       var d = mk('div', 'bub'); d.dataset.ok = r.ok ? '1' : '0'; d.style.cssText = 'margin-bottom:10px;border-left:4px solid ' + (r.ok ? '#1F8A4C' : '#C2362F');
       var h = mk('div', '', (r.ok ? '✓ ' : '✗ ') + (k + 1) + '. ' + r.p); h.style.fontWeight = '700'; h.lang = 'zh'; d.appendChild(h);

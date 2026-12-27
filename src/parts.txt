@@ -72,4 +72,5 @@ js/cloud.js
 js/friends.js
 js/reviews.js
 js/push.js
+js/examguard.js
 page/08-end.html

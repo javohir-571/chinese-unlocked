@@ -51,10 +51,41 @@
     return s;
   }
   function kv(k, v) { var p = mk('p', 'kv'); p.append(mk('b', '', tr(k) + ': ')); p.append(typeof v === 'string' ? document.createTextNode(v) : v); return p; }
+  /* corrections to the example sentences in data/ex.bin, made here so nobody has to download the big files again:
+     the right pinyin for each sentence of a word, in the file's order */
+  var EXPY = {
+    '结果': ['Kǎoshì jiéguǒ chūlái le.', 'Tā nǔlì xuéxí, jiéguǒ kǎo de hěn hǎo.'],
+    '教学': ['Tā zài dàxué jiàoxué.', 'Zhè ge xuéxiào jiàoxué hěn hǎo.'],
+    '混': ['Tā hùn jìn le rénqún.', 'Shuǐ hé yóu bù néng hùn zài yìqǐ.'],
+    '泡': ['Qǐng pào yī bēi chá.', 'Tā zài pào jiǎo.'],
+    '看好': ['Dàjiā dōu kànhǎo zhè ge gōngsī.', 'Wǒ hěn kànhǎo tā.'],
+    '小偷儿': ['Xiǎotōur bèi zhuā zhù le.', 'Jiē shàng yǒu xiǎotōur.'],
+    '为': ['Tā wèi wǒ zuò le yī dùn fàn.', 'Zhè shì wèi nǐ zhǔnbèi de.'],
+    '倒': ['Qǐng gěi wǒ dào yī bēi shuǐ.', 'Tā shuāi dǎo le.'],
+    '背': ['Tā bēi zhe shūbāo shàngxué.', 'Qǐng bèi zhè shǒu shī.'],
+    '系': ['Tā zài zhōngwén xì xuéxí.', 'Qǐng jì hǎo ānquándài.'],
+    '和平': ['Dàjiā dōu xiǎng yào hépíng.', 'Wǒmen àihào hépíng.'],
+    '通道': ['Qǐng zǒu ānquán tōngdào.', 'Tōngdào hěn zhǎi.'],
+    '方言': ['Tā huì shuō jǐ zhǒng fāngyán.', 'Zhè ge dìfang de fāngyán hěn nán dǒng.'],
+    '富裕': ['Tāmen de shēnghuó hěn fùyù.', 'Cūn zi fùyù qǐlai le.'],
+    '互助': ['Línjū men hùxiāng hùzhù.', 'Zhè shì yí gè hùzhù xiǎozǔ.'],
+    '枪': ['Jǐngchá yǒu qiāng.', 'Tā ná zhe yī zhī qiāng.'],
+    '井': ['Cūn lǐ yǒu yī kǒu jǐng.', 'Tā cóng jǐng lǐ dǎ shuǐ.'],
+    '新兴': ['Zhè shì xīnxīng chǎnyè.', 'Xīnxīng chéngshì fāzhǎn hěn kuài.'],
+    '联想': ['Kàn dào hǎi, wǒ liánxiǎng dào jiāxiāng.', 'Zhè ge cí ràng rén liánxiǎng dào hěn duō dōngxi.'],
+    '宫': ['Gùgōng shì yǐqián de huánggōng.', 'Gōng lǐ yǒu hěn duō fángjiān.'],
+    '将军': ['Jiāngjūn dàilǐng shìbīng chūfā.', 'Zhè wèi jiāngjūn hěn yǒumíng.']
+  };
+  function fixEX() {
+    Object.keys(EXPY).forEach(function (w) { (EX[w] || []).forEach(function (it, i) { if (EXPY[w][i]) it[1] = EXPY[w][i]; }); });
+    /* 打 only had examples of the rare "dozen": the everyday meanings first */
+    if (EX['打']) EX['打'] = [['他喜欢打乒乓球。', 'Tā xǐhuan dǎ pīngpāngqiú.', 'He likes playing table tennis.', 'Он любит играть в настольный теннис.'],
+      ['他在打电话。', 'Tā zài dǎ diànhuà.', 'He is making a phone call.', 'Он разговаривает по телефону.']].concat(EX['打'].slice(0, 1));
+  }
   var EXZ = 'data/ex.bin?v=1';
   var EX = null, EXP = null;
   function ensureEX() {
-    if (!EXP) EXP = unz(EXZ).then(function (r) { EX = r; }).catch(function () { EX = {}; });
+    if (!EXP) EXP = unz(EXZ).then(function (r) { EX = r; fixEX(); }).catch(function () { EX = {}; });
     return EXP;
   }
   Object.assign(STR.en, { examples: 'Examples', exnote: 'Pinyin for the examples is generated automatically and may occasionally be off.' });

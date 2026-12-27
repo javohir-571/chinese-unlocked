@@ -280,7 +280,13 @@
 
   /* ---------- the player (full screen) ---------- */
   var W = null, JUST = null, HINT = null;   /* HINT: what the 💡 button does for the current exercise */
-  function play(n, i, b) { ensureDB().then(function () { playNow(n, i, b); }); }   /* character and Russian data first */
+  var WANT = null, LOADING = null;
+  function play(n, i, b) {   /* character and Russian data first; extra taps while it loads only change what will open */
+    WANT = { n: n, i: i, b: b, from: current };
+    if (LOADING) return;
+    LOADING = mk('div', 'btload'); LOADING.setAttribute('role', 'status'); LOADING.setAttribute('aria-label', 'Loading'); LOADING.appendChild(mk('i')); document.body.appendChild(LOADING);
+    ensureDB().then(function () { LOADING.remove(); LOADING = null; if (current === WANT.from) playNow(WANT.n, WANT.i, WANT.b); });
+  }
   function playNow(n, i, b) {
     var P = lessonPlan(n, i), isCk = b >= P.bites.length;
     var plan = (n === 1 && i === 0 && b === 0) ? BITE1 : isCk ? checkPlan(P) : bitePlan(P, b);
@@ -559,6 +565,8 @@
     '.lnfog svg{position:absolute;left:-10%;width:120%;height:70px;top:6px;animation:lnfogd 14s ease-in-out infinite alternate}.lnfog svg.b{top:46%;opacity:.6;animation-duration:20s;animation-direction:alternate-reverse}' +
     '.lnfog.gone{opacity:0;transition:top 1.4s cubic-bezier(.4,0,.2,1),opacity 1s .9s}' +
     '@keyframes lnfogd{from{transform:translateX(-6%)}to{transform:translateX(6%)}}' +
+    '.btload{position:fixed;left:50%;top:50%;margin:-32px 0 0 -32px;width:64px;height:64px;border-radius:50%;background:var(--surface);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.18);z-index:9500;display:flex;align-items:center;justify-content:center;pointer-events:none}' +
+    '.btload i{width:30px;height:30px;border-radius:50%;border:4px solid var(--line);border-top-color:#C2362F;animation:btspin .8s linear infinite}@keyframes btspin{to{transform:rotate(360deg)}}' +
     '.btwrap{position:fixed;inset:0;z-index:9000;background:var(--bg);display:flex;flex-direction:column}' +
     '.bthead{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 8px}' +
     '.bthint{height:38px;padding:0 10px;border-radius:19px;border:1px solid var(--line);background:var(--surface);font:inherit;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer;flex:none;white-space:nowrap}.btx,.btnote{width:38px;height:38px;border-radius:50%;border:0;background:none;font-size:26px;line-height:1;color:var(--muted);cursor:pointer;flex:none}.btnote{font-size:21px;border:1px solid var(--line);background:var(--surface)}' +

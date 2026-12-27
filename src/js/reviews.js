@@ -6,7 +6,7 @@
   var F = C.F, db = C.db;
   S2('rv_row', 'Rate the app', 'Оценить приложение');
   S2('rv_row_d', 'Tell us what you think', 'Расскажите, что вы думаете');
-  S2('rv_ttl', 'Rate Chinese Unlocked', 'Оцените Chinese Unlocked');
+  S2('rate_ttl', 'Rate Chinese Unlocked', 'Оцените Chinese Unlocked');
   S2('rv_ph', 'Your comment (what you like, what to improve)…', 'Ваш комментарий (что нравится, что улучшить)…');
   S2('rv_send', 'Send review', 'Отправить отзыв');
   S2('rv_update', 'Update review', 'Обновить отзыв');
@@ -37,7 +37,7 @@
     var ov = mk('div', 'ov'), m = mk('div', 'mdl'); ov.appendChild(m); m.style.cssText = 'max-width:440px;width:92vw';
     function close() { ov.remove(); }
     ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
-    m.appendChild(mk('h3', 'sec', t2('rv_ttl')));
+    m.appendChild(mk('h3', 'sec', t2('rate_ttl')));
     document.body.appendChild(ov);
     if (!uid()) { m.append(mk('p', 'kv', t2('rv_sign'))); var c0 = mk('button', 'start', t2('rv_close')); c0.addEventListener('click', close); m.appendChild(c0); return; }
     var val = 0, row = mk('div', 'rvstars'), btns = [];
