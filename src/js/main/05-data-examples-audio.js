@@ -330,7 +330,7 @@
     var tot = tst.qs.length, ok = 0, bad = [];
     tst.qs.forEach(function (q, k) { if (tst.ans[k] === q.c) ok++; else bad.push(k); });
     var frac = ok / tot, prev = TB[tbk(tst.i)], isBest = prev == null || frac > prev;
-    if (isBest) { TB[tbk(tst.i)] = frac; try { localStorage.setItem('zh-tests', JSON.stringify(TB)); } catch (e) {} }
+    if (isBest) { TB[tbk(tst.i)] = frac; zhPut('zh-tests', TB); }
     testEl.textContent = '';
     var c = mk('div', 'hzc');
     c.append(mk('p', 'psub', tr('result')), mk('div', 'hzbig', Math.round(frac * 100) + '%'), mk('p', 'kv', ok + ' / ' + tot), mk('p', 'kv', isBest ? tr('newbest') : tr('best', Math.round(TB[tbk(tst.i)] * 100))));
@@ -406,9 +406,9 @@
   var cardsEl = document.getElementById('cardsEl'), fcBtn = document.getElementById('fcBtn'), fc = null;
   function setLearned(w, on) {
     var a = learned[curLv] || [], i = a.indexOf(w);
-    if (on && i < 0) a.push(w); else if (!on && i >= 0) a.splice(i, 1);
+    if (on && i < 0) { a.push(w); zhStore.mark('wa', w); } else if (!on && i >= 0) { a.splice(i, 1); zhStore.mark('wd', w); }
     learned[curLv] = a;
-    try { localStorage.setItem(LKEY, JSON.stringify(learned)); } catch (e) {}
+    zhPut(LKEY, learned);
   }
   function buildDeck() {
     var lr = learned[curLv] || [];

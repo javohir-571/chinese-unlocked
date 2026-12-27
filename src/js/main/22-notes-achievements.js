@@ -41,7 +41,7 @@
   });
 
   function ld(k, d) { try { var x = JSON.parse(localStorage.getItem(k)); return x || d; } catch (e) { return d; } }
-  function sv(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function sv(k, v) { zhPut(k, v); }
   function fdate(ts) { return new Date(ts).toLocaleDateString(RU_() ? 'ru-RU' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric' }); }
   function fdt(ts) { return new Date(ts).toLocaleDateString(RU_() ? 'ru-RU' : 'en-US', { day: 'numeric', month: 'short', year: 'numeric' }); }
 
@@ -99,6 +99,7 @@
   }
   function commitSave() {
     var inp = $('nmInput'), n = ED.id ? byId(ED.id) : null, title = inp.value.trim() || (n ? n.title : defName()), now = Date.now();
+    if (n && n.body !== ED.orig && n.body !== ta.value) NS.list.push(Object.assign({}, n, { id: n.id + '-' + (n.upd || 0).toString(36), title: n.title + ' (2)' }));   /* changed on another device while it was open here: keep that text as a copy */
     if (n) { n.title = title; n.body = ta.value; n.upd = now; }
     else { var useDef = title === defName(); NS.list.push({ id: now.toString(36) + Math.random().toString(36).slice(2, 6), title: title, body: ta.value, ts: now, upd: now }); if (useDef) NS.n++; NS.draft = ''; }
     var saved = n || NS.list[NS.list.length - 1];
@@ -132,7 +133,7 @@
       del.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
       del.addEventListener('click', function (e) {
         e.stopPropagation();
-        ask({ icon: '🗑️', title: tr('n_del_t'), text: '“' + n.title + '”. ' + tr('n_del_d'), dng: true, a: [tr('n_del'), function () { NS.list = NS.list.filter(function (x) { return x.id !== n.id; }); saveNotes(); renderNotes(); }], c: [tr('n_cancel')] });
+        ask({ icon: '🗑️', title: tr('n_del_t'), text: '“' + n.title + '”. ' + tr('n_del_d'), dng: true, a: [tr('n_del'), function () { zhStore.mark('nd', n.id); NS.list = NS.list.filter(function (x) { return x.id !== n.id; }); saveNotes(); renderNotes(); }], c: [tr('n_cancel')] });
       });
       c.append(mk('b', '', n.title), mk('span', 'nprev', n.body.slice(0, 180)), mk('span', 'nwhen', fdt(n.upd)), del);
       c.addEventListener('click', function () { openNote(n.id); });

@@ -118,7 +118,7 @@
     try { paintLevels(); } catch (e) {}   /* level locks follow test mode */
   }
   function load() { var o = null; try { o = JSON.parse(localStorage.getItem(testOn() ? TKEY : KEY)); } catch (e) {} o = o && typeof o === 'object' ? o : {}; o.b = o.b || {}; o.u = o.u || {}; o.eq = o.eq || {}; o.pd = o.pd || {}; return o; }
-  function save(o) { try { localStorage.setItem(testOn() ? TKEY : KEY, JSON.stringify(o)); } catch (e) {} }
+  function save(o) { zhPut(testOn() ? TKEY : KEY, o); }
   function spent(o) { var t = 0; Object.keys(o.b).forEach(function (k) { t += +o.b[k][3] || 0; }); return t; }
   function realBalance() { var o = null; try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} o = o || {}; o.b = o.b || {}; return Math.max(0, (window.zhStarsTotal ? zhStarsTotal() : 0) - spent(o)); }
   function balance() { return testOn() ? INF : realBalance(); }
@@ -197,7 +197,7 @@
     var o = null; try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
     o = o && typeof o === 'object' ? o : {}; o.b = o.b || {}; o.u = o.u || {}; o.eq = o.eq || {}; o.pd = o.pd || {};
     o.pd.nm = {}; o.pd.nm[Date.now()] = String(n).slice(0, 16);
-    try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
+    zhPut(KEY, o);
   }
 
   /* ---------- streak freeze and repair ---------- */
@@ -218,7 +218,7 @@
     if (testOn()) return;   /* real freezes are not used up while testing */
     var g = gap(); if (!g) return;
     var o = load(), have = count('freeze', o); if (!have || g.miss.length > have) return;   /* not enough freezes: keep them (a repair may help) */
-    g.miss.forEach(function () { o.u[uid()] = [Date.now(), 'freeze']; }); save(o);
+    g.miss.forEach(function (k) { o.u['fz:' + k] = [Date.now(), 'freeze']; }); save(o);   /* one id per missed day, so two devices never use two freezes for it */
     keepDays(g.miss); say2(f(t2('sh_froze'), { n: g.len + g.miss.length }));
   }
   function repairable() { var g = gap(); return g && g.miss.length <= 2 ? g : null; }
@@ -269,7 +269,7 @@
     var k = 'a' + id; if (o.b[k]) return;
     if (n < 0) n = Math.max(n, -realBalance());
     o.b[k] = [Date.now(), 'stars', 0, -n];
-    try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
+    zhPut(KEY, o);
     refresh();
     try { if (window.zhStarsPaint) zhStarsPaint(); } catch (e) {}   /* the profile shows the new number straight away */
     if (!n) return;
@@ -424,6 +424,13 @@
   };
   paintBadge();
   setInterval(paintBadge, 15000);
-  setTimeout(function () { try { autoFreeze(); } catch (e) {} }, 10000);   /* after a cloud sync could bring in activity from another device */
+  /* first the online copy (it may bring days studied on another device), then the freezes; offline there is nothing to wait for */
+  (function freezeSoon(left) {
+    setTimeout(function () {
+      var C = window.__zhCloud, wait = C && C.user && C.user() && !C.ready() && navigator.onLine !== false;
+      if (wait && left > 0) { freezeSoon(left - 1); return; }
+      try { autoFreeze(); } catch (e) {}
+    }, 10000);
+  })(6);
   setInterval(function () { try { autoFreeze(); } catch (e) {} }, 30 * 60e3);
 })();

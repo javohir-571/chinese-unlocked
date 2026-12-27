@@ -38,7 +38,7 @@
 
   function f(s, o) { return s.replace(/%(\w+)%/g, function (_, k) { return o[k] != null ? o[k] : ''; }); }
   function load() { var o = null; try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} o = o && typeof o === 'object' ? o : {}; o.got = o.got || {}; o.log = Array.isArray(o.log) ? o.log : []; return o; }
-  function save(o) { o.log.sort(function (a, b) { return b[0] - a[0]; }); o.log = o.log.slice(0, 60); try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+  function save(o) { o.log.sort(function (a, b) { return b[0] - a[0]; }); o.log = o.log.slice(0, 60); zhPut(KEY, o); }
   function total(o) { o = o || load(); var t = 0; Object.keys(o.got).forEach(function (k) { t += +o.got[k] || 0; }); return t; }
   window.zhStarsTotal = function () { return total(); };
   function p2(n) { return (n < 10 ? '0' : '') + n; }

@@ -82,7 +82,7 @@
   function withPy(w) { return w + ' (' + py(w) + ')'; }
   /* add a word to smart review, due now */
   function toReview(w) {
-    try { var S = JSON.parse(localStorage.getItem('zh-srs')) || {}; S[w] = Object.assign({ i: 0, e: 250, r: 0, l: 0 }, S[w] || {}, { d: Date.now() }); localStorage.setItem('zh-srs', JSON.stringify(S)); if (window.zhPaintReview) zhPaintReview(); } catch (e) {}
+    try { var S = JSON.parse(localStorage.getItem('zh-srs')) || {}; S[w] = Object.assign({ i: 0, e: 250, r: 0, l: 0 }, S[w] || {}, { d: Date.now(), t: Date.now() }); zhPut('zh-srs', S); if (window.zhPaintReview) zhPaintReview(); } catch (e) {}
   }
 
   /* ---------- building the bites of a lesson ---------- */
@@ -338,7 +338,7 @@
       var e = mk('div', 'btend'), got = 0, passed = true;
       if (isCk) {
         var firstQ = total, sc = firstQ ? first / firstQ : 1; passed = sc >= 0.8;
-        try { var tb = JSON.parse(localStorage.getItem('zh-tests')) || {}, k = key(n, i); if (!(tb[k] >= sc)) { tb[k] = sc; localStorage.setItem('zh-tests', JSON.stringify(tb)); } } catch (x) {}
+        try { var tb = JSON.parse(localStorage.getItem('zh-tests')) || {}, k = key(n, i); if (!(tb[k] >= sc)) { tb[k] = sc; zhPut('zh-tests', tb); } } catch (x) {}
         if (passed) { saveProg(n, i, P, null, true); try { if (window.zhGoalEvent) zhGoalEvent('bite'); } catch (x) {} }
         if (passed && window.zhPanda) zhPanda.cheer();
         e.append((passed && window.zhPanda && zhPanda.mini()) || mk('div', 'big btpop', passed ? '🏆' : '📚'), mk('h2', '', f(t2('bt_ckdone'), { n: Math.round(sc * 100) })), mk('div', 'bub', passed ? t2('bt_ckpass') : t2('bt_ckfail')));

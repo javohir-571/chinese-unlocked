@@ -1,8 +1,10 @@
 {
   "name": "chinese-unlocked-tools",
   "private": true,
-  "description": "Developer tools only (the app itself needs no build tools beyond build.ps1). Tests the Firestore security rules in the local Firebase emulator.",
+  "description": "Developer tools only (the app itself needs no build tools beyond build.ps1). Tests the Firestore security rules and saving/syncing the learners' progress in the local Firebase emulator.",
   "scripts": {
+    "test:store": "node --test tests/store.test.mjs",
+    "test:sync": "firebase emulators:exec --only firestore --project demo-chinese-unlocked \"node --test tests/sync/sync.test.mjs\"",
     "test:rules": "firebase emulators:exec --only firestore --project demo-chinese-unlocked \"node --test tests/rules.test.mjs\""
   },
   "devDependencies": {

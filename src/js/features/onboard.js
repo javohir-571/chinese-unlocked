@@ -232,7 +232,7 @@
     if (raw && p && p.name && p.level) {
       try {
         var o = JSON.parse(raw); p.ob = o; saveProfile(p);
-        if (o.mins) { var g = JSON.parse(localStorage.getItem('zh-goal') || '{}') || {}; g.z = o.mins; delete g.g; localStorage.setItem('zh-goal', JSON.stringify(g)); }
+        if (o.mins) { var g = JSON.parse(localStorage.getItem('zh-goal') || '{}') || {}; g.z = o.mins; delete g.g; zhPut('zh-goal', g); }
         localStorage.removeItem('zh-onb');
       } catch (e) {}
     }

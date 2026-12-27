@@ -3,9 +3,7 @@
   var CFG = window.FIREBASE_CONFIG, F = window.__fb;
   if (!CFG || !F) return;
 
-  var OBJ_KEYS = ['zh-learned', 'zh-passed', 'zh-prog', 'zh-act', 'zh-ach', 'zh-notes', 'zh-profile', 'zh-tests', 'zh-srs', 'zh-goal', 'zh-stars', 'zh-shop'];
-  var TXT_KEYS = ['zh-lang', 'zh-theme'];
-  var ALL_KEYS = OBJ_KEYS.concat(TXT_KEYS);
+  var ST = zhStore;   /* saving on the device and merging two copies: main/00-store.js (also has the list of synced keys) */
 
   Object.assign(STR.en, {
     cl_in: 'Sign in with Google',
@@ -116,45 +114,10 @@
 
   var app = F.initializeApp(CFG), auth = F.getAuth(app);
   var db = F.initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
-  var reloading = false, user = null, cloudStatus = 'student', busy = false, ready = false, offline = false, lastSnap = '', timer = null, started = false, authKnown = false;
+  var reloading = false, user = null, cloudStatus = 'student', ready = false, offline = false, authKnown = false;
 
   /* ---------- helpers ---------- */
-  function getLS(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function setLS(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  function parse(s) { try { return JSON.parse(s); } catch (e) { return null; } }
-  function snap() {
-    var o = {};
-    ALL_KEYS.forEach(function (k) { var v = getLS(k); if (v !== null) o[k] = v; });
-    return JSON.stringify(o);
-  }
-  function mg(a, b) {
-    if (a === undefined || a === null) return b;
-    if (b === undefined || b === null) return a;
-    if (Array.isArray(a) && Array.isArray(b)) {
-      var seen = {}, out = [];
-      a.concat(b).forEach(function (x) { var k = JSON.stringify(x); if (!seen[k]) { seen[k] = 1; out.push(x); } });
-      return out;
-    }
-    if (typeof a === 'number' && typeof b === 'number') return Math.max(a, b);
-    if (typeof a === 'boolean' && typeof b === 'boolean') return a || b;
-    if (typeof a === 'object' && typeof b === 'object' && !Array.isArray(a) && !Array.isArray(b)) {
-      var o = {};
-      Object.keys(a).concat(Object.keys(b)).forEach(function (k) { if (!(k in o)) o[k] = mg(a[k], b[k]); });
-      return o;
-    }
-    return a; /* local wins */
-  }
-  function mergeNotes(a, b) {
-    a = a || { n: 0, list: [], draft: '' }; b = b || { n: 0, list: [], draft: '' };
-    var by = {};
-    (b.list || []).concat(a.list || []).forEach(function (x) {
-      if (!x || !x.id) return;
-      if (!by[x.id] || (x.upd || 0) >= (by[x.id].upd || 0)) by[x.id] = x;
-    });
-    var list = Object.keys(by).map(function (k) { return by[k]; }).sort(function (p, q) { return (p.ts || 0) - (q.ts || 0); });
-    return { n: Math.max(a.n || 0, b.n || 0), list: list, draft: a.draft || b.draft || '' };
-  }
-
+  var getLS = ST.get, setLS = ST.set, parse = ST.parse;
   function myLevel() {
     var m = 1;
     try {
@@ -194,54 +157,219 @@
     try { paintRole(); paintLevels(); } catch (e) {}
   }
 
-  /* ---------- online storage ---------- */
-  function userRef() { return F.doc(db, 'users', user.uid); }
-  function progRef() { return F.doc(db, 'progress', user.uid); }
+  /* ---------- online storage ----------
+     progress/{uid} = { data: text with a copy of every synced key, updated }: the same form as always, so older copies of the app
+     can read and write it too. It is read and saved with plain requests (REST) because they can say "save only if nobody saved
+     since I last looked" (updateTime). If somebody did, the online copy is read, merged and only then saved, so one device never
+     wipes out what another one saved, and nothing old waits in a queue while offline.
+     users/{uid} = the summary for the admin list. */
+  var DOCS = (F.restHost || 'https://firestore.googleapis.com') + '/v1/projects/' + CFG.projectId + '/databases/(default)/documents';
+  var MAX_BYTES = 1000000;   /* a Firestore document holds 1 MiB */
+  function bytes(s) { try { return new TextEncoder().encode(s).length; } catch (e) { return s.length * 3; } }
+  function rest(u, path, body, leavingNow) {
+    function go(fresh) {
+      return u.getIdToken(!!fresh).then(function (tok) {
+        var o = { method: body ? 'POST' : 'GET', cache: 'no-store', headers: { Authorization: 'Bearer ' + tok } }, ctl = window.AbortController ? new AbortController() : null, t = null;
+        if (body) { o.headers['Content-Type'] = 'application/json'; o.body = body; if (leavingNow && bytes(body) < 60000) o.keepalive = true; }   /* finishes even when the app is being closed */
+        if (ctl) { o.signal = ctl.signal; t = setTimeout(function () { ctl.abort(); }, 25000); }
+        return fetch(DOCS + path, o).then(function (r) {
+          return r.text().then(function (x) {
+            clearTimeout(t); var j = parse(x) || {}; if (r.ok) return j;
+            var er = (Array.isArray(j) ? j[0] : j).error || {}, e = new Error(er.message || 'http ' + r.status); e.http = r.status; e.status = er.status || ''; throw e;
+          });
+        }).catch(function (e) { clearTimeout(t); throw e; });
+      });
+    }
+    return go(false).catch(function (e) { if (e.http === 401) return go(true); throw e; });
+  }
+  /* the online copy: {data: {key: object} or null when there is none, ut: when it was last saved or null} */
+  function readCloud(u) {
+    return rest(u, '/progress/' + u.uid).then(function (d) {
+      var t = d.fields && d.fields.data && d.fields.data.stringValue, o = null;
+      if (t) { o = ST.unpack(t); if (!o) throw new Error('online copy unreadable'); }   /* never save over something we cannot read */
+      return { data: o, ut: d.updateTime || null };
+    }, function (e) { if (e.http === 404) return { data: null, ut: null }; throw e; });
+  }
+  function commit(u, text, ut, leavingNow) {
+    var name = 'projects/' + CFG.projectId + '/databases/(default)/documents/progress/' + u.uid;
+    return rest(u, ':commit', JSON.stringify({ writes: [{
+      update: { name: name, fields: { data: { stringValue: text } } },
+      updateTransforms: [{ fieldPath: 'updated', setToServerValue: 'REQUEST_TIME' }],
+      currentDocument: ut ? { updateTime: ut } : { exists: false }
+    }] }), leavingNow).then(function (j) { return (j.writeResults && j.writeResults[0] && j.writeResults[0].updateTime) || null; });
+  }
+  function changedMeanwhile(e) { return /FAILED_PRECONDITION|ALREADY_EXISTS|NOT_FOUND|ABORTED/.test(e.status || ''); }
 
-  function saveSummary(create) {
-    var d = { name: myName(), email: user.email || '', level: myLevel(), streak: myStreak(), lastActive: F.serverTimestamp() };
+  /* 'zh-sync' (on the device, shared by its tabs): u = account, ut = the online copy this device's data already contains,
+     b = the settings both agreed on (see baseOf); before the first save, pf = whose settings win */
+  function meta() { var m = parse(getLS('zh-sync')); return m && user && m.u === user.uid ? m : { u: user && user.uid }; }
+  function setMeta(ut, data) { setLS('zh-sync', JSON.stringify({ u: user.uid, ut: ut, b: ST.baseOf(data) })); }
+
+  var busy = null, savedKeys = null, savedSig = '', lastSave = 0, lastLook = 0, fails = 0, retryAt = 0, full = 0;
+  function rawKeys() { return ST.OBJ.concat(ST.TXT).map(function (k) { return getLS(k); }); }
+  function dirty() { if (!savedKeys) return true; var r = rawKeys(); return r.some(function (x, i) { return x !== savedKeys[i]; }); }
+  /* what is worth saving soon: lessons, words, tests, notes, purchases, stars, a new study day... but not study seconds */
+  function sig() {
+    var Z = window.__zh || {}, g = parse(getLS('zh-goal')) || {}, A = Z.AS || {}, s = ['zh-prog', 'zh-learned', 'zh-passed', 'zh-tests', 'zh-shop', 'zh-stars', 'zh-profile'].map(getLS);
+    try { s.push(Z.NS.list.map(function (n) { return n.id + n.upd; }).join(), Object.keys(A.got || {}).join(), JSON.stringify([A.wd, A.nd]), Z.streakNow().reached); } catch (e) {}
+    s.push(Object.keys(g.h || {}).length, g.z, g.t); return s.join('|');
+  }
+  function saved(ut, text, keys, sg) {
+    if (ut) setMeta(ut, ST.unpack(text)); savedKeys = keys; savedSig = sg; lastSave = lastLook = Date.now();
+  }
+  /* bring in the online copy c; returns what changed here and whether there is something to save */
+  function absorb(c) {
+    var L = ST.local(), C = c.data || {}, m = meta(), keep = ST.aside(user.uid), more = false;
+    if (keep) L = ST.mergeAll(L, ST.unpack(JSON.stringify(keep.data)) || {}, undefined, 'a');   /* this account's data from an earlier time on this device */
+    var M = ST.mergeAll(L, C, m.b, m.pf || 'a'), changed = ST.apply(M); M = ST.local();
+    if (c.data) setMeta(c.ut, C);
+    Object.keys(M).forEach(function (k) { if (ST.TXT.indexOf(k) >= 0 ? C[k] === undefined || (savedKeys && M[k] !== C[k] && savedKeys.indexOf(M[k]) < 0) : !ST.equal(k, M[k], C[k])) more = true; });
+    if (M['zh-notes'] && (M['zh-notes'].draft || '') !== ((C['zh-notes'] || {}).draft || '')) more = true;
+    lastLook = Date.now(); return { changed: changed, save: more };
+  }
+  /* save this device's data online. read: look at the online copy first even if nothing changed here */
+  function sync(o) {
+    o = o || {};
+    if (!user || !ready || ST.stale()) return Promise.resolve();
+    if (busy) return busy;
+    var u = user, changed = [];
+    function here() { if (user !== u || ST.stale()) throw new Error('account changed'); }
+    function save(ut, tries) {
+      var keys = rawKeys(), sg = sig(), text = ST.pack(ST.local());
+      if (bytes(text) > MAX_BYTES) { var big = new Error('too big for the online copy'); big.big = true; throw big; }
+      return commit(u, text, ut, o.leaving).then(function (ut2) { here(); saved(ut2, text, keys, sg); ST.dropAside(u.uid); }, function (e) {
+        if (!changedMeanwhile(e) || tries >= 6) throw e;
+        return new Promise(function (r) { setTimeout(r, tries ? Math.random() * 500 * tries : 0); }).then(function () { return look(tries + 1); });
+      });
+    }
+    function look(tries) {
+      return readCloud(u).then(function (c) {
+        here(); var r = absorb(c); r.changed.forEach(function (k) { if (changed.indexOf(k) < 0) changed.push(k); });
+        if (r.save) return save(c.ut, tries);
+        savedKeys = rawKeys(); savedSig = sig(); lastSave = Date.now(); ST.dropAside(u.uid);
+      });
+    }
+    var m = meta();
+    busy = Promise.resolve().then(function () { return o.read || !m.ut ? look(0) : save(m.ut, 0); }).then(function () {
+      fails = 0; retryAt = 0; full = 0; if (offline) { offline = false; paint(); }
+      busy = null; if (changed.length && !o.quiet) repaint(changed);
+      return changed;
+    }, function (e) { busy = null; failed(e); if (changed.length && !o.quiet) repaint(changed); if (o.must) throw e; return changed; });
+    return busy;
+  }
+  function failed(e) {
+    if (!user || (e && e.seen)) return; if (e) e.seen = true;   /* the first sync reports the same problem twice */
+    console.warn('cloud', e); fails++;
+    if (e && (e.http === 429 || e.big)) full = retryAt = Date.now() + 15 * 60e3;   /* the database's free limit for today is used up, or the data is too big */
+    else retryAt = Date.now() + Math.min(300e3, 10e3 * Math.pow(2, Math.min(fails, 6) - 1));   /* no connection: 10 s, 20 s ... 5 min */
+    if (!offline) { offline = true; paint(); }
+  }
+  /* Saving online costs one database write, and the free limit is shared by all learners, so:
+     something reached (a bite, a word, a note, a purchase): within a minute; only study time: every 5 minutes; and when the app is left. */
+  var SOON = 60e3, LATER = 300e3;
+  function tick() {
+    if (!user || reloading) return; var now = Date.now();
+    if (now < retryAt) return;
+    if (!ready) { begin(); return; }
+    if (fails) { sync({ read: true }); return; }
+    if (busy || document.hidden || !dirty()) return;
+    var age = now - lastSave;
+    if (age >= LATER || (age >= SOON && sig() !== savedSig)) sync().then(function () { summary(false); });
+  }
+  function leave() {
+    if (!user || !ready || full > Date.now()) return;
+    if (busy) { busy.then(function () { if (document.hidden && !busy) leave(); }); return; }   /* something may have changed since that save began */
+    if (!dirty()) return;
+    if (sig() !== savedSig || Date.now() - lastSave >= SOON) { sync({ leaving: true }); summary(true); }
+  }
+  setInterval(tick, 10000);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') { leave(); return; }
+    if (user && ready && !busy && Date.now() - lastLook > LATER) sync({ read: true });   /* back after a while: another device may have saved */
+    else tick();
+  });
+  window.addEventListener('pagehide', leave);
+  window.addEventListener('online', function () { retryAt = 0; if (!ready) begin(); else if (offline) sync({ read: true }); });
+
+  /* show what came from another device or tab, without a reload and without touching a lesson, note or window that is open */
+  function repaint(changed) {
+    try { paintLevels(); __zh.paintStreak(); if (window.zhPaintReview) zhPaintReview(); if (window.zhStarsPaint) zhStarsPaint(); } catch (e) {}
+    var p = parse(getLS('zh-profile')); if (changed.indexOf('zh-profile') >= 0 && p && p.name) document.getElementById('who').textContent = p.name;
+    if (!changed.some(function (k) { return k !== 'zh-act'; }) || !document.getElementById('welcome').hidden || !document.getElementById('place').hidden) return;
+    var open = [].some.call(document.querySelectorAll('.ov,.btwrap,.gtw,.btsheet,.pdsheet,.gdov,#noteSheet,#certModal,#ncModal,#nmModal,#fbModal'), function (e) { return !e.hidden && e.getClientRects().length; });
+    if (open || !/^(null|levels|profile|notes)$/.test(String(current))) return;
+    var y = window.scrollY; try { show(current); window.scrollTo(0, y); } catch (e) {}
+  }
+  ST.onOther = function (k) { repaint([k]); };
+
+  /* ---------- the summary for the admin list ---------- */
+  function userRef() { return F.doc(db, 'users', user.uid); }
+  var sumKey = '', sumAt = 0;
+  function summaryData() {
+    var d = { name: myName(), email: user.email || '', level: myLevel(), streak: myStreak() };
     try { if (window.__zhStats) d.stats = window.__zhStats(); } catch (e) {}
     /* sd = the last day the streak counts (today if studied today, else yesterday), so the admin panel can tell a streak that has since ended */
     try { var Z = window.__zh, sn = Z.streakNow(); d.stats = d.stats || {}; d.stats.sd = sn.reached ? Z.dkey(new Date()) : sn.n ? Z.dkey(Z.addD(new Date(), -1)) : ''; } catch (e) {}
-    d.stats = d.stats || {}; d.stats.out = false;
-    try { var pf = loadProfile(); if (pf && pf.ob) d.stats.ob = pf.ob; } catch (e) {}   /* first-visit answers (onboard.js) */   /* signed in (the admin list shows "signed out" after Sign out) */
-    if (create) { d.status = 'student'; d.createdAt = F.serverTimestamp(); }
-    return F.setDoc(userRef(), d, { merge: true });
+    d.stats = d.stats || {}; d.stats.out = false;   /* signed in (the admin list shows "signed out" after Sign out) */
+    try { var pf = loadProfile(); if (pf && pf.ob) d.stats.ob = pf.ob; } catch (e) {}   /* first-visit answers (onboard.js) */
+    return d;
   }
-  function upload() {
-    if (!user || busy || !ready) return Promise.resolve();
-    var s = snap();
-    if (s === lastSnap) return Promise.resolve();
-    if (s.length > 900000) return Promise.resolve();
-    /* never overwrite saved progress if this device's data was wiped while the page was open */
-    if (lastSnap.indexOf('"zh-profile"') >= 0 && s.indexOf('"zh-profile"') < 0) return Promise.resolve();
-    busy = true;
-    return Promise.all([
-      F.setDoc(progRef(), { data: s, updated: F.serverTimestamp() }),
-      saveSummary(false)
-    ]).then(function () { lastSnap = s; if (offline) { offline = false; paint(); } })
-      .catch(function (e) { console.warn('cloud save', e); if (!offline) { offline = true; paint(); } })
-      .then(function () { busy = false; });
+  function keyOf(d) { var s = Object.assign({}, d.stats); delete s.secs; delete s.pc; return ST.stable([d.name, d.email, d.level, d.streak, s]); }
+  function saveSummary(create) {
+    var d = summaryData(), k = keyOf(d); d.lastActive = F.serverTimestamp();
+    if (create) { d.status = 'student'; d.createdAt = F.serverTimestamp(); }
+    var was = [sumKey, sumAt]; sumKey = k; sumAt = Date.now();
+    return F.setDoc(userRef(), d, { merge: true }).catch(function (e) { sumKey = was[0]; sumAt = was[1]; throw e; });
+  }
+  /* also one write each time: at most every 5 minutes when something changed, every 20 minutes for the study time */
+  function summary(leavingNow) {
+    if (!user || !ready || offline) return; var age = Date.now() - sumAt;
+    if (age >= 20 * 60e3 || (age >= (leavingNow ? SOON : LATER) && keyOf(summaryData()) !== sumKey)) saveSummary(false).catch(function (e) { console.warn('summary', e); });
   }
 
-  function pull() {
-    return F.getDoc(progRef()).then(function (ds) {
-      if (!ds.exists()) return false;
-      var cloud = parse(ds.data().data) || {}, changed = false;
-      OBJ_KEYS.forEach(function (k) {
-        var lo = getLS(k), cl = cloud[k];
-        if (cl === undefined) return;
-        var a = parse(lo), b = parse(cl), m;
-        if (k === 'zh-profile') m = a || b;
-        else if (k === 'zh-notes') m = mergeNotes(a, b);
-        else m = mg(a, b);
-        var ms = JSON.stringify(m);
-        if (ms !== JSON.stringify(a)) { setLS(k, ms); if (k !== 'zh-act') changed = true; }   /* activity minutes alone are not worth a reload */
-      });
-      TXT_KEYS.forEach(function (k) {
-        if (getLS(k) === null && cloud[k] !== undefined) { setLS(k, cloud[k]); changed = true; }
-      });
-      return changed;
+  /* ---------- whose data is on this device? ---------- */
+  S2('ow_t', 'Is this your progress?', 'Это ваш прогресс?');
+  S2('ow_d', 'This device has progress saved by %n%.', 'На этом устройстве сохранён прогресс: %n%.');
+  S2('ow_d0', 'This device has progress saved from another account.', 'На этом устройстве сохранён прогресс другого аккаунта.');
+  S2('ow_no', 'No, open my own', 'Нет, открыть мой');
+  S2('ow_yes', 'Yes, add it to my account', 'Да, добавить в мой аккаунт');
+  S2('ow_full', 'There is not enough free space on this device to switch accounts.', 'На устройстве не хватает места, чтобы сменить аккаунт.');
+  var askBox = null, restored = '';   /* restored = the account that was already signed in when the page opened */
+  function nameIn(o) { return String(((o && o['zh-profile']) || {}).name || '').trim(); }
+  function askOwner(name) {
+    return new Promise(function (done) {
+      if (askBox) askBox.remove();
+      var ov = askBox = mk('div', 'ov'), m = mk('div', 'mdl'); ov.id = 'ownerAsk'; ov.appendChild(m);   /* no way around it: closing it by mistake must not mix two people's data */
+      var no = mk('button', 'start', t2('ow_no')), yes = mk('button', 'start ghost', t2('ow_yes'));
+      yes.style.cssText = 'background:transparent;color:var(--ink);border:1px solid var(--line);margin-top:10px'; no.style.marginTop = '14px';
+      function end(v) { ov.remove(); askBox = null; done(v); }
+      no.addEventListener('click', function () { end(false); }); yes.addEventListener('click', function () { end(true); });
+      var h = mk('h3', 'sec', t2('ow_t')); h.style.marginTop = '0'; m.append(h, mk('p', 'kv', name ? t2('ow_d').replace('%n%', name) : t2('ow_d0')), no, yes);
+      document.body.appendChild(ov);
+    });
+  }
+  /* before anything is saved for this account: does the data on the device belong to it? c = its online copy.
+     Resolves to true when the page has to reload. */
+  function settleOwner(u, c) {
+    var own = ST.owner(), uid = u.uid, L = ST.local(), who = nameIn(L);
+    function adopt(pf) { setLS('zh-sync', JSON.stringify({ u: uid, pf: pf })); ST.setOwner(uid); return false; }
+    function swap() {   /* somebody else's: put it aside on this device (it returns when they sign in here) and open this account's own */
+      var keep = ST.aside(uid), o = c.data || {};
+      if (own !== '~' && !ST.putAside(own || 'old')) { say2(t2('ow_full')); throw new Error('no space to put the other account aside'); }
+      if (keep) o = ST.mergeAll(ST.unpack(JSON.stringify(keep.data)) || {}, o, undefined, 'a');
+      if (!o['zh-lang'] && getLS('zh-lang')) o['zh-lang'] = getLS('zh-lang'); if (!o['zh-theme'] && getLS('zh-theme')) o['zh-theme'] = getLS('zh-theme');
+      ST.replace(uid, o, keep ? keep.dev : null); return true;
+    }
+    if (own === uid) return Promise.resolve(false);
+    if (own === '~') return Promise.resolve(swap());   /* the browser was closed in the middle of a switch */
+    if (own === null) {
+      if (getLS('zh-cloud-adm') === null) return Promise.resolve(adopt('b'));   /* learned as a guest: it joins the account; an existing account keeps its own name and settings */
+      if (restored === uid || !who || who.toLowerCase() === nameIn(c.data).toLowerCase()) return Promise.resolve(adopt('a'));   /* first start after the update */
+    } else if (!who) return Promise.resolve(swap());
+    return askOwner(who).then(function (mine) {
+      if (user !== u || ST.owner() !== own) throw new Error('account changed');
+      if (!mine) return swap();
+      adopt('b'); fresh = true; return false;
     });
   }
 
@@ -279,38 +407,41 @@
     }).catch(function (e) { console.warn('owner news', e); });
   }
 
-  function begin() {
-    if (started) return;
-    started = true;
-    F.getDoc(userRef()).then(function (us) {
-      var first = !us.exists();
-      try { var ca = !first && us.data().createdAt; createdMs = ca && ca.toMillis ? ca.toMillis() : Date.now(); } catch (e) { createdMs = Date.now(); }
-      applyStatus(first ? 'student' : us.data().status);
-      return (first ? saveSummary(true) : Promise.resolve()).then(pull);
-    }).then(function (changed) {
-      var tries = +(sessionStorage.getItem('zh-cloud-rl') || 0);
-      if (changed && tries < 3) {
-        try { sessionStorage.setItem('zh-cloud-rl', String(tries + 1)); } catch (e) {}
-        try { var cv = typeof current === 'string' ? current : ''; if (/^(settings|profile|levels|practice|games|writing(:.*)?|speaking(:.*)?|trans|shop|friends|prod|notes|ach|review|search|panda)$/.test(cv)) sessionStorage.setItem('zh-cloud-view', cv); } catch (e) {}   /* come back to the same page after the reload */
-        reloading = true; setTimeout(function () { location.reload(); }, 150);
-        return;
-      }
-      setTimeout(function () { try { sessionStorage.removeItem('zh-cloud-rl'); } catch (e) {} }, 8000);
-      try { var rv = sessionStorage.getItem('zh-cloud-view'); if (rv) { sessionStorage.removeItem('zh-cloud-view'); if (!current) show(rv); } } catch (e) {}
-      ready = true; lastSnap = '';
-      tellJoined(); tellSignIn(); ownerNews();
-      return upload().then(function () { return saveSummary(false).catch(function () {}); });
-    }).then(function () {
-      if (!timer) timer = setInterval(upload, 15000);
-      paint();
-    }).catch(function (e) {
-      console.warn('cloud start', e); offline = true; paint(); ready = false;
-      if (!timer) timer = setInterval(upload, 15000);
-    });
+  function within(p, ms) { return Promise.race([p, new Promise(function (r, no) { setTimeout(function () { no(new Error('timeout')); }, ms); })]); }
+  function reloadPage() {
+    try { var cv = typeof current === 'string' ? current : ''; if (/^(settings|profile|levels|practice|games|writing(:.*)?|speaking(:.*)?|trans|shop|friends|prod|notes|ach|review|search|panda)$/.test(cv)) sessionStorage.setItem('zh-cloud-view', cv); } catch (e) {}   /* come back to the same page after the reload */
+    reloading = true; setTimeout(function () { location.reload(); }, 150);
   }
-
-  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') upload(); });
-  window.addEventListener('pagehide', function () { upload(); });
+  var starting = false, fresh = false;   /* fresh = start the page again after the first sync, so nothing of another account stays in memory */
+  /* once per sign-in; if it fails (no connection), tick() tries again */
+  function begin() {
+    if (!user || ready || starting || reloading || ST.stale()) return;
+    starting = true; var u = user, noName = !nameIn(ST.local());
+    function here() { if (user !== u) throw new Error('account changed'); }
+    readCloud(u).then(function (c) { here(); return settleOwner(u, c); }).then(function (swapped) {
+      if (swapped) { reloadPage(); return; }
+      here();
+      return within(F.getDoc(userRef()), 25000).then(function (us) {
+        here(); var first = !us.exists(), x = first ? {} : us.data();
+        try { createdMs = x.createdAt && x.createdAt.toMillis ? x.createdAt.toMillis() : Date.now(); } catch (e) { createdMs = Date.now(); }
+        applyStatus(first ? 'student' : x.status);
+        if (!first) { sumKey = keyOf(Object.assign({}, x, { stats: x.stats || {} })); try { sumAt = x.stats.out ? 0 : x.lastActive.toMillis(); } catch (e) { sumAt = 0; } }
+        return first ? within(saveSummary(true), 25000) : null;
+      }).then(function () { here(); ready = true; return sync({ read: true, must: true, quiet: true }); }).then(function (changed) {
+        here(); starting = false;
+        var lang2 = changed.indexOf('zh-lang') >= 0 || changed.indexOf('zh-theme') >= 0, tries = +(sessionStorage.getItem('zh-cloud-rl') || 0);
+        /* a name, language or look that this page did not have yet: start again with it. Anything else is shown at once. */
+        if (tries < 3 && (fresh || lang2 || (noName && changed.indexOf('zh-profile') >= 0))) { try { sessionStorage.setItem('zh-cloud-rl', String(tries + 1)); } catch (e) {} reloadPage(); return; }
+        if (changed.length) repaint(changed);
+        setTimeout(function () { try { sessionStorage.removeItem('zh-cloud-rl'); } catch (e) {} }, 8000);
+        try { var rv = sessionStorage.getItem('zh-cloud-view'); if (rv) { sessionStorage.removeItem('zh-cloud-view'); if (!current) show(rv); } } catch (e) {}
+        tellJoined(); tellSignIn(); ownerNews();
+        if (Date.now() - sumAt > 60 * 60e3) saveSummary(false).catch(function () {}); else summary(false);
+        paint();
+      });
+    }).catch(function (e) { starting = false; ready = false; if (user === u) failed(e); });
+  }
+  function stop() { ready = false; starting = false; offline = false; fails = 0; retryAt = 0; full = 0; savedKeys = null; savedSig = ''; sumKey = ''; sumAt = 0; if (askBox) { askBox.remove(); askBox = null; } }
 
   /* ---------- sign in / out ---------- */
   function signIn() {
@@ -325,12 +456,12 @@
   }
   S2('cl_out_q', 'Are you sure you want to sign out of Chinese Unlocked?', 'Вы уверены, что хотите выйти из Chinese Unlocked?');
   function signOut() {
-    return upload().catch(function () {}).then(function () {
-      if (timer) { clearInterval(timer); timer = null; }
-      started = false; ready = false;
-      return F.setDoc(userRef(), { stats: { out: true }, lastActive: F.serverTimestamp() }, { merge: true }).catch(function () {})
-        .then(function () { return window.__zhPush ? __zhPush.signout() : null; });   /* the owner gets a phone notification (needs the sign-in, so before signing out) */
-    }).then(function () {
+    var u = user; if (!u) return Promise.resolve();
+    function soon(p) { return within(p, 6000).catch(function () {}); }   /* without a connection signing out must not hang; what is not saved yet stays on the device for this account */
+    return soon(Promise.resolve(busy).then(function () { return ready && dirty() ? sync() : null; })).then(function () {
+      ready = false;
+      return soon(F.setDoc(F.doc(db, 'users', u.uid), { stats: { out: true }, lastActive: F.serverTimestamp() }, { merge: true }));
+    }).then(function () { return window.__zhPush ? soon(Promise.resolve(__zhPush.signout())) : null; }).then(function () {   /* the owner gets a phone notification (needs the sign-in, so before signing out) */
       if (getLS('zh-cloud-adm') === '1') { ADM_OK = false; ROLE = 'admin'; CLOUD_ROLE = 'student'; cloudStatus = 'student'; setLS('zh-cloud-adm', '0'); sv2(); }
       return F.signOut(auth);
     }).then(function () { try { paintRole(); paintLevels(); } catch (e) {} });
@@ -597,10 +728,10 @@
       ANNS = list; if (window.__annSet) window.__annSet(list); return list;
     });
   }
-  var annTick = 0;
-  function annSoon() { if (Date.now() - annTick > 60000) { annTick = Date.now(); loadAnn().catch(function () {}); } }
+  var annTick = Date.now();   /* every look costs database reads: at most every 20 minutes */
+  function annSoon() { if (Date.now() - annTick > 20 * 60e3) { annTick = Date.now(); loadAnn().catch(function () {}); } }
   loadAnn().catch(function () {});
-  setInterval(function () { loadAnn().catch(function () {}); }, 300000);
+  setInterval(function () { if (!document.hidden) annSoon(); }, 300000);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') annSoon(); });
 
   function annEditor(host, existing, done) {
@@ -796,12 +927,14 @@
   window.__zhSignIn = openPrivacy;
   window.__zhSignOut = signOut;
   window.__zhGoogleBtn = googleBtn;
-  var sawOut = false;
+  var sawOut = false, authKnownReal = false, hadUser = '';   /* hadUser = the last account signed in while this page is open */
   F.onAuthStateChanged(auth, function (u) {
     /* signed out -> signed in while the app is open = a real sign-in (a reopened app that was already signed in is not) */
     if (u && !user && sawOut) { try { sessionStorage.setItem('zh-justin', '1'); } catch (e) {} }
     if (!u) sawOut = true;
-    user = u || null; authKnown = true;
+    if (!authKnownReal) { authKnownReal = true; if (u) restored = u.uid; }
+    if ((user && user.uid) !== (u && u.uid)) { stop(); if (hadUser && u && hadUser !== u.uid) fresh = true; }
+    user = u || null; authKnown = true; if (u) hadUser = u.uid;
     paint();
     if (user) begin();
     try { if (window.__zhAuthHook) window.__zhAuthHook(); } catch (e) {}

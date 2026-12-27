@@ -36,7 +36,7 @@
   /* ---------- activity store (per-day actions + seconds) ---------- */
   var ACTKEY = 'zh-act', ACT = { d: {} };
   try { var _a = JSON.parse(localStorage.getItem(ACTKEY)); if (_a && _a.d) ACT = _a; } catch (e) {}
-  function saveAct() { try { localStorage.setItem(ACTKEY, JSON.stringify(ACT)); } catch (e) {} }
+  function saveAct() { zhPut(ACTKEY, ACT); }
   function p2(n) { return (n < 10 ? '0' : '') + n; }
   function dkey(d) { return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
   function pkey(k) { var a = k.split('-'); return new Date(+a[0], +a[1] - 1, +a[2], 12); }

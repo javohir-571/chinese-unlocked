@@ -2,7 +2,7 @@
    Every word the learner has met (words in lessons they started + words they marked as learned) becomes a card.
    Each card comes back after a growing number of days: forgotten words come back soon, well-known words rarely.
    Stored in localStorage 'zh-srs' (synced to the cloud for signed-in users):
-     { "<word>": { d: due time (ms), i: interval (days), e: ease (x100), r: correct in a row, l: times forgotten }, "~n": { "<day>": new cards started that day } } */
+     { "<word>": { d: due time (ms), i: interval (days), e: ease (x100), r: correct in a row, l: times forgotten, t: time of the last answer }, "~n": { "<day>": new cards started that day } } */
 (function () {
   var KEY = 'zh-srs', NEW_PER_DAY = 20, DAY = 864e5;
   S2('rv', 'Review', 'Повторение');
@@ -42,7 +42,7 @@
   document.head.appendChild(css);
 
   function load() { try { var o = JSON.parse(localStorage.getItem(KEY)); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
-  function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+  function save(o) { zhPut(KEY, o); }
   function today0() { var d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); }
   function dayKey() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 
@@ -125,7 +125,7 @@
   function lvOf(w) { for (var n = 1; n <= 6; n++) if ((LVW[n] || []).indexOf(w) >= 0) return n; return '?'; }
   function grade(w, g) {
     var S = load(), isNew = !S[w];
-    S[w] = next(S[w], g);
+    S[w] = next(S[w], g); S[w].t = Date.now();   /* when it was answered: on two devices the latest answer counts */
     if (isNew) { var dk = dayKey(), cnt = ((S['~n'] || {})[dk]) || 0; S['~n'] = {}; S['~n'][dk] = cnt + 1; }   /* only today's count is kept */
     save(S); Q.shift(); done++;
     if (g === 0 && !again[w]) { again[w] = 1; Q.push(w); }   /* forgotten words come back once more at the end of this session */

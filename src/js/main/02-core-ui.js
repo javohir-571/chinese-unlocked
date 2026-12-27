@@ -95,7 +95,7 @@
     try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; }
   }
   function saveProfile(p) {
-    try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) {}
+    zhPut(KEY, p);
   }
   function setLevel(g) {
     level = g;
@@ -120,7 +120,7 @@
     var p = { name: name, level: level };
     saveProfile(p);
     for (var q = 1; q < level; q++) PASSED[q] = 1;
-    try { localStorage.setItem('zh-passed', JSON.stringify(PASSED)); } catch (e) {}
+    zhPut('zh-passed', PASSED);
     enter(p);
   }
   goalBtns.forEach(function (b) {
@@ -180,7 +180,8 @@
     var i = a.indexOf(w);
     if (i < 0) a.push(w); else a.splice(i, 1);
     learned[curLv] = a;
-    try { localStorage.setItem(LKEY, JSON.stringify(learned)); } catch (e) {}
+    zhStore.mark(i < 0 ? 'wa' : 'wd', w);   /* so another device knows it was ticked or un-ticked on purpose */
+    zhPut(LKEY, learned);
   }
   function paintNote() {
     document.getElementById('note').textContent = tr('learned', lvCount(curLv));

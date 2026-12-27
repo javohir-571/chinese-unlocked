@@ -9,6 +9,7 @@ data/data-files.html
 data/pinyin.html
 data/russian-glosses.html
 page/03-main-script-open.html
+js/main/00-store.js
 js/main/01-setup-and-hsk1-words.js
 js/main/02-core-ui.js
 js/main/03-hsk1-lessons-a.js

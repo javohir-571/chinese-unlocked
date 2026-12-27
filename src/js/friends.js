@@ -65,25 +65,26 @@
 
   /* ---------- my code and public card ---------- */
   var myCode = null, lastPub = '';
+  function pubText(d) { return JSON.stringify([d.name, d.level, d.streak, d.day, d.code]); }
   function pubData() { return { name: nm(), level: C.level() || 1, streak: C.streak() || 0, day: (window.__zh && __zh.streakNow().reached) ? today() : '', code: myCode }; }
   function ensureCode() {
     if (myCode) return Promise.resolve(myCode);
     var u = me(); if (!u) return Promise.reject(new Error('signed out'));
     return F.getDoc(F.doc(db, 'pub', u.uid)).then(function (ds) {
-      var d = ds.exists() ? ds.data() : null; if (d && d.code) { myCode = d.code; return myCode; }
+      var d = ds.exists() ? ds.data() : null; if (d && d.code) { myCode = d.code; lastPub = pubText(d); return myCode; }   /* unchanged: no need to save it again */
       return make(0);
     });
     function make(tries) {
       var c = newCode();
       return F.setDoc(F.doc(db, 'codes', c), { uid: u.uid, name: nm() }).then(function () {
-        myCode = c; var pd = pubData(); return F.setDoc(F.doc(db, 'pub', u.uid), pd).then(function () { lastPub = JSON.stringify(pd); return c; });
+        myCode = c; var pd = pubData(); return F.setDoc(F.doc(db, 'pub', u.uid), pd).then(function () { lastPub = pubText(pd); return c; });
       }, function (e) { if (tries < 4) return make(tries + 1); throw e; });
     }
   }
   function syncPub() {
     if (!me() || !C.ready() || !myCode) return;
-    var d = pubData(), s = JSON.stringify(d); if (s === lastPub) return;
-    F.setDoc(F.doc(db, 'pub', me().uid), d).then(function () { lastPub = s; }).catch(function (e) { console.warn('pub', e); });
+    var d = pubData(), s = pubText(d), was = lastPub; if (s === was) return;
+    lastPub = s; F.setDoc(F.doc(db, 'pub', me().uid), d).catch(function (e) { lastPub = was; console.warn('pub', e); });
   }
 
   /* ---------- gifts ---------- */
@@ -340,12 +341,14 @@
   /* background work once signed in and synced */
   var begun = false;
   setInterval(function () {
-    if (!me() || !C.ready()) { begun = false; return; }
+    if (!me() || !C.ready()) { begun = false; if (!me()) { myCode = null; lastPub = ''; REQS = []; } return; }
     if (!begun) { begun = true; ensureCode().then(syncPub).catch(function (e) { console.warn('code', e); }); collectGifts(); collectGrants(); collectRequests(); checkSent(); handleInvite(); if (current === 'friends') page(); }
     else syncPub();
   }, 3000);
-  setInterval(collectGifts, 10 * 60e3);
-  setInterval(function () { if (!document.hidden) { collectRequests(); checkSent(); collectGrants(); } }, 3 * 60e3);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && begun) { collectRequests(); checkSent(); } });
+  /* gifts, stars from the owner, requests: right after the start, then every 15 minutes while the app is on screen (each look costs database reads) */
+  var looked = Date.now();
+  function lookAgain() { if (document.hidden || !begun || Date.now() - looked < 15 * 60e3) return; looked = Date.now(); collectRequests(); checkSent(); collectGrants(); collectGifts(); }
+  setInterval(lookAgain, 60e3);
+  document.addEventListener('visibilitychange', lookAgain);
   setTimeout(handleInvite, 9000);   /* not signed in: remind about the invite */
 })();

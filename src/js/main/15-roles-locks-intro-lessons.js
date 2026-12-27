@@ -1,7 +1,7 @@
   /* ===== v2: roles, level locks, introduction, interactive lessons ===== */
 var ADMIN_CODE = null, ADM_OK = false, ROLE = 'admin', CLOUD_ROLE = 'student', PROG = {};
 try { ADM_OK = localStorage.getItem('zh-cloud-adm') === '1'; ROLE = localStorage.getItem('zh-role') || 'admin'; PROG = JSON.parse(localStorage.getItem('zh-prog')) || {}; } catch (e) {}
-function sv2() { try { localStorage.setItem('zh-admin-ok', ADM_OK ? '1' : '0'); localStorage.setItem('zh-role', ROLE); localStorage.setItem('zh-prog', JSON.stringify(PROG)); } catch (e) {} }
+function sv2() { try { localStorage.setItem('zh-admin-ok', ADM_OK ? '1' : '0'); localStorage.setItem('zh-role', ROLE); } catch (e) {} zhPut('zh-prog', PROG); }
 /* everything unlocked: only for the owner and admins, and only while Test mode is on (Settings). Otherwise everyone sees the app as a student. */
 function isAdm() { var t = false; try { t = localStorage.getItem('zh-testmode') === '1'; } catch (e) {} return ADM_OK && t; }
 function unlocked(n) { return isAdm() || (!!PROG.intro && (n === 1 || !!PASSED[n - 1] || ((PROG.exam || {})[n - 1] || 0) >= 0.8)); }

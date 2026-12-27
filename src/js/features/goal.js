@@ -65,7 +65,7 @@
     if (SZ.indexOf(o.z) < 0) o.z = !o.m || o.m <= 10 ? (o.m && o.m <= 5 ? 'easy' : 'normal') : 'hard';   /* from the old minutes setting */
     if (!o.t) o.t = '19:00'; o.h = o.h || {}; o.c = o.c || {}; return o;
   }
-  function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+  function save(o) { zhPut(KEY, o); }
   function p2(n) { return (n < 10 ? '0' : '') + n; }
   function dk(d) { return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
   function today() { return dk(new Date()); }
