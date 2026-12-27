@@ -171,6 +171,7 @@
       go.addEventListener('click', function () { st.i = 1; draw(); });
       hv.addEventListener('click', function () { if (window.__zhSignIn) __zhSignIn(); });
       bt.append(go, hv);
+      var ia = window.zhInApp && zhInApp.row(); if (ia) bt.insertBefore(ia, hv);   /* opened inside Instagram etc. */
       function hideHv() { hv.hidden = !window.__zhSignIn || !!(window.__zhUser && __zhUser()); }   /* only while signed out */
       hideHv(); setTimeout(hideHv, 300); setTimeout(hideHv, 2500);
       inn.append(w, bt);

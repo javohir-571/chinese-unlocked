@@ -351,7 +351,8 @@
   }
   function relabel() { gBtns.forEach(function (g) { g.tx.textContent = tr('cl_in'); }); }
 
-  function openPrivacy() {
+  function openPrivacy(force) {
+    if (force !== true && window.zhInApp && zhInApp.open(function () { openPrivacy(true); })) return;   /* inside Instagram etc. Google refuses the sign-in (inapp.js) */
     var ov = mk('div', 'ov'), m = mk('div', 'mdl'); ov.appendChild(m);
     m.style.maxHeight = '90vh'; m.style.overflowY = 'auto';
     function close() { ov.remove(); }

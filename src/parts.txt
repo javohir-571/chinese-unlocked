@@ -60,6 +60,7 @@ js/features/social.js
 js/features/speaking.js
 js/features/camera.js
 js/features/coursepath.js
+js/features/inapp.js
 js/features/onboard.js
 js/features/backnav.js
 js/features/sfx.js
