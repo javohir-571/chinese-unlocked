@@ -70,6 +70,13 @@ is split across `src/js/main/*.js`), so keep edits inside a part self-consistent
 If anything in `data/` or `audio/` changes, bump `VERSION` in `sw.js` and the `?v=` numbers (sw.js PRECACHE list and
 `src/data/data-files.html`), or returning users keep old files. Files must stay under ~25 MB.
 
+- **How the page opens** (`sw.js`, Dec 2026): the copy saved on the device shows at once; the newest version downloads in the
+  background and appears at the NEXT opening (a manual refresh waits up to 3 s for it). If the app never reached its first
+  screen, the next opening asks the server first. A bad release: publish the fix as usual; if showing the saved copy is
+  itself the problem, set `PAGE_FIRST = false` in `sw.js` and publish. Test: `npm run test:sw`.
+- Swipes: snow, lights and the small panda pause during a swipe (`.swmove`); the next page is built while nothing moves,
+  then slides in (`window.zhSwipeShow` = no entrance animation of its own).
+
 ## Firestore rules
 `firestore.rules` is a copy of the published rules (Firebase console, project `learn-chinese-57861`; that ID is permanent and cannot be renamed).
 Test them in the local emulator (no account needed):
@@ -87,7 +94,7 @@ register on this server; test offline behaviour on the live site. Portable Node.
 - Speaking tones (`speaking.js`): while the word is read the microphone pitch is measured too (`ptStart`, autocorrelation every 20 ms), each syllable's shape is matched to the four tones (`analyseTones`) and replaces the recogniser's tone verdict, so scores vary (not always 100). If the phone will not share the microphone (`audio-capture`) it falls back to recogniser-only. Listening restarts itself until `idleMs` of silence (25-30 s), tap the mic to stop. Dialogue topics = learner's level and below (`myLevel()`). No "we heard" text anywhere.
 - Speaking fix notes (Dec 2026): pitch measuring (`PT`) is only used on computers (`pointer:coarse` = off): on phones opening the microphone twice (pitch + recogniser) made the recogniser hear nothing. Dialogues use ONE continuous listening session (`listen(o, idleMs, keep=true)`) across all lines; right sound + right tone = 100%. Writing: 3 characters = one row on screens 1024px+, triangle (2 + centred 1) on phones. Swipe: `html{overflow-x:hidden}` is permanent (toggling it during the swipe made phones flicker the bar).
 - Speaking v3 (Dec 2026): pitch + recogniser run together on every device (pitch mic opened first, `ptStart()` is a promise); if the recogniser hears nothing but the voice was measured, the tones alone are judged (`toneOnly`, max 85%, note shown); dialogues use `analyseTones` per line (window since the last line, sandhi-aware: 3-3, 不, 一) and show tips under the line. Recogniser is always `continuous`. Swipe: `main`, `.topbar`, `#bar` stay on their own compositor layers permanently, drag is batched with requestAnimationFrame and tab geometry is cached per swipe. Writing hint = thin red centre line only.
-- Swipe v3: the page moves with `left` (position:relative during the gesture), NOT a transform and NO will-change: a transform/will-change on the tall `main` makes one huge graphics layer and phones then drop the top/bottom bars for a moment. Frames use `sched()` (rAF + timer back-up). Writing hint = median line, width 62 (looks like a plain red brush line). sw.js fetches the page with `cache:'no-cache'`. Speaking read page: stops as soon as the voice ends (~1 s of silence) and uses the pending guess or the tones; `phrases` bias for newer Chrome.
+- Swipe v3: the page moves with `left` (position:relative during the gesture), NOT a transform and NO will-change: a transform/will-change on the tall `main` makes one huge graphics layer and phones then drop the top/bottom bars for a moment. Frames use `sched()` (rAF + timer back-up). Writing hint = median line, width 62 (looks like a plain red brush line). Speaking read page: stops as soon as the voice ends (~1 s of silence) and uses the pending guess or the tones; `phrases` bias for newer Chrome.
 - Swipe v4: video showed the page widening sideways (top bar buttons cut off, bottom bar dropped): fixed with overflow-x:clip + max-width:100vw on html/body. Writing hint width 84.
 - Swipe v5: the style tag with overflow-x clip was never appended (bug from an earlier edit) - that was the real cause of widening/bar jumping; now appended. Only main's children move; main gets .swclip during a swipe.
 - Camera window also accepts Ctrl+V of a copied picture/screenshot (onPaste in camera.js, hint text cm_paste).

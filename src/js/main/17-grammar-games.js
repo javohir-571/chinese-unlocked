@@ -280,7 +280,7 @@ show = function (v) {
   var prevView = current; _show5(v);
   if (current === prevView) return;
   var host = document.getElementById(v ? 'page' : 'menu');
-  motion(host, [{ opacity: 0, transform: 'translateX(' + (dir === 'b' ? -26 : 26) + 'px)', clipPath: 'inset(0 0 100% 0)' }, { opacity: 1, transform: 'none', clipPath: 'inset(0 0 0% 0)' }], { duration: 560, easing: 'cubic-bezier(.22,1,.36,1)' });
+  if (!window.zhSwipeShow) motion(host, [{ opacity: 0, transform: 'translateX(' + (dir === 'b' ? -26 : 26) + 'px)', clipPath: 'inset(0 0 100% 0)' }, { opacity: 1, transform: 'none', clipPath: 'inset(0 0 0% 0)' }], { duration: 560, easing: 'cubic-bezier(.22,1,.36,1)' });
   stagger(host); requestAnimationFrame(movePill); setTimeout(movePill, 700);
 };
 var SEL = '.tcard,.qp,.ex,.item,.bub,.opts,.tiles,.start,.chip,.ktile,.slot,.fb,.answer,.bank,.sbox,.gp,.list,.info';

@@ -7,7 +7,9 @@
    sideways itself (scrolling rows, sliders, writing pads). */
 (function () {
   var sty = document.createElement('style');   /* the sideways overflow is hidden for good: switching it on and off during a swipe made the phone re-measure the page (flicker, lag) */
-  sty.textContent = 'html,body{overflow-x:hidden;overflow-x:clip;max-width:100vw}main.swclip{overflow-x:hidden;overflow-x:clip}';
+  sty.textContent = 'html,body{overflow-x:hidden;overflow-x:clip;max-width:100vw}main.swclip{overflow-x:hidden;overflow-x:clip}' +
+    /* while something moves under the finger, the snow, the lights and the small panda stand still, so the phone only has the swipe to draw */
+    '.swmove .nysnow i,.swmove .nygar i,.swmove .pzmini,.swmove .pzmini *{animation-play-state:paused!important}';
   document.head.appendChild(sty);
   var ORDER = [null, 'settings', 'profile'];
   var st = null, W = 375;
@@ -22,13 +24,14 @@
   }
   function drawerOn() { var d = document.getElementById('drawer'); return !!(d && d.classList.contains('on')); }
   function busy() {
-    if (document.querySelector('.ov,.gdov,.btwrap,.gtw,.lgback:not([hidden]),.cert,.pdsheet,.btsheet')) return true;
+    if (document.querySelector('.ov,.gdov,.btwrap,.gtw,.lgback:not([hidden]),.pdsheet,.btsheet')) return true;
     var w = document.getElementById('welcome'); if (w && !w.hidden) return true;
     var cm = document.getElementById('certModal'); if (cm && !cm.hidden) return true;
     return document.body.classList.contains('nsplit');
   }
   function idx() { var c = typeof current === 'undefined' ? null : current; return ORDER.indexOf(c || null); }
   function main() { return document.querySelector('main'); }
+  function still(on) { document.documentElement.classList.toggle('swmove', on); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
   /* ----- the side menu follows the finger ----- */
@@ -40,6 +43,7 @@
     if (sc) { sc.style.transition = 'none'; sc.style.visibility = 'visible'; sc.style.opacity = String(p); }
   }
   function drawerEnd(open) {
+    still(false);
     var d = document.getElementById('drawer'), sc = document.getElementById('scrim'); if (!d) return;
     ['transition', 'visibility', 'transform'].forEach(function (k) { d.style[k] = ''; });
     if (sc) ['transition', 'visibility', 'opacity'].forEach(function (k) { sc.style[k] = ''; });
@@ -77,7 +81,7 @@
     for (var i = 0; i < m.children.length; i++) { var c = m.children[i]; if (c.hidden) continue; c.style.position = 'relative'; c.style.left = x + 'px'; }
   }
   function clearX(m) {
-    m.classList.remove('swclip');
+    still(false); m.classList.remove('swclip');
     for (var i = 0; i < m.children.length; i++) { var c = m.children[i]; c.style.left = ''; c.style.position = ''; }
   }
   function pageDrag(dx) {
@@ -99,25 +103,37 @@
     sched(step);
     return function () { live = false; };
   }
+  /* waits until the new page has been laid out and painted once (and the little jobs show() leaves for right after it are done) */
+  function settled(fn) { sched(function () { setTimeout(function () { sched(fn); }, 0); }); }
+  var going = false, stopMove = null;   /* going = the old page is on its way out or the next one is being built */
   function outE(k) { return k * k; }
   function inE(k) { return 1 - Math.pow(1 - k, 3); }
   function pageSpring(dx) {
     var m = main(); if (!m) return;
     pillBack();
-    tween(m, dx, 0, 220, inE, function () { clearX(m); });
+    stopMove = tween(m, dx, 0, 220, inE, function () { stopMove = null; clearX(m); });
   }
   function pageGo(dx, to) {
     var m = main(); if (!m) return;
-    var dir = dx < 0 ? -1 : 1;
+    var dir = dx < 0 ? -1 : 1, from = -dir * W * .6;
+    going = true;
     tween(m, dx, dir * W, 170, outE, function () {
-      show(to); pillBack();
-      tween(m, -dir * W * .6, 0, 260, inE, function () { clearX(m); });
+      /* The next page is built while nothing moves: put it at its starting place, let the phone draw it, and only then slide it in.
+         zhSwipeShow: no page animation of its own on top of the slide (it moved the whole tall page as one layer, see above). */
+      window.zhSwipeShow = true;
+      try { show(to); } catch (err) { going = false; clearX(m); pillBack(); throw err; } finally { window.zhSwipeShow = false; }
+      setX(m, from); pillBack();
+      settled(function () {
+        going = false;
+        stopMove = tween(m, from, 0, 260, inE, function () { stopMove = null; clearX(m); });
+      });
     });
   }
 
   document.addEventListener('touchstart', function (e) {
+    if (st && st.mode) finish(true);   /* a second finger: the page goes back to its place */
     st = null; PG = null;
-    if (e.touches.length !== 1) return;
+    if (e.touches.length !== 1 || going) return;
     var t = e.touches[0], dOn = drawerOn();
     if (dOn) { st = { x: t.clientX, y: t.clientY, t: Date.now(), mode: null, kind: 'close' }; return; }
     if (idx() < 0 || busy() || blocked(e.target)) return;
@@ -140,6 +156,10 @@
       }
     }
     if (e.cancelable) e.preventDefault();
+    if (st.dx == null) {   /* the first step of this swipe: a page still sliding from the last one is put in place first */
+      if (stopMove) { stopMove(); stopMove = null; var m1 = main(); if (m1) clearX(m1); }
+      still(true);
+    }
     st.dx = dx; st.last = { x: t.clientX, t: Date.now() };
     if (st.mode === 'page') pageDrag(dx);
     else if (st.mode === 'draweropen') drawerDrag(dx, true);

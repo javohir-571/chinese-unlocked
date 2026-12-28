@@ -1,3 +1,9 @@
 </script>
-<script id="swreg">if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });</script>
+<script id="swreg">if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) window.addEventListener('load', function () {
+  var sw = navigator.serviceWorker, seen = function (id) { var e = document.getElementById(id); return !!e && !e.hidden; };
+  /* the first screen is there: sw.js may keep opening the saved copy at once */
+  if (sw.controller && (seen('menu') || seen('page') || seen('welcome') || seen('place'))) sw.controller.postMessage({ zhUp: 1 });
+  /* very first visit: the offline files (about 4.5 MB) wait a moment, so they do not compete with the first screens */
+  setTimeout(function () { sw.register('sw.js').catch(function () {}); }, sw.controller ? 0 : 5000);
+});</script>
 <script id="gate">

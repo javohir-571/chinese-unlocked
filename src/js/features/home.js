@@ -70,9 +70,11 @@
     else if (n.exam) sub = f(t2('hm_exam'), { l: n.lv });
     else if (n.g != null) sub = f(t2('hm_gram'), { l: n.lv, t: n.G ? L2(n.G[1]) : '' });
     else sub = f(t2('hm_lesson'), { l: n.lv, n: n.i + 1, t: (n.T && n.T[ru ? 2 : 1]) || '' });
-    go.innerHTML = '<span class="pl">▶</span><span class="tx"><b></b><small></small></span>';
-    go.querySelector('b').textContent = t2(n.intro && !PROG.intro && !Object.keys(PROG).length ? 'hm_start' : 'hm_go');
-    go.querySelector('small').textContent = sub;
+    var ttl = t2(n.intro && !PROG.intro && !Object.keys(PROG).length ? 'hm_start' : 'hm_go'), key = ttl + '|' + sub;
+    if (go._key !== key) {   /* only when it changed: this runs at every visit to Home, also while the page slides in */
+      go._key = key; go.innerHTML = '<span class="pl">▶</span><span class="tx"><b></b><small></small></span>';
+      go.querySelector('b').textContent = ttl; go.querySelector('small').textContent = sub;
+    }
     if (go.previousSibling !== g) g.parentNode.insertBefore(go, g.nextSibling);
   }
 
@@ -82,10 +84,11 @@
   pb.addEventListener('click', function () { var d = document.querySelector('#drawer .dr-item[data-go="practice"]'); if (d) d.click(); else show('practice'); });
   function arrange() {
     var box = document.querySelector('#menu>.menu'); if (!box) return;
-    pb.querySelector('.name').textContent = t2('hm_prac');
-    ['searchBtn', 'lvToggle', 'rvBtn', 'pracBtn', 'gmBtn', 'wrBtn', 'speakTile', 'trBtn', 'shBtn'].forEach(function (id) {
-      var el = id === 'pracBtn' ? pb : $(id); if (el) box.appendChild(el);   /* appending moves it to the end: this sets the order */
-    });
+    var nm = pb.querySelector('.name'), ttl = t2('hm_prac'); if (nm.textContent !== ttl) nm.textContent = ttl;
+    var els = ['searchBtn', 'lvToggle', 'rvBtn', 'pracBtn', 'gmBtn', 'wrBtn', 'speakTile', 'trBtn', 'shBtn'].map(function (id) { return id === 'pracBtn' ? pb : $(id); }).filter(Boolean);
+    var at = box.children.length - els.length;
+    if (els.every(function (el, i) { return box.children[at + i] === el; })) return;   /* already in order: moving them again would redraw the whole grid */
+    els.forEach(function (el) { box.appendChild(el); });   /* appending moves it to the end: this sets the order */
   }
   arrange();
   var _al = applyLang; applyLang = function () { _al.apply(this, arguments); arrange(); paintGo(); };
