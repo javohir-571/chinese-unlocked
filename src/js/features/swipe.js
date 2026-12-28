@@ -8,8 +8,11 @@
 (function () {
   var sty = document.createElement('style');   /* the sideways overflow is hidden for good: switching it on and off during a swipe made the phone re-measure the page (flicker, lag) */
   sty.textContent = 'html,body{overflow-x:hidden;overflow-x:clip;max-width:100vw}main.swclip{overflow-x:hidden;overflow-x:clip}' +
-    /* while something moves under the finger, the snow, the lights and the small panda stand still, so the phone only has the swipe to draw */
-    '.swmove .nysnow i,.swmove .nygar i,.swmove .pzmini,.swmove .pzmini *{animation-play-state:paused!important}';
+    /* only while it is swiped the page has a layer of its own (moved by the graphics chip, nothing is drawn again); the red marker always has one */
+    'main.swclip>*{will-change:transform}.pill{will-change:transform}' +
+    /* the small panda's drawn parts (blinking, breathing) would make the phone draw the moving page again on every frame. Its walking and turning
+       go on (stopped halfway through a turn it was a thin line), and so do snow and lights (owner's wish) */
+    '.swclip .pzmini .pzm *{animation-play-state:paused!important}';
   document.head.appendChild(sty);
   var ORDER = [null, 'settings', 'profile'];
   var st = null, W = 375;
@@ -31,7 +34,6 @@
   }
   function idx() { var c = typeof current === 'undefined' ? null : current; return ORDER.indexOf(c || null); }
   function main() { return document.querySelector('main'); }
-  function still(on) { document.documentElement.classList.toggle('swmove', on); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
   /* ----- the side menu follows the finger ----- */
@@ -43,7 +45,6 @@
     if (sc) { sc.style.transition = 'none'; sc.style.visibility = 'visible'; sc.style.opacity = String(p); }
   }
   function drawerEnd(open) {
-    still(false);
     var d = document.getElementById('drawer'), sc = document.getElementById('scrim'); if (!d) return;
     ['transition', 'visibility', 'transform'].forEach(function (k) { d.style[k] = ''; });
     if (sc) ['transition', 'visibility', 'opacity'].forEach(function (k) { sc.style[k] = ''; });
@@ -51,82 +52,88 @@
     if (open !== is) { var mb = document.getElementById('menuBtn'); if (mb) mb.click(); }      /* the normal open / close, so everything else stays in step */
   }
 
-  /* the red tab marker glides with the finger, the bar itself never moves or hides */
+  /* The red tab marker glides with the finger; the bar itself never moves or hides. It always moves by CSS transitions, which run beside
+     the page's own work: it keeps gliding while the phone is busy (for example while the next page is being built). */
   var TABS = ['tabMenu', 'tabSettings', 'tabProfile'];
   var PG = null;
   function pillGeo() {   /* measured once per swipe, not on every finger move */
     var pl = document.querySelector('.pill'), i = idx(); if (!pl || i < 0) return null;
-    var g = { pl: pl, i: i, pos: TABS.map(function (id) { var e = document.getElementById(id); return e ? [e.offsetLeft, e.offsetTop] : [0, 0]; }) };
-    return g;
+    return { pl: pl, i: i, pos: TABS.map(function (id) { var e = document.getElementById(id); return e ? [e.offsetLeft, e.offsetTop] : [0, 0]; }) };
   }
   function pillFollow(dx) {
     if (!PG) PG = pillGeo(); if (!PG) return;
     var j = PG.i + (dx < 0 ? 1 : -1); if (j < 0 || j >= TABS.length) return;
     var a = PG.pos[PG.i], b = PG.pos[j], p = clamp(Math.abs(dx) / W, 0, 1);
-    PG.pl.style.transition = 'none';
-    PG.pl.style.transform = 'translate(' + (a[0] + (b[0] - a[0]) * p) + 'px,' + a[1] + 'px)';
+    PG.pl.style.transition = 'transform .09s linear';   /* fills the gaps between two finger moves */
+    PG.pl.style.transform = 'translate(' + (a[0] + (b[0] - a[0]) * p).toFixed(1) + 'px,' + a[1] + 'px)';
   }
-  function pillBack() { PG = null; var pl = document.querySelector('.pill'); if (pl) { pl.style.transition = ''; if (typeof movePill === 'function') movePill(); } }
+  /* one glide from where it is to a tab. Written exactly as movePill() does it, so its calls after show() change nothing. */
+  function pillTo(i) {
+    var g = PG || pillGeo(); PG = null; if (!g || !g.pos[i]) return;
+    g.pl.style.transition = 'transform .42s cubic-bezier(.25,.7,.3,1)';
+    g.pl.style.transform = 'translate(' + g.pos[i][0] + 'px,' + g.pos[i][1] + 'px)';
+  }
+  function pillFree() { var pl = document.querySelector('.pill'); if (pl) pl.style.transition = ''; }   /* taps on the tabs keep their own spring */
 
   /* ----- page follows the finger ----- */
-  /* The page is moved with "left", not with a transform: a transform turns the whole tall page into one huge graphics layer, and phones
-     then throw away the other layers (the top and bottom bars blink out). Moving with "left" keeps everything on the normal layers. */
+  /* The page is moved with a transform and, only while it moves, on a layer of its own. (Until 28 Dec 2026 it was moved with "left": the phone
+     then laid out and drew the whole page on every frame. A transform had once been blamed for bars that blink out; the real cause was the page
+     getting wider than the screen, fixed by the clipping above, and a tap on a tab always moved the page this way.) */
   /* next frame, with a timer as a back-up (a hidden or busy page may not run animation frames) */
   function sched(fn) { var d = false; function once() { if (d) return; d = true; fn(performance.now()); } requestAnimationFrame(once); setTimeout(once, 48); }
   var raf = 0, pendDx = 0;
   /* Only the things INSIDE main move, and main itself clips them: nothing ever sticks out past the screen edge, so the phone never widens the
      page (which is what pushed the top and bottom bars out of place). */
+  function kids(m) { return [].filter.call(m.children, function (c) { return !c.hidden; }); }
   function setX(m, x) {
     if (!m.classList.contains('swclip')) m.classList.add('swclip');
-    for (var i = 0; i < m.children.length; i++) { var c = m.children[i]; if (c.hidden) continue; c.style.position = 'relative'; c.style.left = x + 'px'; }
+    kids(m).forEach(function (c) { c.style.transition = 'none'; c.style.transform = 'translate3d(' + x + 'px,0,0)'; });
   }
   function clearX(m) {
-    still(false); m.classList.remove('swclip');
-    for (var i = 0; i < m.children.length; i++) { var c = m.children[i]; c.style.left = ''; c.style.position = ''; }
+    m.classList.remove('swclip');
+    [].forEach.call(m.children, function (c) { c.style.transform = ''; c.style.transition = ''; });
   }
+  /* the entrance animation of a tap (17-grammar-games.js) may still be running: it would hold the page against the finger */
+  function calm(m) { kids(m).forEach(function (c) { if (c.getAnimations) c.getAnimations().forEach(function (a) { a.cancel(); }); }); }
   function pageDrag(dx) {
     pendDx = dx; if (raf) return;
     raf = 1;
     sched(function () {
       if (!raf) return; raf = 0; var m = main(); if (!m) return;
-      setX(m, pendDx); pillFollow(pendDx);
+      pillFollow(pendDx); setX(m, pendDx);
     });
   }
-  function tween(m, from, to, ms, ease, done) {
-    var t0 = performance.now(), live = true;
-    function step(now) {
-      if (!live) return;
-      var k = Math.min(1, (now - t0) / ms), e = ease(k);
-      setX(m, from + (to - from) * e);
-      if (k < 1) sched(step); else done && done();
-    }
-    sched(step);
-    return function () { live = false; };
+  /* slides the page from one place to another as one CSS transition, so it does not stutter when the page is busy; returns a stop function */
+  function slide(m, from, to, ms, ease, done) {
+    setX(m, from);
+    var els = kids(m), first = els[0], t = 0;
+    function stop() { clearTimeout(t); if (first) first.removeEventListener('transitionend', end); }
+    function end(e) { if (e && (e.target !== first || e.propertyName !== 'transform')) return; stop(); done(); }
+    if (!first || Math.abs(from - to) < 1) { t = setTimeout(function () { end(); }, 0); return stop; }
+    void first.offsetWidth;   /* the starting place counts */
+    first.addEventListener('transitionend', end);
+    els.forEach(function (c) { c.style.transition = 'transform ' + ms + 'ms ' + ease; c.style.transform = 'translate3d(' + to + 'px,0,0)'; });
+    t = setTimeout(function () { end(); }, ms + 600);   /* back-up (a hidden page) */
+    return stop;
   }
-  /* waits until the new page has been laid out and painted once (and the little jobs show() leaves for right after it are done) */
-  function settled(fn) { sched(function () { setTimeout(function () { sched(fn); }, 0); }); }
   var going = false, stopMove = null;   /* going = the old page is on its way out or the next one is being built */
-  function outE(k) { return k * k; }
-  function inE(k) { return 1 - Math.pow(1 - k, 3); }
+  function land(m) { stopMove = null; clearX(m); pillFree(); }
   function pageSpring(dx) {
     var m = main(); if (!m) return;
-    pillBack();
-    stopMove = tween(m, dx, 0, 220, inE, function () { stopMove = null; clearX(m); });
+    pillTo(idx());
+    stopMove = slide(m, dx, 0, 240, 'cubic-bezier(.25,.7,.3,1)', function () { land(m); });
   }
   function pageGo(dx, to) {
     var m = main(); if (!m) return;
-    var dir = dx < 0 ? -1 : 1, from = -dir * W * .6;
-    going = true;
-    tween(m, dx, dir * W, 170, outE, function () {
-      /* The next page is built while nothing moves: put it at its starting place, let the phone draw it, and only then slide it in.
-         zhSwipeShow: no page animation of its own on top of the slide (it moved the whole tall page as one layer, see above). */
-      window.zhSwipeShow = true;
-      try { show(to); } catch (err) { going = false; clearX(m); pillBack(); throw err; } finally { window.zhSwipeShow = false; }
-      setX(m, from); pillBack();
-      settled(function () {
-        going = false;
-        stopMove = tween(m, from, 0, 260, inE, function () { stopMove = null; clearX(m); });
-      });
+    var dir = dx < 0 ? -1 : 1, i = ORDER.indexOf(to);
+    going = true; pillTo(i);
+    slide(m, dx, dir * W, Math.round(Math.max(90, 190 * (1 - Math.abs(dx) / W))), 'cubic-bezier(.3,.3,.7,1)', function () {
+      /* The next page is built while only the marker moves, then slides in.
+         zhSwipeShow: no page animation of its own on top of the slide; it also keeps what show() asks for several times (levelprog.js). */
+      window.zhSwipeShow = {};
+      try { show(to); } catch (err) { land(m); pillTo(idx()); throw err; } finally { window.zhSwipeShow = null; going = false; }
+      if (idx() !== i) pillTo(idx());   /* the page did not open (Settings needs sign-in) */
+      stopMove = slide(m, -dir * W * .6, 0, 280, 'cubic-bezier(.2,.7,.3,1)', function () { land(m); });
     });
   }
 
@@ -157,8 +164,9 @@
     }
     if (e.cancelable) e.preventDefault();
     if (st.dx == null) {   /* the first step of this swipe: a page still sliding from the last one is put in place first */
-      if (stopMove) { stopMove(); stopMove = null; var m1 = main(); if (m1) clearX(m1); }
-      still(true);
+      var m1 = main();
+      if (stopMove) { stopMove(); stopMove = null; if (m1) clearX(m1); }
+      if (m1 && st.mode === 'page') calm(m1);
     }
     st.dx = dx; st.last = { x: t.clientX, t: Date.now() };
     if (st.mode === 'page') pageDrag(dx);

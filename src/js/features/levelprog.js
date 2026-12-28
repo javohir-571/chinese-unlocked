@@ -40,9 +40,11 @@
   var LVOF = null;
   /* {w: {word: 1}, n: {level: how many of its words}, total}: every word counts once, in the level it belongs to */
   window.zhLearned = function () {
+    var K = window.zhSwipeShow; if (K && K.learned) return K.learned;   /* only while a swipe opens a page (it asks about 8 times): the same answer */
     if (!LVOF) { LVOF = {}; for (var n = 1; n <= 6; n++) (LVW[n] || []).forEach(function (w) { LVOF[w] = n; }); }
     var o = { w: {}, n: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 }, total: 0 };
     eachLearned(function (w) { var l = LVOF[w]; if (!l || o.w[w]) return; o.w[w] = 1; o.n[l]++; o.total++; });
+    if (K) K.learned = o;
     return o;
   };
 
