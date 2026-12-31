@@ -98,7 +98,7 @@ The Translator works between Chinese, English and Russian. Whole sentences are t
 
 ## Audio
 
-When your device has a Chinese text-to-speech voice, the app uses it. Otherwise it plays its own built-in recordings (16,769 short clips: every HSK word, every example sentence and the single characters shown inside longer words). These recordings are **computer-generated speech**, made with the [MeloTTS](https://github.com/myshell-ai/MeloTTS) voice (MIT licence, MyShell.ai) and, for a few short clips, the [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) voice (Apache 2.0), both run through [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache 2.0). The machine voice can occasionally get a tone or a reading wrong, especially for characters with more than one pronunciation. A human voice would be better; this is a free stand-in.
+When your device has a Mandarin text-to-speech voice, the app uses it (never a Cantonese one). Otherwise it plays its own built-in recordings (16,769 short clips: every HSK word, every example sentence and the single characters shown inside longer words). These recordings are **computer-generated speech**, made with the [MeloTTS](https://github.com/myshell-ai/MeloTTS) voice (MIT licence, MyShell.ai) and, for a few short clips, the [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) voice (Apache 2.0), both run through [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache 2.0). The machine voice can occasionally get a tone or a reading wrong, especially for characters with more than one pronunciation. A human voice would be better; this is a free stand-in.
 
 ## Contact
 

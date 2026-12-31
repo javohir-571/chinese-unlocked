@@ -528,81 +528,132 @@
   /* ---- built-in recordings (used when the device has no Chinese voice) ---- */
   var CLIP = { idx: null, loading: null, packs: {}, bufs: {}, ctx: null, src: null, n: 0 };
   function clipNorm(t) { return String(t).replace(/[\s　]+/g, ''); }
+  function clipBare(t) { return clipNorm(t).replace(/[，。！？、；：…,.!?;:“”"‘’'（）()《》—·-]/g, ''); }
+  /* the recording of a text; the same words with other punctuation count too (你好 finds 你好！) */
+  function clipFind(idx, text) {
+    var k = clipNorm(text), has = Object.prototype.hasOwnProperty;
+    if (has.call(idx, k)) return k;
+    if (!CLIP.bare) { CLIP.bare = {}; Object.keys(idx).forEach(function (x) { var b = clipBare(x); if (b && !has.call(CLIP.bare, b)) CLIP.bare[b] = x; }); }
+    k = clipBare(text); return k && has.call(CLIP.bare, k) ? CLIP.bare[k] : null;
+  }
   function clipIndex() {
     if (!CLIP.loading) CLIP.loading = unz('audio/index.bin?v=' + (window.AUDIO_V || '1')).then(function (j) { CLIP.idx = j; return j; }).catch(function (e) { CLIP.loading = null; throw e; });
     return CLIP.loading;
   }
+  function clipIsMp3(u) { return u.length > 100 && ((u[0] === 73 && u[1] === 68 && u[2] === 51) || (u[0] === 255 && (u[1] & 224) === 224)); }
   function clipBytes(e) {
     var p = e[0], url = 'audio/p' + p + '.bin?v=' + (window.AUDIO_V || '1');
     function cut(ab) { return ab.slice(e[1], e[1] + e[2]); }
+    function whole(r) {
+      if (!r.ok || r.status === 206) throw new Error('pack');
+      var w = r.arrayBuffer(); w.catch(function () { if (CLIP.packs[p] === w) delete CLIP.packs[p]; });   /* a broken download may be tried again */
+      CLIP.packs[p] = w; return w.then(cut);
+    }
     if (CLIP.packs[p]) return CLIP.packs[p].then(cut);
-    /* ask the server for just this one clip; if it sends the whole file instead, keep it and cut from it */
+    /* ask the server for just this one clip; if it sends the whole file instead, keep it and cut from it. The server also keeps a
+       compressed copy: a browser that asks for a piece of that one gets the wrong bytes, so the piece is checked first */
     return fetch(url, { headers: { Range: 'bytes=' + e[1] + '-' + (e[1] + e[2] - 1) } }).then(function (r) {
-      if (r.status === 206) return r.arrayBuffer();
-      if (!r.ok) throw new Error('pack');
-      CLIP.packs[p] = r.arrayBuffer(); return CLIP.packs[p].then(cut);
+      if (r.status !== 206) return whole(r);
+      return r.arrayBuffer().then(function (ab) {
+        return ab.byteLength === e[2] && clipIsMp3(new Uint8Array(ab)) ? ab : fetch(url + '&all=1').then(whole);
+      }, function () { return fetch(url + '&all=1').then(whole); });
     });
   }
   function clipCtx() {
-    if (!CLIP.ctx) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; CLIP.ctx = new AC(); }
-    if (CLIP.ctx.state === 'suspended') { try { CLIP.ctx.resume(); } catch (e) {} }
+    if (CLIP.ctx && CLIP.ctx.state === 'closed') CLIP.ctx = null;
+    if (!CLIP.ctx) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; try { CLIP.ctx = new AC(); } catch (e) { return null; } }
+    if (CLIP.ctx.state !== 'running') { try { var p = CLIP.ctx.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
     return CLIP.ctx;
+  }
+  function clipAwake(ctx) {
+    if (ctx.state === 'running') return Promise.resolve(true);
+    return new Promise(function (res) {
+      setTimeout(function () { res(ctx.state === 'running'); }, 1000);
+      try { ctx.resume().then(function () { res(ctx.state === 'running'); }, function () {}); } catch (e) {}
+    });
   }
   function clipDecode(ctx, ab) {
     return new Promise(function (res, rej) { var p = ctx.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); });
   }
+  function clipStop() { CLIP.n++; try { if (CLIP.src) CLIP.src.stop(); } catch (x) {} CLIP.src = null; }
+  /* true = it plays (or a newer tap replaced it), false = there is no recording or it cannot be played */
   function playClipText(text) {
     if (window.zhNoAudio && zhNoAudio()) return Promise.resolve(true);
     var ctx = clipCtx(); /* created inside the tap, so phones allow the sound */
     if (!ctx) return Promise.resolve(false);
-    var key = clipNorm(text), my = ++CLIP.n;
+    clipStop();
+    var my = CLIP.n; CLIP.err = false;
     return clipIndex().then(function (idx) {
-      var e = idx[key]; if (!e) return false;
+      var key = clipFind(idx, text), e = key && idx[key]; if (!e) return false;
       var ready = CLIP.bufs[key] ? Promise.resolve(CLIP.bufs[key]) : clipBytes(e).then(function (ab) {
         return clipDecode(ctx, ab);
       }).then(function (b) { CLIP.bufs[key] = b; return b; });
       return ready.then(function (b) {
         if (my !== CLIP.n) return true; /* a newer tap replaced this one */
-        try { if (CLIP.src) CLIP.src.stop(); } catch (x) {}
-        var s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(0); CLIP.src = s;
-        return true;
+        return clipAwake(ctx).then(function (on) {
+          if (my !== CLIP.n) return true;
+          if (!on) { if (CLIP.ctx === ctx) CLIP.ctx = null; return true; }   /* the phone holds the sound back: the next tap starts afresh */
+          var s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(0); CLIP.src = s;
+          return true;
+        });
       });
-    }).catch(function (e) { console.warn('clip', e); return false; });
+    }).catch(function (e) { console.warn('clip', e); if (my !== CLIP.n) return true; CLIP.err = true; return false; });
   }
-  function isZh(x) { return /^(zh|cmn|yue)/i.test(x.lang.replace('_', '-')) || /chinese|mandarin|中文|普通话/i.test(x.name); }
+  /* ---- the device's own voice: only real Mandarin counts as Chinese ----
+     Cantonese (Hong Kong, Macau) and other dialects read the same characters with other sounds, so they are never used. */
+  var NOT_MANDARIN = /cantonese|\byue\b|hong ?kong|macau|macao|гонконг|кантон|макао|粤|粵|廣東|广东话|香港|澳門|澳门|sinji|sin-ji|aasing|liaoning|shaanxi|henan|shandong|sichuan|guangxi|shanghai|\bwu\b/i;
+  var ROBOT = /^(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i;   /* toy voices of newer iPhones and Macs, first in their list */
+  function vlang(x) { return String(x.lang || '').replace(/_/g, '-').toLowerCase(); }
+  function isZh(x) {
+    var l = vlang(x);
+    if (!/^(zh|cmn|chi|zho)(-|$)/.test(l)) return false;
+    return !/-(hk|hkg|mo|mac|yue|wuu|nan|hak|gan|hsn)(-|$)/.test(l) && !/^zh-cn-[a-z]/.test(l.replace(/-#?hans.*$/, '')) && !NOT_MANDARIN.test(x.name + ' ' + (x.voiceURI || ''));
+  }
+  function isTw(x) { return /-(tw|twn|hant)(-|$)/.test(vlang(x).replace(/#/g, '')) || /taiwan|тайван|臺灣|台灣|台湾/i.test(x.name); }
   function pickVoice(code) {
     var vs = speechSynthesis.getVoices();
     if (code === 'zh-CN') {
-      var z = vs.filter(isZh);
-      return z.filter(function (x) { return /^(zh|cmn)-?(cn|hans)/i.test(x.lang.replace('_', '-')); })[0] || z.filter(function (x) { return !/hk|tw|yue|hant/i.test(x.lang + x.name); })[0] || z[0] || null;
+      /* mainland first; Taiwan is Mandarin too, only a few words differ; toy voices last */
+      var z = vs.filter(isZh), n = z.filter(function (x) { return !ROBOT.test(x.name); });
+      return n.filter(function (x) { return !isTw(x); })[0] || n[0] || z[0] || null;
     }
-    return vs.filter(function (x) { return x.lang.replace('_', '-').toLowerCase().indexOf(code.slice(0, 2)) === 0; })[0] || null;
+    return vs.filter(function (x) { return vlang(x).indexOf(code.slice(0, 2)) === 0; })[0] || null;
   }
+  var SPN = 0;   /* the newest tap; an older one must not start late */
   function speak(text, code) {
     if (window.zhNoAudio && zhNoAudio()) return;
     if (!text) return;
-    var zh = code === 'zh-CN', syn = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
-    function fallback() {
-      if (!zh) { toast(tr('nospeech')); return; }
-      var ks = clipKeys(text);
-      if (ks && playClips(ks)) return;
-      playClipText(text).then(function (ok) { if (!ok) toast(tr('novoice')); });
-    }
-    if (!syn) { fallback(); return; }
-    function go() {
-      var v = pickVoice(code);
-      if (zh && !v) { fallback(); return; }
+    var zh = code === 'zh-CN', my = ++SPN, syn = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+    clipStop(); if (zh) clipCtx();   /* unlocked inside the tap, in case the recording is needed a moment later */
+    function sayWith(v, bad) {
+      var over = false, started = 0, t0 = Date.now(), wd = 0;
+      function fail(e) { if (over || my !== SPN) return; over = true; clearTimeout(wd); bad(e); }
       try {
         var u = new SpeechSynthesisUtterance(text);
         u.lang = v ? v.lang : code; u.rate = 0.85;
         if (v) u.voice = v;
-        u.onerror = function (e) {
-          if (e.error === 'canceled' || e.error === 'interrupted') return;
-          if (zh) fallback(); else toast(tr('nospeech') + ' (' + (e.error || '?') + ')');
-        };
+        u.onstart = function () { started = Date.now(); };
+        u.onend = function () { if (Date.now() - (started || t0) < 120) fail(); else { over = true; clearTimeout(wd); } };   /* finished at once = it said nothing */
+        u.onerror = function (e) { if (e.error === 'canceled' || e.error === 'interrupted') { if (my !== SPN) over = true; return; } fail(e.error); };
+        speak.u = u;   /* kept, or some browsers forget it half-way */
         if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
         speechSynthesis.speak(u);
-      } catch (e) { fallback(); }
+        if (zh) wd = setTimeout(function () { if (started || over || my !== SPN) return; try { speechSynthesis.cancel(); } catch (e) {} fail(); }, 2500);   /* a voice that is listed but not installed stays silent */
+      } catch (e) { fail(); }
+    }
+    function fallback() {
+      if (my !== SPN) return;
+      if (!zh) { toast(tr('nospeech')); return; }
+      playClipText(text).then(function (ok) {
+        if (!ok && my === SPN) toast(tr(CLIP.err ? 'clipnet' : 'novoice'));
+      });
+    }
+    if (!syn) { fallback(); return; }
+    function go() {
+      if (my !== SPN) return;
+      var v = pickVoice(code);
+      if (zh && !v) { try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch (e) {} fallback(); return; }
+      sayWith(v, function (err) { if (zh) fallback(); else toast(tr('nospeech') + ' (' + (err || '?') + ')'); });
     }
     if (speechSynthesis.getVoices().length) { go(); return; }
     var done = false, h = function () { if (!done) { done = true; go(); } };
@@ -617,6 +668,7 @@
   }
   if ('speechSynthesis' in window) speechSynthesis.addEventListener('voiceschanged', function () { if (current === 'settings') paintVoice(); });
   document.getElementById('voiceTest').addEventListener('click', function () { speak('你好', 'zh-CN'); paintVoice(); });
+  STR.en.clipnet = 'The sound did not load. Check the internet and tap again.'; STR.ru.clipnet = 'Звук не загрузился. Проверьте интернет и нажмите ещё раз.';
   STR.en.vrec = 'Built-in recordings'; STR.ru.vrec = 'Встроенные записи';
   STR.en.tkhint = 'Tap any piece under an example to open its full breakdown.';
   STR.ru.tkhint = 'Нажмите на любую часть под примером, чтобы открыть её подробный разбор.';

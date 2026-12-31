@@ -620,7 +620,7 @@
     hungEl.textContent = m ? f(t2(m), { t: name() }) : ''; hungEl.hidden = !m;
   }
   function renderPage(say) {
-    pg.textContent = '';
+    dragEnd(null); pg.textContent = '';
     var mood = base(), w = wearing();
     var hd = mk('div', 'pzhead'), h2 = mk('h2', '', '🐼 ' + name()), rn = mk('button', '', '✏️ ' + t2('pd_rename'));
     rn.addEventListener('click', renameSheet); hd.append(h2, rn); pg.appendChild(hd);
@@ -734,7 +734,7 @@
 
   /* the food tray: drag a piece into the world, or tap it to drop it next to the panda (food is optional) */
   function paintTray() {
-    if (!tray) return; tray.textContent = '';
+    if (!tray) return; if (drag) { drag.tray = true; return; } tray.textContent = '';
     var ids = ['bamboo', 'tangerine', 'baozi', 'mooncake'].filter(function (id) { return have(id) > 0; });
     if (!ids.length) {
       var b = mk('button', 'buy', '🏪 ' + t2('pd_buyfood')); b.addEventListener('click', function () { show('shop'); }); tray.appendChild(b); return;
@@ -747,29 +747,48 @@
     });
     tray.appendChild(row);
   }
-  var drag = null;
+  /* Dragging a piece: followed on the window, not on the tray, and a repaint waits until the finger is up. The tray is drawn anew after
+     every meal; when that happened under the finger, its "let go" never arrived and the picture stayed on the screen for good. */
+  var drag = null, dragTimer = 0;
   function trayDown(e, id, it) {
-    if (e.button > 0) return; e.preventDefault();
-    drag = { id: id, sx: e.clientX, sy: e.clientY, moved: false, ghost: null, it: it };
+    if (e.button > 0) return; e.preventDefault(); if (drag) return;
+    drag = { id: id, pid: e.pointerId, mouse: e.pointerType === 'mouse', sx: e.clientX, sy: e.clientY, moved: false, ghost: null, tray: false, page: false };
     try { it.setPointerCapture(e.pointerId); } catch (x) {}
-    it.onpointermove = function (ev) {
-      if (!drag) return;
-      if (!drag.moved && Math.hypot(ev.clientX - drag.sx, ev.clientY - drag.sy) < 6) return;
-      if (!drag.moved) { drag.moved = true; drag.ghost = mk('div', 'pzghost'); drag.ghost.innerHTML = '<svg viewBox="-22 -22 44 44">' + FOOD[id] + '</svg>'; document.body.appendChild(drag.ghost); }
-      drag.ghost.style.transform = 'translate(' + ev.clientX + 'px,' + ev.clientY + 'px)';
-    };
-    it.onpointerup = it.onpointercancel = function (ev) {
-      var d = drag; drag = null; it.onpointermove = it.onpointerup = it.onpointercancel = null; if (!d) return;
-      if (d.ghost) d.ghost.remove();
-      if (!stage) return;
-      if (!d.moved) {   /* a tap: it falls from the sky next to the panda */
-        var side = A.x > 180 ? -1 : 1; dropFood(id, A.x + side * rnd(55, 95), YMAX * .75, 0); return;
-      }
-      if (ev.type === 'pointercancel') return;
-      var r = stage.getBoundingClientRect();
-      if (ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom) { var q = pt(ev); dropFood(id, q.x, Math.min(YMAX, q.y - FSZ * .4), 0); }
-    };
+    dragWatch();
   }
+  function dragWatch() { clearTimeout(dragTimer); dragTimer = setTimeout(function () { dragEnd(null); }, 20000); }   /* last resort: no sign of the finger for 20 s */
+  function dragMove(e) {
+    if (!drag || e.pointerId !== drag.pid) return;
+    if (drag.mouse && !e.buttons) { dragEnd(null); return; }   /* the button was let go outside the window */
+    dragWatch();
+    if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 6) return;
+    if (!drag.moved) { drag.moved = true; drag.ghost = mk('div', 'pzghost'); drag.ghost.innerHTML = '<svg viewBox="-22 -22 44 44">' + FOOD[drag.id] + '</svg>'; document.body.appendChild(drag.ghost); }
+    drag.ghost.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px)';
+  }
+  /* ends the drag, however it ends; ev = the finger was really lifted there, null = given up (the piece stays in the tray) */
+  function dragEnd(ev) {
+    var d = drag, to = null; if (!d) return;
+    drag = null; clearTimeout(dragTimer); if (d.ghost) d.ghost.remove();
+    if (ev && stage && !pg.hidden) {
+      if (!d.moved) to = { x: A.x + (A.x > 180 ? -1 : 1) * rnd(55, 95), y: YMAX * .75 };   /* a tap: it falls from the sky next to the panda */
+      else {
+        var r = stage.getBoundingClientRect();
+        if (ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom) { var q = pt(ev); to = { x: q.x, y: Math.min(YMAX, q.y - FSZ * .4) }; }
+      }
+    }
+    if (d.page) paint(false); else if (d.tray) paintTray();   /* what had to wait */
+    if (to) dropFood(d.id, to.x, to.y, 0);
+  }
+  window.addEventListener('pointerdown', function (e) { if (drag && (e.isPrimary || e.pointerId === drag.pid)) dragEnd(null); }, true);   /* a new touch: the old one is over */
+  window.addEventListener('pointermove', dragMove, true);
+  window.addEventListener('pointerup', function (e) { if (drag && e.pointerId === drag.pid) dragEnd(e); }, true);
+  window.addEventListener('pointercancel', function (e) { if (drag && e.pointerId === drag.pid) dragEnd(null); }, true);
+  /* the last finger is up but its pointerup never came */
+  ['touchend', 'touchcancel'].forEach(function (n) { window.addEventListener(n, function (e) { var d = drag; if (d && !e.touches.length) setTimeout(function () { if (drag === d) dragEnd(null); }, 60); }, { capture: true, passive: true }); });
+  /* the app is left or covered in the middle of a drag: the piece goes back, a carried panda is put down */
+  function letGo() { dragEnd(null); if (grab) { if (grab.moved) onUp(); else grab = null; } }
+  window.addEventListener('blur', letGo); window.addEventListener('pagehide', letGo);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) letGo(); });
 
   /* leaving a lesson: the panda asks you to stay */
   function askLeave(onLeave) {
@@ -783,7 +802,7 @@
 
   function paint(say) {
     paintMini();
-    if (typeof current !== 'undefined' && current === 'panda') { if (!owned()) { show(null); return; } renderPage(say === undefined ? false : say); }
+    if (typeof current !== 'undefined' && current === 'panda') { if (!owned()) { show(null); return; } if (drag) { drag.page = true; return; } renderPage(say === undefined ? false : say); }
   }
 
   window.zhPanda = {
@@ -797,7 +816,7 @@
   show = function (v) {
     var on = v === 'panda' && owned();
     if (v === 'panda' && !on) v = 'shop';
-    _showPd(v); pg.hidden = !on;
+    dragEnd(null); _showPd(v); pg.hidden = !on;
     if (on) { document.getElementById('title').textContent = t2('pd_title'); back.textContent = lang === 'ru' ? 'Назад' : 'Back'; window.scrollTo(0, 0); renderPage(); }
     else { if (raf) cancelAnimationFrame(raf); raf = 0; stage = null; }
     if (!v) setTimeout(paintMini, 0);
