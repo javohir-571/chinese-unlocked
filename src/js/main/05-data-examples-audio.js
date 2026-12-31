@@ -525,7 +525,8 @@
   trSrcSpeak.hidden = trSpeak.hidden = !SPEECH_OK;
   STR.en.vnone0 = 'Voice is not available inside this app. Open the page in a phone browser such as Chrome to hear pronunciation.';
   STR.ru.vnone0 = 'В этом приложении озвучка недоступна. Откройте страницу в браузере телефона, например в Chrome, чтобы услышать произношение.';
-  /* ---- built-in recordings (used when the device has no Chinese voice) ---- */
+  /* ---- built-in recordings: play first; short words are a real person (audio-cmn), the rest a computer voice.
+     index: text -> [pack, first byte, length, silence at the start to skip in ms (only newer clips)] ---- */
   var CLIP = { idx: null, loading: null, packs: {}, bufs: {}, ctx: null, src: null, n: 0 };
   function clipNorm(t) { return String(t).replace(/[\s　]+/g, ''); }
   function clipBare(t) { return clipNorm(t).replace(/[，。！？、；：…,.!?;:“”"‘’'（）()《》—·-]/g, ''); }
@@ -576,7 +577,7 @@
     return new Promise(function (res, rej) { var p = ctx.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); });
   }
   function clipStop() { CLIP.n++; try { if (CLIP.src) CLIP.src.stop(); } catch (x) {} CLIP.src = null; }
-  /* true = it plays (or a newer tap replaced it), false = there is no recording or it cannot be played */
+  /* true = it plays (or a newer tap replaced it), false = there is no recording or it cannot be played, null = the phone holds it back */
   function playClipText(text) {
     if (window.zhNoAudio && zhNoAudio()) return Promise.resolve(true);
     var ctx = clipCtx(); /* created inside the tap, so phones allow the sound */
@@ -592,8 +593,8 @@
         if (my !== CLIP.n) return true; /* a newer tap replaced this one */
         return clipAwake(ctx).then(function (on) {
           if (my !== CLIP.n) return true;
-          if (!on) { if (CLIP.ctx === ctx) CLIP.ctx = null; return true; }   /* the phone holds the sound back: the next tap starts afresh */
-          var s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(0); CLIP.src = s;
+          if (!on) { if (CLIP.ctx === ctx) CLIP.ctx = null; return null; }   /* the phone holds the sound back: the next tap starts afresh */
+          var s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(0, Math.min((e[3] || 0) / 1000, b.duration / 2)); CLIP.src = s;
           return true;
         });
       });
@@ -641,30 +642,39 @@
         if (zh) wd = setTimeout(function () { if (started || over || my !== SPN) return; try { speechSynthesis.cancel(); } catch (e) {} fail(); }, 2500);   /* a voice that is listed but not installed stays silent */
       } catch (e) { fail(); }
     }
-    function fallback() {
-      if (my !== SPN) return;
-      if (!zh) { toast(tr('nospeech')); return; }
-      playClipText(text).then(function (ok) {
-        if (!ok && my === SPN) toast(tr(CLIP.err ? 'clipnet' : 'novoice'));
-      });
+    /* the device's voice; bad(error) when there is none or it fails */
+    function device(bad) {
+      if (!syn) { bad(); return; }
+      function go() {
+        if (my !== SPN) return;
+        var v = pickVoice(code);
+        if (zh && !v) { bad(); return; }
+        sayWith(v, bad);
+      }
+      if (speechSynthesis.getVoices().length) { go(); return; }
+      var done = false, h = function () { if (!done) { done = true; go(); } };
+      speechSynthesis.addEventListener('voiceschanged', h, { once: true });
+      setTimeout(h, 800);
     }
-    if (!syn) { fallback(); return; }
-    function go() {
-      if (my !== SPN) return;
-      var v = pickVoice(code);
-      if (zh && !v) { try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch (e) {} fallback(); return; }
-      sayWith(v, function (err) { if (zh) fallback(); else toast(tr('nospeech') + ' (' + (err || '?') + ')'); });
+    if (!zh) { device(function (err) { toast(tr('nospeech') + (err ? ' (' + err + ')' : '')); }); return; }
+    try { if (syn && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel(); } catch (e) {}
+    /* Chinese: the recording first, so everyone hears the same voice; the device's voice only for a text without one */
+    var moved = false;
+    function toDevice(net) {
+      if (moved || my !== SPN) return; moved = true; clearTimeout(slow); clipStop();
+      device(function () { if (my === SPN && net !== null) toast(tr(net ? 'clipnet' : 'novoice')); });
     }
-    if (speechSynthesis.getVoices().length) { go(); return; }
-    var done = false, h = function () { if (!done) { done = true; go(); } };
-    speechSynthesis.addEventListener('voiceschanged', h, { once: true });
-    setTimeout(h, 800);
+    var slow = setTimeout(function () { if (syn && pickVoice(code)) toDevice(true); }, 4000);   /* very slow internet */
+    if (CLIP.idx && !clipFind(CLIP.idx, text)) { toDevice(false); return; }   /* decided inside the tap: iPhones want that */
+    playClipText(text).then(function (ok) { if (ok) clearTimeout(slow); else toDevice(ok === null ? null : CLIP.err); });
   }
+  setTimeout(function () { if (CLIPS_OK && navigator.onLine !== false) clipIndex().catch(function () {}); }, 1500);   /* the list of recordings, ready before the first tap */
   function paintVoice() {
     var el = document.getElementById('voiceStat');
-    if (!SPEECH_OK) { el.textContent = CLIPS_OK ? tr('vrec') : tr('vnone0'); document.getElementById('voiceTest').hidden = !CLIPS_OK; return; }
+    if (CLIPS_OK) { el.textContent = tr('vrec'); return; }
+    if (!SPEECH_OK) { el.textContent = tr('vnone0'); document.getElementById('voiceTest').hidden = true; return; }
     var vs = speechSynthesis.getVoices(), z = pickVoice('zh-CN');
-    el.textContent = z ? tr('vok') + ': ' + z.name + ' (' + z.lang + ')' : (CLIPS_OK ? tr('vrec') : tr('vnone') + vs.length);
+    el.textContent = z ? tr('vok') + ': ' + z.name + ' (' + z.lang + ')' : tr('vnone') + vs.length;
   }
   if ('speechSynthesis' in window) speechSynthesis.addEventListener('voiceschanged', function () { if (current === 'settings') paintVoice(); });
   document.getElementById('voiceTest').addEventListener('click', function () { speak('你好', 'zh-CN'); paintVoice(); });

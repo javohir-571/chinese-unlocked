@@ -26,8 +26,9 @@
        '', ''],
       ['pypinyin and jieba', 'Open-source tools used to generate the pinyin for example sentences automatically.', 'Программы с открытым кодом, с помощью которых пиньинь в примерах предложений создан автоматически.', 'MIT License', 'https://github.com/mozillazg/python-pinyin'],
       ['Firebase JS SDK', 'Google. Used for the optional Google sign-in and for saving your progress online.', 'Google. Используется для необязательного входа через Google и для сохранения прогресса онлайн.', 'Apache License 2.0', 'https://github.com/firebase/firebase-js-sdk'],
-      ['MeloTTS', 'MyShell.ai. The synthetic voice used for the built-in pronunciation recordings.', 'MyShell.ai. Синтетический голос для встроенных записей произношения.', 'MIT License', 'https://github.com/myshell-ai/MeloTTS'],
-      ['Kokoro voice model', 'hexgrad. A second synthetic voice used for a few short recordings.', 'hexgrad. Второй синтетический голос для нескольких коротких записей.', 'Apache License 2.0', 'https://huggingface.co/hexgrad/Kokoro-82M'],
+      ['Audio-CMN: word recordings', 'Yue Tan (voice), Nicolas Vion, Hugo Pierre Lopez, 2015. A real person reading most words and characters. The clips are packed together; for a few characters one syllable was cut out of a word.', 'Yue Tan (голос), Nicolas Vion, Hugo Pierre Lopez, 2015. Живой голос для большинства слов и иероглифов. Записи собраны в общие файлы; для нескольких иероглифов слог вырезан из слова.', 'CC BY-SA 4.0', 'https://github.com/hugolpz/audio-cmn'],
+      ['MeloTTS', 'MyShell.ai. The synthetic voice used for the example sentences.', 'MyShell.ai. Синтетический голос для примеров предложений.', 'MIT License', 'https://github.com/myshell-ai/MeloTTS'],
+      ['Kokoro voice model', 'hexgrad. The synthetic voice used for words the real voice does not cover.', 'hexgrad. Синтетический голос для слов, которых нет в записях живого голоса.', 'Apache License 2.0', 'https://huggingface.co/hexgrad/Kokoro-82M'],
       ['sherpa-onnx', 'k2-fsa. The engine that produced the voice recordings.', 'k2-fsa. Движок, создавший записи голоса.', 'Apache License 2.0', 'https://github.com/k2-fsa/sherpa-onnx']
     ] }
   ];
