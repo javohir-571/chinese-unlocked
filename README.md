@@ -69,7 +69,7 @@ If you change anything in `data/` or `audio/`, also change the version number in
 | Character data (radicals, decomposition, etymology) | Make Me a Hanzi, derived from [Unihan](http://unicode.org/charts/unihan.html) and [CJKlib](https://github.com/cburgmer/cjklib) | LGPL v3 or later |
 | Pinyin for example sentences | generated with [pypinyin](https://github.com/mozillazg/python-pinyin) and [jieba](https://github.com/fxsjy/jieba) | MIT |
 | Sign-in and online saving | [Firebase JS SDK](https://github.com/firebase/firebase-js-sdk) by Google | Apache 2.0 |
-| Pronunciation recordings of words and characters (a real person) | [Audio-CMN](https://github.com/hugolpz/audio-cmn/) (CC BY-SA 4.0, 2015), Yue Tan, Nicolas Vion, Hugo Pierre Lopez | **CC BY-SA 4.0** |
+| Pronunciation recordings of words and characters (real people) | [Audio-CMN](https://github.com/hugolpz/audio-cmn/) (CC BY-SA 4.0, 2015), Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez | **CC BY-SA 4.0** |
 | Pronunciation recordings of sentences and the remaining words (synthetic voice) | [MeloTTS](https://github.com/myshell-ai/MeloTTS) by MyShell.ai; [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) by hexgrad; run with [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) by k2-fsa | MIT; Apache 2.0; Apache 2.0 |
 | Fonts | Noto Serif SC, Noto Sans SC, Public Sans, Manrope, Ma Shan Zheng | SIL Open Font License 1.1 |
 
@@ -101,7 +101,7 @@ The Translator works between Chinese, English and Russian. Whole sentences are t
 
 The app plays its own recordings first, so everyone hears the same voice:
 
-- **Words and characters:** a real person, Yue Tan, from [Audio-CMN](https://github.com/hugolpz/audio-cmn/) (CC BY-SA 4.0, 2015; Yue Tan, Nicolas Vion, Hugo Pierre Lopez). Changes made: the clips are packed together into larger files (`audio/p20.bin` and following), and for a few characters one syllable was cut out of a word. A character without its own recording uses the recording of another character with exactly the same sound and tone. If you reuse these clips, credit the authors and share under the same licence ([text](LICENSES/CC-BY-SA-4.0_CC-CEDICT.txt)).
+- **Words and characters:** real people, Yue Tan and (for about 100 characters) Chen Wang, from [Audio-CMN](https://github.com/hugolpz/audio-cmn/) (CC BY-SA 4.0, 2015; Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez). Changes made: the clips are packed together into larger files (`audio/p20.bin` and following), and for a few characters one syllable was cut out of a word. A character without its own recording uses the recording of another character with exactly the same sound and tone. If you reuse these clips, credit the authors and share under the same licence ([text](LICENSES/CC-BY-SA-4.0_CC-CEDICT.txt)).
 - **Words the real voice does not cover:** computer-generated with the [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) voice (Apache 2.0).
 - **Example sentences:** computer-generated with the [MeloTTS](https://github.com/myshell-ai/MeloTTS) voice (MIT licence, MyShell.ai), run through [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache 2.0).
 
