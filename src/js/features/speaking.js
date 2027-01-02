@@ -52,6 +52,7 @@
   S2('sp_help_off', 'Show pinyin and translation', 'Показать пиньинь и перевод');
   S2('sp_skip', 'Skip line', 'Пропустить');
   S2('sp_stop', 'Stop', 'Стоп');
+  S2('sp_some', 'Lines read: %a% of %b%', 'Прочитано реплик: %a% из %b%');
   S2('sp_done', 'Well done! You read the whole dialogue.', 'Отлично! Вы прочитали весь диалог.');
   S2('sp_first', 'First-try accuracy: %n%%', 'Точность с первой попытки: %n%%');
   S2('sp_redo_all', 'Read it again', 'Прочитать ещё раз');
@@ -633,9 +634,9 @@
   }
   function parseLine(s) { var p = String(s).split('|'); return { zh: p[0] || '', py: p[1] || '', en: p[2] || '', ru: p[3] || p[2] || '' }; }
   function buildLines(k) {
-    var L = [];
-    ((window.zhDialogues || {})[k] || []).forEach(function (e, n) {
-      var a = n % 2 ? 'b' : 'a', b = n % 2 ? 'a' : 'b';   /* the two people take turns asking */
+    var L = [], a = 'b', b = 'a';
+    ((window.zhDialogues || {})[k] || []).forEach(function (e) {
+      if (!e[5]) { b = a; a = a === 'a' ? 'b' : 'a'; }   /* the two people take turns asking, unless the entry says the same one goes on */
       (e[0] || []).forEach(function (q) { var x = parseLine(q); x.who = a; L.push(x); });
       var y = parseLine(e[1]); y.who = b; L.push(y);
     });
@@ -673,17 +674,17 @@
     var bar = mk('div', 'spbar'), st = mk('div', 'spst', '');
     var skip = mk('button', 'sppill spskip', t2('sp_skip')); skip.type = 'button';
     var mic = micBtn(function () { if (DL.auto || REC) { DL.auto = false; stopRec(); paintDlg(); } else { DL.auto = true; go(); } });
-    skip.addEventListener('click', function () { if (DL.done) return; if (!DL.st[DL.p]) { DL.st[DL.p] = 'bad'; DL.rows[DL.p].r.classList.add('spr'); } advance(); paintDlg(); if (!DL.done) scrollTo(DL.p); });
+    skip.addEventListener('click', function () { if (DL.done) return; if (DL.st[DL.p] !== 'ok') { DL.st[DL.p] = DL.pass ? 'skip' : 'bad'; DL.rows[DL.p].r.classList.add('spr'); } advance(); paintDlg(); if (!DL.done) scrollTo(DL.p); });
     bar.append(mic, skip);
     el.appendChild(bar);
     DL.mic = mic; DL.stEl = st0; DL.bar = bar; DL.skip = skip;
     var endBox = mk('div'); el.appendChild(endBox); DL.end = endBox;
     paintDlg();
   }
-  function advance() {   /* first through every line in order, then round the red ones until none is left */
+  function advance() {   /* first through every line in order, then round the red ones until none is left (a red line skipped there is left alone, so the dialogue can end) */
     var n = DL.L.length;
     if (!DL.pass) { DL.p++; if (DL.p < n) return; DL.pass = true; DL.p = -1; }
-    for (var s = 1; s <= n; s++) { var j = ((DL.p < 0 ? -1 : DL.p) + s + n) % n; if (DL.st[j] !== 'ok') { DL.p = j; return; } }
+    for (var s = 1; s <= n; s++) { var j = ((DL.p < 0 ? -1 : DL.p) + s + n) % n; if (DL.st[j] !== 'ok' && DL.st[j] !== 'skip') { DL.p = j; return; } }
     DL.done = true;
   }
   function paintDlg() {
@@ -761,7 +762,8 @@
     if (DL.fin) return; DL.fin = true; DL.auto = false; stopRec();
     DL.bar.hidden = true;
     var sum = 0; DL.first.forEach(function (v) { sum += v || 0; });
-    var c = mk('div', 'tcard spdone'); c.append(mk('span', 'tem', '🎉'), mk('h3', 'sec', t2('sp_done')), mk('p', 'spnote', f(t2('sp_first'), { n: Math.round(sum / DL.L.length) })));
+    var n = DL.first.filter(function (v) { return v != null; }).length, said = n === DL.L.length;
+    var c = mk('div', 'tcard spdone'); if (said) c.append(mk('span', 'tem', '🎉'), mk('h3', 'sec', t2('sp_done')), mk('p', 'spnote', f(t2('sp_first'), { n: Math.round(sum / DL.L.length) }))); else c.append(mk('h3', 'sec', f(t2('sp_some'), { a: n, b: DL.L.length })));
     var a = mk('button', 'start', t2('sp_redo_all')); a.addEventListener('click', function () { dlgPage(DL.k); });
     var r = mk('button', 'start', '🎲 ' + t2('sp_rand')); r.style.marginTop = '10px';
     r.addEventListener('click', function () { var T = topics().filter(function (t) { return t.k !== DL.k; }); show('speaking:dlg:' + T[Math.floor(Math.random() * T.length)].k); });
@@ -771,7 +773,7 @@
     c.append(a, r, o);
     DL.end.appendChild(c);
     try { c.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
-    try { window.zhSfx && zhSfx.play('done'); } catch (e) {}
+    try { if (said && window.zhSfx) zhSfx.play('done'); } catch (e) {}
   }
 
   /* ================= wiring: page, Back, side menu, home tile ================= */

@@ -2,7 +2,9 @@
    Used by lessons.js: each dialogue goes into the first bite of its lesson where the learner knows every character
    (prompt, answer and wrong answers), and the checkpoint test reuses them.
    Entry: [ [prompt lines], answer, [wrong answers], why (en), why (ru) ]
-   Line / answer: 'Chinese|pinyin|English|Russian'. Wrong answers: Chinese only. */
+   Line / answer: 'Chinese|pinyin|English|Russian'. Wrong answers: Chinese only.
+   On the Speaking page the entries of a lesson are read as one dialogue and the two people take turns asking; a 1 at the end
+   of an entry = the same person goes on asking (else the teacher would also be the student). */
 window.zhDialogues = {
   '1:0': [
     [['对不起！|Duìbuqǐ!|Sorry!|Извините!'], '没关系。|Méi guānxi.|It doesn’t matter.|Ничего страшного.', ['不客气。', '再见。'],
@@ -20,7 +22,7 @@ window.zhDialogues = {
     [['你好！我是老师。|Nǐ hǎo! Wǒ shì lǎoshī.|Hello! I am the teacher.|Здравствуйте! Я учитель.'], '老师好！|Lǎoshī hǎo!|Hello, teacher!|Здравствуйте, учитель!', ['没关系！', '对不起！'],
       'To greet a teacher, say 老师好.', 'Учителя приветствуют словами 老师好.'],
     [['你是学生？|Nǐ shì xuésheng?|Are you a student?|Ты студент?'], '是，我是学生。|Shì, wǒ shì xuésheng.|Yes, I am a student.|Да, я студент.', ['我叫北京。', '没关系。'],
-      'Answer “yes” by repeating the verb: 是.', '«Да» – это повтор глагола: 是.']
+      'Answer “yes” by repeating the verb: 是.', '«Да» – это повтор глагола: 是.', 1]
   ],
   '1:3': [
     [['她是你妈妈？|Tā shì nǐ māma?|Is she your mom?|Она твоя мама?'], '是，她是我妈妈。|Shì, tā shì wǒ māma.|Yes, she is my mom.|Да, она моя мама.', ['是，她是我爸爸。', '不客气。'],
@@ -100,7 +102,7 @@ window.zhDialogues = {
     [['这件衣服多少钱？|Zhè jiàn yīfu duōshao qián?|How much is this piece of clothing?|Сколько стоит эта одежда?'], '一百块。|Yìbǎi kuài.|A hundred yuan.|Сто юаней.', ['一百件。', '很新。'],
       '多少钱 asks the price; answer in 块 (yuan).', '多少钱 спрашивает цену; отвечают в 块 (юанях).'],
     [['太贵了！|Tài guì le!|That’s too expensive!|Слишком дорого!'], '不贵，很便宜！|Bú guì, hěn piányi!|It’s not expensive, it’s cheap!|Не дорого, очень дёшево!', ['对，很便宜！', '谢谢你！'],
-      '贵 (expensive) is the opposite of 便宜 (cheap).', '贵 (дорогой) – противоположность 便宜 (дешёвый).'],
+      '贵 (expensive) is the opposite of 便宜 (cheap).', '贵 (дорогой) – противоположность 便宜 (дешёвый).', 1],
     [['你去哪儿买东西？|Nǐ qù nǎr mǎi dōngxi?|Where do you go shopping?|Где ты покупаешь вещи?'], '我去超市买东西。|Wǒ qù chāoshì mǎi dōngxi.|I go to the supermarket.|Я хожу в супермаркет.', ['我去超市买钱。', '我在超市穿。'],
       '去 + place + 买东西 – go somewhere to shop.', '去 + место + 买东西 – идти куда-то за покупками.']
   ],

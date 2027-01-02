@@ -5,7 +5,7 @@
   S2('lp_less', 'Lessons', 'Уроки');
   S2('lp_gram', 'Grammar', 'Грамматика');
   S2('lp_words', 'Words', 'Слова');
-  S2('lp_exam', 'Exam', 'Экзамен');
+  S2('lp_exam', 'Exam', 'Экзамен'); S2('lp_pass', 'Passed', 'Пройден'); S2('lp_pass2', 'passed', 'пройдено');
   S2('lp_ldone', '%a% of %b% lessons done', 'Пройдено уроков: %a% из %b%');
   S2('lp_wdone', '%a% of %b% words learned', 'Выучено слов: %a% из %b%');
   function f(s, o) { return s.replace(/%(\w+)%/g, function (_, k) { return o[k] == null ? '' : o[k]; }); }
@@ -65,6 +65,7 @@
     if (G.length) { parts.push(o.g.p); wts.push(2); }
     var s = 0, ws = 0; parts.forEach(function (v, i) { s += v * wts[i]; ws += wts[i]; });
     o.all = (typeof PASSED === 'object' && PASSED[n]) ? 100 : Math.round(s / ws);   /* a level below the chosen start is complete */
+    o.done = passed;   /* display only: shown as “Passed”; the numbers above stay the real ones */
     o.need = Math.round(80 * (ws - 2) / ws);   /* the exam opens at 80% of everything except the exam itself (weight 2), in the same numbers as o.all */
     return o;
   }
@@ -79,11 +80,11 @@
     /* summary card */
     var old = document.getElementById('lpcard'); if (old) old.remove();
     var c = mk('div', 'tcard lpcard'); c.id = 'lpcard';
-    var top = mk('div', 'top'); top.append(mk('span', '', f(t2('lp_title'), { n: n })), mk('b', '', s.all + '%'));
-    var big = mk('div', 'big'), bi = mk('i'); bi.style.width = s.all + '%'; big.appendChild(bi);
+    var top = mk('div', 'top'); top.append(mk('span', '', f(t2('lp_title'), { n: n })), mk('b', '', s.done ? t2('lp_pass') : s.all + '%'));
+    var big = mk('div', 'big'), bi = mk('i'); bi.style.width = (s.done ? 100 : s.all) + '%'; big.appendChild(bi);
     var parts = mk('div', 'parts');
     [['lp_less', s.l.p, s.l.a + '/' + s.l.b], (s.g.b ? ['lp_gram', s.g.p, s.g.a + '/' + s.g.b] : null), ['lp_words', s.w.p, s.w.a + '/' + s.w.b], ['lp_exam', s.e.p, s.e.p >= 100 ? '✓' : s.e.p ? s.e.p + '%' : '—']]
-      .forEach(function (x) { if (!x) return; var d = mk('div'); d.append(mk('b', '', x[2]), document.createTextNode(t2(x[0])), bar(x[1], 'sm')); d.lastChild.style.marginTop = '5px'; parts.appendChild(d); });
+      .forEach(function (x) { if (!x) return; var d = mk('div'); d.append(mk('b', '', s.done ? '✓' : x[2]), document.createTextNode(t2(x[0])), bar(s.done ? 100 : x[1], 'sm')); d.lastChild.style.marginTop = '5px'; parts.appendChild(d); });
     c.append(top, big, parts);
     hub.parentNode.insertBefore(c, hub);
     /* a bar in every tile */
@@ -91,11 +92,11 @@
       var z = b.querySelector('.zh'), box = z && z.nextSibling; if (!z || !box) return;
       var old2 = box.querySelector('.lpbar'); if (old2) old2.remove();
       var k = z.textContent, p = null, d = box.querySelector('.desc');
-      if (k === '课程') { p = s.l.p; if (d) d.textContent = 'kèchéng · ' + f(t2('lp_ldone'), { a: s.l.a, b: s.l.b }); }
+      if (k === '课程') { p = s.l.p; if (d) d.textContent = 'kèchéng · ' + (s.done ? t2('lp_pass2') : f(t2('lp_ldone'), { a: s.l.a, b: s.l.b })); }
       else if (k === '语法') p = s.g.p;
-      else if (k === '词汇') { p = s.w.p; if (d) d.textContent = 'cíhuì · ' + f(t2('lp_wdone'), { a: s.w.a, b: s.w.b }); }
+      else if (k === '词汇') { p = s.w.p; if (d) d.textContent = 'cíhuì · ' + (s.done ? t2('lp_pass2') : f(t2('lp_wdone'), { a: s.w.a, b: s.w.b })); }
       else if (k === '考试') p = s.e.p;
-      if (p != null) box.appendChild(bar(p));
+      if (p != null) box.appendChild(bar(s.done ? 100 : p));
     });
   }
   /* ---------- the words this learner knows (used by Practice and the grammar pages) ----------

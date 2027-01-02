@@ -54,7 +54,7 @@
 
   var css = document.createElement('style');
   css.textContent =
-    '#welcome.obon>:not(.ob){display:none!important}' +
+    '#welcome.obon>:not(.ob),#welcome:not(.obon)>.ob{display:none!important}' +   /* the second part: “Edit details” after the questions shows only the form */
     '.ob{position:relative;min-height:calc(100vh - 120px);min-height:calc(100dvh - 120px);display:flex;flex-direction:column;max-width:480px;margin:0 auto}' +
     '.obfl{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}' +
     '.obfl span{position:absolute;bottom:-60px;font-weight:900;color:var(--seal,#B3282D);opacity:.13;animation:obfloat linear infinite}' +
@@ -232,7 +232,7 @@
     if (raw && p && p.name && p.level) {
       try {
         var o = JSON.parse(raw); p.ob = o; saveProfile(p);
-        if (o.mins) { var g = JSON.parse(localStorage.getItem('zh-goal') || '{}') || {}; g.z = o.mins; delete g.g; zhPut('zh-goal', g); }
+        if (o.mins) { var g = JSON.parse(localStorage.getItem('zh-goal') || '{}') || {}; g.z = o.mins; delete g.g; zhPut('zh-goal', g); if (window.zhGoalTick) zhGoalTick(); }   /* the card was already drawn with the usual size */
         localStorage.removeItem('zh-onb');
       } catch (e) {}
     }

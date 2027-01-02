@@ -52,7 +52,9 @@
     return out;
   }
   var CHPY = {};   /* extra character readings from the dictionary file (only needed for rare characters) */
+  var PYHERE = {};   /* how the open pattern's own words are read in its examples (为 is wéi in 以 A 为 B, not wèi) */
   function dictPy(w) {
+    if (PYHERE[w]) return PYHERE[w];
     if (WORDS[w]) return WORDS[w][1];
     if (typeof LPY === 'object' && LPY[w]) return LPY[w];
     if (w.length === 1) return (HZ[w] && HZ[w].p && HZ[w].p[0]) || CHPY[w] || '';
@@ -188,6 +190,12 @@
     if (!k.length) k = han(g[3][0]).filter(function (w) { return w.length <= 2; });
     return k.filter(function (w, i, a) { return a.indexOf(w) === i; });
   }
+  function readHere(g) {
+    PYHERE = {}; var K = keysOf(g), o = {};
+    g[4].map(parseEx).forEach(function (e) { var al = alignPy(e.toks, e.py); if (al) e.toks.forEach(function (t, i) { if (t.length === 1 && K.indexOf(t) >= 0 && !/[一不]/.test(t) && !o[t]) o[t] = al[i]; }); });
+    PYHERE = o;
+  }
+  window.zhGramRead = function (g) { readHere(g); var o = PYHERE; PYHERE = {}; return o; };   /* used by tests */
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function sentence(toks) { return toks.join(''); }
   /* example sentences from the word pages that use the key words, from this level or below */
@@ -350,10 +358,10 @@
   /* ---------- after the old page is drawn: add pinyin, taps and the longer practice ---------- */
   var _rg = renderGram;
   renderGram = function () {
-    _rg.apply(this, arguments);
+    PYHERE = {}; _rg.apply(this, arguments);
     var n = curLv, G = GRAM[n]; if (!G) return;
     if (GS == null || !G[GS]) return;
-    var g = G[GS], el = gramEl, card = el.querySelector('.tcard'); CUR = teach(g);
+    var g = G[GS], el = gramEl, card = el.querySelector('.tcard'); CUR = teach(g); readHere(g);
     if (card) {
       [].forEach.call(card.querySelectorAll('.frow .gp'), function (c) { chipPy(c); });
       [].forEach.call(card.querySelectorAll('.bub, h3.sec'), annotate);

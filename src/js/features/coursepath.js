@@ -105,6 +105,8 @@
     back: backToPath,
     openG: openG,
     steps: steps,
+    /* may this lesson be opened now? (links to lessons from other pages must not go around the path) */
+    canOpen: function (n, i) { return unlocked(n) && !steps(n).list.some(function (x) { return x.k === 'l' && x.i === i && x.st === 'lock'; }); },
     next: function (n) { var s = steps(n); return s.first < 0 ? null : s.list[s.first]; }
   };
   var _shCp = show;

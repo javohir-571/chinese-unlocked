@@ -167,12 +167,259 @@
     if (a.length < k) a = a.concat(distract(ans, k, LVW[P.n] || []).filter(function (w) { return a.indexOf(w) < 0; }).slice(0, k - a.length));
     return a.slice(0, k);
   }
+  /* ---- "手 «hand» + 机 «machine» = 手机 «mobile phone»" under a new word ----
+     BG: what a character means inside words, where its first dictionary meaning would mislead (机 is "machine" here, not "desk").
+     Shown only when it helps: words with a grammar character, doubled words, sound loans and the words in BNO get no breakdown. */
+  var BG = {}, BNO = {};
+  `爸|father|отец
+杯|cup|чашка
+京|capital|столица
+客|guest|гость
+话|speech|речь
+脑|brain|мозг
+视|to look at|смотреть
+影|shadow|тень
+儿|child|ребёнок
+机|machine|машина
+钟|clock|часы
+兴|excitement|подъём
+工|work|работа
+作|to do|делать
+汉|Chinese|китайский
+语|language|язык
+今|now|сейчас
+师|teacher, master|учитель, мастер
+妈|mother|мать
+没|not|не
+明|bright|яркий
+朋|friend|друг
+友|friend|друг
+苹|apple|яблоко
+果|fruit, result|плод, результат
+商|trade; to discuss|торговля; обсуждать
+午|noon|полдень
+候|to wait; time|ждать; время
+觉|to feel|чувствовать
+喜|joy|радость
+欢|happy|радостный
+现|to appear; now|появляться; сейчас
+谢|to thank|благодарить
+星|star|звезда
+习|to practise|упражняться
+校|school|школа
+衣|clothes|одежда
+医|to cure|лечить
+院|institution|учреждение
+椅|chair|стул
+桌|table|стол
+昨|yesterday|вчера
+姐|elder sister|старшая сестра
+场|place, field|место, площадка
+本|book; root|книга; корень
+条|strip; item|полоса; пункт
+件|item|предмет
+张|to stretch|растягивать
+辆|vehicle|машина
+块|piece|кусок
+座|seat|место, сиденье
+台|platform|платформа
+位|position|место
+份|part|часть
+幅|width|ширина
+封|to seal|запечатывать
+阵|burst|порыв
+遍|all over|повсюду
+层|layer|слой
+顿|pause|пауза
+句|sentence|предложение
+服|clothes; to serve|одежда; служить
+得|to get|получать
+正|straight, right|прямой, правильный
+别|other, to separate|другой, отделять
+发|to send out|отправлять
+打|to hit, to do|бить, делать
+干|dry|сухой
+行|to go|идти
+地|ground|земля
+过|to pass|проходить
+样|kind, look|вид
+点|point|точка
+间|space, room|промежуток, комната
+晚|late, evening|поздно, вечер
+会|meeting; can|встреча; уметь
+公|public|общественный
+交|to hand over, to cross|передавать, пересекаться
+节|festival; section|праздник; отрезок
+月|moon, month|луна, месяц
+数|number|число
+长|long; to grow; head|длинный; расти; глава
+法|law, way|закон, способ
+重|heavy, important; again|тяжёлый, важный; снова
+空|empty; air|пустой; воздух
+单|single; list|один; список
+游|to swim, to travel|плавать, путешествовать
+照|to shine, to photograph|освещать, фотографировать
+片|flat piece, film|тонкий кусок, фильм
+闻|to hear|слышать
+总|always; total|всегда; общий
+才|talent; just now|талант; только что
+定|to settle, to fix|устанавливать, закреплять
+结|to tie, to conclude|связывать, завершать
+束|to bind, to end|связывать, завершать
+周|week; around|неделя; вокруг
+方|side, direction|сторона, направление
+差|difference; poor|разница; плохой
+提|to lift, to raise|поднимать
+解|to untie, to explain|развязывать, объяснять
+像|image, to resemble|образ, быть похожим
+应|should; to respond|следует; отвечать
+假|false; holiday|ложный; отпуск
+道|road, way|дорога, путь
+科|branch, subject|отрасль, предмет
+首|head, first|голова, первый
+都|big city|большой город
+及|to reach|достигать
+理|reason, order|разум, порядок
+由|from, reason|от, причина
+往|to go toward|двигаться к
+接|to connect, to receive|соединять, принимать
+排|row, to line up|ряд, выстраивать
+命|life; order|жизнь; приказ
+松|loose|свободный
+亲|close relative, dear|близкий, родной
+伙|companion|товарищ
+牌|sign, card|табличка, карта
+和|harmony|гармония
+次|time; next|раз; следующий
+准|accurate; to allow|точный; разрешать
+号|number, sign|номер, знак
+指|finger; to point|палец; указывать
+等|to wait; equal|ждать; равный
+背|back|спина
+布|cloth; to announce|ткань; объявлять
+制|to make; system|делать; система
+省|to save; province|экономить; провинция
+卷|paper, scroll|лист, свиток
+望|to look far, to hope|смотреть вдаль, надеяться
+密|dense; secret|густой; тайный
+念|to think of|думать о
+吧|bar|бар
+装|to install; clothes|устанавливать; одежда
+贵|expensive, valuable|дорогой, ценный
+齐|even, complete|ровный, полный
+极|extreme|крайний
+刻|to carve; moment|вырезать; момент
+把|to hold|держать
+连|to link|связывать
+输|to transport|перевозить
+太|too, great|слишком, великий
+架|frame, rack|полка, каркас
+清|clear, clean|ясный, чистый
+炸|to explode|взрываться
+划|to plan|планировать
+局|office; situation|учреждение; положение
+令|order|приказ
+露|to reveal|раскрывать
+与|to take part; and|участвовать; и
+元|first; unit|первый; единица
+弹|springy|упругий
+之|of|(притяжание)
+二|two|два
+第|number|номер
+者|person|человек
+刮|to blow|дуть
+搬|to move|перемещать
+键|key|клавиша
+短|short|короткий
+汇|to gather; to remit|собирать; переводить
+测|to measure|измерять
+户|household, door|двор, дверь
+涨|to rise|расти
+祝|to wish|желать
+寸|inch|дюйм
+酱|sauce|соус
+脏|organ|орган
+亏|loss|убыток
+渡|to cross|переправляться
+薄|thin|тонкий
+轻|light|лёгкий
+江|river|река
+矮|short|низкий
+粗|rough, thick|грубый, толстый
+细|thin, fine|тонкий, мелкий
+乘|to ride|ехать
+岁|year of age|год жизни
+克|gram|грамм
+春|spring|весна
+夏|summer|лето
+冬|winter|зима
+班|class, shift|класс, смена
+手|hand|рука
+吃|to eat|есть
+分|to divide; part|делить; часть
+信|letter; to trust|письмо; доверять
+关|to close; to concern|закрывать; касаться
+系|to connect; system|связывать; система
+业|trade, work|дело, работа
+报|to report; newspaper|сообщать; газета
+年|year|год
+货|goods|товар
+倒|to fall; upside down|падать; вверх дном
+落|to fall|падать
+斤|half a kilo|полкило
+厂|factory|завод
+安|calm, safe|спокойный, безопасный
+化|to change|превращаться
+保|to protect|охранять
+表|to show; surface|показывать; поверхность
+流|to flow|течь
+便|convenient|удобный
+对|to face; correct|напротив; правильный
+开|to open|открывать
+上|up, to go to|вверх, идти на
+下|down, to finish|вниз, заканчивать
+天|sky; day|небо; день
+面|face, side; flour|лицо, сторона; мука
+题|question, topic|вопрос, тема
+生|to be born, life|рождаться, жизнь
+起|to rise|подниматься`.split('\n').forEach(function (l) { var a = l.split('|'); BG[a[0]] = [a[1], a[2]]; });
+  '便宜 巧克力 克服 麦克风 沙发 幽默 感冒 一会儿 能干 干活儿 船只 就是 就业 就读 成就 全都 出差 往往 打架 吵架 被迫 被动 夏令营 公斤 公里 将军 活泼 马虎 不行 不好意思 不得了 了不起 差不多 差点儿 老百姓 电子 电子版 一再 随便 馒头 石头 木头 骨头 后头 前头 一起 一下 如果 或者 不过 不得不 来得及 来不及 千万 难道 只好 从来 不但 尽管 不管 十分 用来 一切 机会 可能 要求 看中 干脆 密切 亲切 急切 调皮 角色 过分 特地 对称 间接 调节'.split(' ').forEach(function (w) { BNO[w] = 1; });
+  var BW = {   /* a character read or meant differently in these words, or a whole word explained by hand */
+    '没关系': ['没 “not have” + 关系 “connection” = “it has nothing to do with it”, so “it doesn’t matter”.', '没 «не иметь» + 关系 «связь» = «это ни при чём», то есть «ничего страшного».'],
+    '对不起': ['对 “to face” + 不起 “not able to” = “I can’t face you”, so “sorry”.', '对 «стоять лицом к» + 不起 «не в силах» = «не могу смотреть вам в глаза», то есть «извините».'],
+    '不客气': ['不 “don’t” + 客气 “be polite, like a guest” = “you’re welcome”.', '不 «не» + 客气 «вести себя как гость, церемониться» = «не за что».'],
+    '机场': [['plane', 'самолёт'], ['field', 'поле']],
+    '机票': [['plane', 'самолёт'], null], '登机': [null, ['plane', 'самолёт']], '转机': [null, ['plane', 'самолёт']],
+    '头发': [null, ['hair', 'волосы']], '理发': [['to tidy', 'приводить в порядок'], ['hair', 'волосы']],
+    '手表': [null, ['watch', 'часы']],
+    '银行': [null, ['firm', 'фирма']], '银行卡': [null, ['firm', 'фирма'], null],
+    '睡觉': [null, ['a sleep', 'сон']],
+    '厕所': [['toilet', 'туалет'], ['place', 'место']], '场所': [null, ['place', 'место']],
+    '爱好': [null, ['to be fond of', 'увлекаться']], '好客': [['to be fond of', 'любить'], null], '好学': [['to be fond of', 'любить'], null],
+    '率先': [['to lead', 'вести'], null], '率领': [['to lead', 'вести'], null], '更新': [['to change', 'менять'], null], '更换': [['to change', 'менять'], null], '处理': [['to deal with', 'разбираться'], null], '处罚': [['to deal with', 'разбираться'], null],
+    '行业': [['trade', 'ремесло'], null], '同行': [null, ['trade', 'ремесло']], '中奖': [['to hit', 'попасть'], null], '中毒': [['to be hit by', 'пострадать от'], null],
+    '假期': [['holiday', 'выходные'], null], '假日': [['holiday', 'выходные'], null], '节假日': [null, ['holiday', 'выходные'], null], '放假': [null, ['holiday', 'выходные']], '请假': [['to ask for', 'просить'], ['leave', 'отпуск']], '度假': [['to spend', 'проводить'], ['holiday', 'отпуск']],
+    '少年': [['young', 'юный'], null], '少儿': [['young', 'юный'], ['child', 'ребёнок']], '背包': [['to carry on the back', 'нести на спине'], null],
+    '重新': [['again', 'снова'], null], '重建': [['again', 'снова'], null], '填空': [null, ['blank', 'пустое место']], '空闲': [['free', 'свободный'], null],
+    '淹没': [null, ['to sink', 'тонуть']], '灾难': [null, ['calamity', 'беда']], '弯曲': [null, ['bent', 'изогнутый']], '间隔': [['gap', 'промежуток'], null],
+    '米饭': [['rice', 'рис'], null], '大米': [null, ['rice', 'рис']], '玉米': [null, ['rice', 'рис']]
+  };
   function breakdown(w) {
-    if (w.length < 2) return null;
-    var parts = w.split('').map(function (c) { var m = (lang === 'ru' && RU[c]) || (WORDS[c] && WORDS[c][2]) || (HZ[c] && HZ[c].d) || ''; m = String(m).split(/[;,]/)[0].trim(); return m ? c + ' «' + m + '»' : null; });
+    var ru = lang === 'ru', h = BW[w]; if (w.length < 2 || BNO[w]) return null;
+    if (h && typeof h[0] === 'string') return h[ru ? 1 : 0];
+    if (!h && (/[的了着么什怎以为所是而于其当吗呢呀被每之]/.test(w) || [].every.call(w, function (c) { return c === w[0]; }))) return null;
+    var end = /子$/.test(w) && !/(孩|王|父|母|男|女|电|儿)子$/.test(w) || /儿$/.test(w) && !/(女|婴|孤|幼)儿$/.test(w);   /* 杯子, 一点儿 */
+    var parts = w.split('').map(function (c, j) {
+      if (h && h[j]) return c + ' «' + h[j][ru ? 1 : 0] + '»';
+      if (end && j === w.length - 1) return c + (ru ? ' (окончание)' : ' (word ending)');
+      if (c === '生' && j === w.length - 1 && /(学|医|男|女|考|业|究)生$/.test(w)) return c + (ru ? ' «человек»' : ' «person»');
+      var m = BG[c] ? BG[c][ru ? 1 : 0] : String((ru ? RU[c] : WORDS[c] && WORDS[c][2]) || '').split(/[;,]/)[0].trim();
+      return m && !/\(|particle|measure word|suffix|prefix|marker|частица|счётн|показатель|приставка|суффикс/.test(m) ? c + ' «' + m + '»' : null;
+    });
     if (parts.some(function (x) { return !x; })) return null;
     return parts.join(' + ') + ' = ' + w + ' «' + mean(w) + '»';
   }
+  window.zhBreakdown = breakdown;   /* used by tests */
   function bitePlan(P, b) {
     ALLOW = (P.prior || P.pool).concat(P.bites.slice(0, b + 1).reduce(function (a, x) { return a.concat(x.words); }, []));
     try { return bitePlan0(P, b); } finally { ALLOW = null; }
@@ -186,7 +433,7 @@
       else out.push({ t: 'pick', w: w, o: [w].concat(others(w, 2, P, seen)) });
     });
     if (B.tip) out.splice(Math.min(out.length, 4), 0, { t: 'tip', x: B.tip.x, h: B.tip.t, annot: B.tip.annot });
-    var mw = W.concat(prev.slice(-Math.max(0, 4 - W.length))); if (mw.length >= 3) out.push({ t: 'match', p: shuf(mw.slice()).slice(0, 5) });
+    var mw = W.concat(prev.slice(-Math.max(0, 4 - W.length))); if (mw.length >= 3) out.push(matchOf(shuf(mw.slice()).concat(shuf(prev.slice()), shuf((P.prior || []).slice())), Math.min(5, mw.length)));
     var tw = W.filter(function (w) { return w.length === 1 && tone(py(w)); })[0]; if (tw) out.push({ t: 'tone', w: tw, a: tone(py(tw)) });
     W.forEach(function (w, j) { if (j % 2 === 1) out.push({ t: 'listen', a: w, o: [w].concat(others(w, 2, P, W)) }); else out.push({ t: 'pick', w: w, o: [w].concat(others(w, 2, P, W)) }); });
     B.ex.forEach(function (e, j) { out.push(j % 2 === 0 ? buildEx(e, P) : fillEx(e, P, W)); });
@@ -194,6 +441,8 @@
     var wc = W.map(function (w) { return w[0]; })[0]; if (wc) out.push({ t: 'write', w: wc });
     return out.filter(Boolean);
   }
+  /* matching pairs: never two words with the same meaning on the cards (能, 会 and 可以 are all “can”) */
+  function matchOf(ws, k) { var p = uniqW(uniqWords(ws)).slice(0, k); return p.length >= 3 ? { t: 'match', p: p } : null; }
   function buildEx(e, P) {
     var extra = others(e.toks[0], 2, P, []).filter(function (w) { return e.toks.indexOf(w) < 0; });
     return { t: 'build', x: { en: e.en, ru: e.ru }, a: e.toks, o: extra, py: e.py };
@@ -212,7 +461,7 @@
     var W = shuf(P.words.slice()), out = [];
     W.slice(0, 3).forEach(function (w) { out.push({ t: 'listen', a: w, o: [w].concat(others(w, 3, P, P.words)) }); });
     W.slice(3, 6).forEach(function (w) { out.push({ t: 'pick', w: w, o: [w].concat(others(w, 3, P, P.words)) }); });
-    if (P.words.length >= 4) out.push({ t: 'match', p: shuf(P.words.slice()).slice(0, 5) });
+    if (P.words.length >= 4) out.push(matchOf(shuf(P.words.slice()).concat(shuf((P.prior || []).slice())), Math.min(5, P.words.length)));
     var ex = shuf(P.spare.concat(P.allEx).slice()).slice(0, 4);
     ex.forEach(function (e, j) { out.push(j % 2 === 0 ? buildEx(e, P) : fillEx(e, P, P.words)); });
     W.slice(6, 9).forEach(function (w) { out.push({ t: 'pick', w: w, o: [w].concat(others(w, 3, P, P.words)) }); });
@@ -225,7 +474,7 @@
       rx.forEach(function (e, j) { if (out.length < MINCK) out.push(j % 2 === 0 ? buildEx(e, P) : fillEx(e, P, P.words)); });
       for (var r = 0; out.length < MINCK && r < rw.length; r++) { var w = rw[r]; out.push(r % 2 ? { t: 'listen', a: w, o: [w].concat(others(w, 3, P, P.words)) } : { t: 'pick', w: w, o: [w].concat(others(w, 3, P, P.words)) }); }
     }
-    return shuf(out);
+    return shuf(out.filter(Boolean));
   }
   /* HSK 1 lesson 1, bite 1: written by hand */
   var BITE1 = [
@@ -239,7 +488,7 @@
     { t: 'new', w: '再见', hint: { en: '再 “again” + 见 “see” = “see you again”, goodbye.', ru: '再 «снова» + 见 «видеть» = «увидимся снова», до свидания.' } },
     { t: 'listen', a: '再见', o: ['再见', '谢谢', '不客气'] },
     { t: 'match', p: ['你好', '谢谢', '不客气', '再见'] },
-    { t: 'tone', w: '好', a: 3, why: { en: '好 is hǎo – third tone: it dips down, then rises.', ru: '好 – hǎo, третий тон: опускается, потом поднимается.' } },
+    { t: 'tone', w: '好', a: 3, why: { en: '好 is hǎo – third tone: low, it dips down (said alone, it then rises).', ru: '好 – hǎo, третий тон: низкий, опускается (отдельно – потом поднимается).' } },
     { t: 'build', x: { en: 'Hello!', ru: 'Привет!' }, a: ['你', '好'], o: ['再', '见', '谢'], py: 'Nǐ hǎo!', why: { en: '你 “you” + 好 “good” = 你好, hello.', ru: '你 «ты» + 好 «хороший» = 你好, привет.' } },
     { t: 'dialog', l: [['A', '再见！'], ['B', null]], a: '再见', o: ['再见', '不客气', '你好'], why: { en: 'Answer goodbye with 再见.', ru: 'На прощание отвечают 再见.' } },
     { t: 'write', w: '你' },
@@ -293,7 +542,7 @@
     var plan = (n === 1 && i === 0 && b === 0) ? BITE1 : isCk ? checkPlan(P) : bitePlan(P, b);
     if (!PROG[key(n, i)]) saveProg(n, i, P, 0, false);
     var Q = plan.filter(function (x) { return x.t !== 'write' || (window.zhStrokesOK && zhStrokesOK()); }).map(function (x) { return { x: x, retry: false }; });
-    var total = Q.filter(function (q) { return q.x.t !== 'new' && q.x.t !== 'tip'; }).length, solved = 0, asked = 0, wrong = 0, first = 0, combo = 0, bestCombo = 0, t0 = Date.now(), fixShown = false;
+    var total = Q.filter(function (q) { return q.x.t !== 'new' && q.x.t !== 'tip'; }).length, solved = 0, asked = 0, wrong = 0, first = 0, left = 0, combo = 0, bestCombo = 0, t0 = Date.now(), fixShown = false;
     W = mk('div', 'btwrap'); var head = mk('div', 'bthead'), x = mk('button', 'btx', '×'), bar = mk('div', 'btbar'), fill = mk('i'), cmb = mk('div', 'btcombo'), nb = mk('button', 'btnote', '📝'), hb = mk('button', 'bthint');
     nb.title = t2('bt_notes'); nb.setAttribute('aria-label', t2('bt_notes'));
     bar.appendChild(fill); head.append(x, bar, cmb, hb, nb);
@@ -320,12 +569,13 @@
       R[q.x.t](q.x, body, foot, function (ok, msg, info, skipped) {
         var isQ = q.x.t !== 'new' && q.x.t !== 'tip';
         if (!isQ) { next(); return; }
-        if (skipped) { solved++; pr(); } else {
+        if (skipped) { solved++; if (!q.retry) left++; pr(); } else {   /* left: “can't listen now” – not asked, so it does not count in the score */
           asked++;
           if (ok) { solved++; if (!q.retry) first++; combo++; bestCombo = Math.max(bestCombo, combo); }
           else { wrong++; combo = 0; Q.push({ x: q.x, retry: true }); }
           pr(); beep(ok);
         }
+        if (skipped && q.x.t === 'write') { next(); return; }   /* this character cannot be drawn here: nothing to show */
         foot.className = 'btfoot ' + (skipped ? 'skip' : ok ? 'ok' : 'bad'); foot.textContent = '';
         var fb = mk('div', 'btfb'); fb.appendChild(mk('b', '', skipped ? t2('bt_cantmsg') : ok ? (combo >= 5 ? '⚡ ' + f(t2('bt_combo'), { n: combo }) : t2(['bt_ok', 'bt_ok2', 'bt_ok3'][asked % 3])) : t2('bt_bad')));
         if (msg) fb.appendChild(mk('div', '', msg)); if (info) fb.appendChild(mk('div', '', info));
@@ -338,7 +588,7 @@
       var secs = Math.round((Date.now() - t0) / 1000), acc = asked ? Math.round(100 * (asked - wrong) / asked) : 100, perfect = !wrong;
       var e = mk('div', 'btend'), got = 0, passed = true;
       if (isCk) {
-        var firstQ = total, sc = firstQ ? first / firstQ : 1; passed = sc >= 0.8;
+        var firstQ = total - left, sc = firstQ ? first / firstQ : total ? 0 : 1; passed = sc >= 0.8;
         try { var tb = JSON.parse(localStorage.getItem('zh-tests')) || {}, k = key(n, i); if (!(tb[k] >= sc)) { tb[k] = sc; zhPut('zh-tests', tb); } } catch (x) {}
         if (passed) { saveProg(n, i, P, null, true); try { if (window.zhGoalEvent) zhGoalEvent('bite'); } catch (x) {} }
         if (passed && window.zhPanda) zhPanda.cheer();
@@ -432,7 +682,7 @@
         function () { toReview(x.a); done(true, withPy(x.a) + ' – ' + mean(x.a), '', true); });
     },
     pick: function (x, body, foot, done) {
-      body.appendChild(mk('p', 'btq', t2('bt_pickm'))); var c = mk('div', 'btbig'), z = mk('div', 'z', x.w); z.lang = 'zh'; c.append(z, spk(x.w, true)); body.appendChild(c);
+      body.appendChild(mk('p', 'btq', t2('bt_pickm'))); var c = mk('div', 'btbig'), z = mk('div', 'z', x.w); z.lang = 'zh'; c.append(z, mk('div', 'p', py(x.w)), spk(x.w, true)); body.appendChild(c);
       choice(body, foot, x.o.map(function (w) { return { v: w, l: mean(w) }; }), false, false, x.w, mean(x.w), x.w + ' = ' + mean(x.w), withPy(x.w) + ' = ' + mean(x.w), done);
     },
     dialog: function (x, body, foot, done) {
@@ -464,7 +714,8 @@
     },
     tone: function (x, body, foot, done) {
       body.appendChild(mk('p', 'btq', t2('bt_tone'))); var c = mk('div', 'btbig'), z = mk('div', 'z', x.w); z.lang = 'zh';
-      var bare = py(x.w).normalize('NFD').replace(/[̀-ͯ]/g, ''); c.append(z, mk('div', 'p', bare), spk(x.w, true)); body.appendChild(c);
+      var bare = py(x.w).normalize('NFD').replace(/[\u0300\u0301\u0304\u030c]/g, '').normalize('NFC');   /* only the tone mark goes: nǚ stays nü */
+      c.append(z, mk('div', 'p', bare), spk(x.w, true)); body.appendChild(c);
       setTimeout(function () { say(x.w); }, 250);
       var marks = ['ˉ', 'ˊ', 'ˇ', 'ˋ'], why = x.why ? L(x.why) : x.w + ' = ' + py(x.w) + ' · ' + f(t2('bt_tones'), { n: x.a });
       choice(body, foot, [1, 2, 3, 4].map(function (k) { return { v: k, l: marks[k - 1] + '  ' + f(t2('bt_tones'), { n: k }) }; }), false, false, x.a, '', why, why, done,
@@ -529,7 +780,7 @@
       body.appendChild(mk('p', 'btq', '✍️ ' + t2('bt_write')));
       var host = mk('div'); body.appendChild(host);
       if (!window.zhWritePad || (window.zhStrokesOK && !zhStrokesOK())) { done(true, '', '', true); return; }
-      zhWritePad(host, x.w, function (miss) { done(true, miss === null ? '' : (miss ? '' : '✍️ ' + t2('bt_ok2'))); });
+      zhWritePad(host, x.w, function (miss) { if (miss === null) done(true, '', '', true); else done(true, miss ? '' : '✍️ ' + t2('bt_ok2')); });
     }
   };
 
@@ -709,6 +960,8 @@
 
   /* the old lesson screen is replaced by the bite path */
   renderTopic = function (i) { lessonScreen(i); };
+  /* a word the lessons teach that is not in the HSK lists (你好): its pinyin and meaning, for Smart review */
+  window.zhOwnWord = function (w) { return OWN[w] && !WORDS[w] ? { p: py(w), m: mean(w) } : null; };
   window.zhLessonPlan = lessonPlan;   /* used by tests */
   window.zhBitePlan = bitePlan;
   window.zhPlayBite = play;

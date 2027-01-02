@@ -52,6 +52,8 @@
     if (!window.zhLearned) return [];   /* the page is still loading; levelprog.js paints the badge again */
     var seen = {}, out = [], L = zhLearned().w, S = load();
     function add(w) { if (w && WORDS[w] && !seen[w]) { seen[w] = 1; out.push(w); } }
+    /* 你好 is taught by the first bite but is not in the HSK word lists (there it is 你 and 好): it has a card once a lesson put it here */
+    if (S['你好'] && own('你好')) { seen['你好'] = 1; out.push('你好'); }
     for (var n = 1; n <= 6; n++) {
       (TOPS[n] || []).forEach(function (T, i) {
         var open = !!PROG[n > 1 ? n + ':' + i : i]; if (typeof T[5] !== 'string') return;
@@ -62,11 +64,12 @@
     }
     return out;
   }
-  /* cards due now (end of today) + new cards (limited per day) */
+  function own(w) { return window.zhOwnWord ? zhOwnWord(w) : null; }
+  /* cards due now (end of today; a forgotten card, i = 0, only when its 10 minutes are over) + new cards (limited per day) */
   function queue() {
     var S = load(), now = Date.now(), end = today0() + DAY, due = [], fresh = [];
     var nToday = ((S['~n'] || {})[dayKey()]) || 0;
-    metWords().forEach(function (w) { var c = S[w]; if (c && c.d) { if (c.d <= end) due.push([w, c.d]); } else fresh.push(w); });
+    metWords().forEach(function (w) { var c = S[w]; if (c && c.d) { if (c.d <= (c.i ? end : now)) due.push([w, c.d]); } else fresh.push(w); });
     due.sort(function (a, b) { return a[1] - b[1]; });
     return due.map(function (x) { return x[0]; }).concat(fresh.slice(0, Math.max(0, NEW_PER_DAY - nToday)));
   }
@@ -86,7 +89,7 @@
   /* ---- screen ---- */
   var el = mk('div'); el.hidden = true; document.getElementById('page').appendChild(el);
   var Q = [], done = 0, again = {}, cardLang = '';
-  function meaning(w) { return (lang === 'ru' && RU[w]) || WORDS[w][2] || ''; }
+  function meaning(w) { if (!WORDS[w]) return (own(w) || {}).m || ''; return (lang === 'ru' && RU[w]) || WORDS[w][2] || ''; }
   function home() {
     el.textContent = '';
     var S = load(), met = metWords(), q = queue(), known = met.filter(function (w) { return S[w] && S[w].i >= 21; }).length;
@@ -101,7 +104,7 @@
   function nextText(S, met) {
     var t = Infinity; met.forEach(function (w) { if (S[w] && S[w].d && S[w].d > Date.now() && S[w].d < t) t = S[w].d; });
     if (t === Infinity) return '';
-    var days = Math.round((t - today0()) / DAY - 0.17);
+    var days = t < today0() + DAY ? 0 : Math.round((t - today0()) / DAY - 0.17);
     return f(t2('rv_next'), { t: days <= 0 ? t2('rv_today') : days === 1 ? t2('rv_tomorrow') : f(t2('rv_days'), { n: days }) });
   }
   function card() {
@@ -115,7 +118,7 @@
     var sb = mk('button', 'start', t2('rv_show'));
     sb.addEventListener('click', function () {
       sb.remove();
-      box.append(mk('div', 'rvpy', WORDS[w][1]), mk('div', 'rvm', meaning(w)));
+      box.append(mk('div', 'rvpy', WORDS[w] ? WORDS[w][1] : (own(w) || {}).p || ''), mk('div', 'rvm', meaning(w)));
       var more = mk('button', 'back', '→ ' + (lang === 'ru' ? 'Подробнее о слове' : 'Word details')); more.style.margin = '12px auto 0'; more.addEventListener('click', function () { openHz(w); });
       box.appendChild(more);
       var row = mk('div', 'rvbtns');
@@ -128,13 +131,13 @@
     });
     el.append(top, box, sb);
   }
-  function lvOf(w) { for (var n = 1; n <= 6; n++) if ((LVW[n] || []).indexOf(w) >= 0) return n; return '?'; }
+  function lvOf(w) { for (var n = 1; n <= 6; n++) if ((LVW[n] || []).indexOf(w) >= 0) return n; return own(w) ? 1 : '?'; }
   function grade(w, g) {
     var S = load(), isNew = !S[w];
     S[w] = next(S[w], g); S[w].t = Date.now();   /* when it was answered: on two devices the latest answer counts */
     if (isNew) { var dk = dayKey(), cnt = ((S['~n'] || {})[dk]) || 0; S['~n'] = {}; S['~n'][dk] = cnt + 1; }   /* only today's count is kept */
     save(S); Q.shift(); done++;
-    if (g === 0 && !again[w]) { again[w] = 1; Q.push(w); }   /* forgotten words come back once more at the end of this session */
+    if (g === 0 && !again[w] && Q.length) { again[w] = 1; Q.push(w); }   /* forgotten words come back once more at the end of this session (the last card does not: it would be there again at once) */
     try { if (window.zhGoalEvent) window.zhGoalEvent('rev'); } catch (e) {}   /* counts for the daily goal "review N words" */
     paintBadge(); card();
   }

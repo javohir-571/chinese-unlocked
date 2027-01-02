@@ -17,6 +17,7 @@ function paintTopLang() {
   document.getElementById('langCode').textContent = lang === 'ru' ? 'РУС' : 'ENG';
   document.getElementById('langBtn').setAttribute('aria-label', (typeof STR === 'object' && STR) ? tr('lang') : 'Language');
   [].forEach.call(document.querySelectorAll('#langMenu .lmopt'), function (b) { b.setAttribute('aria-selected', String(b.dataset.lang === lang)); });
+  paintTopTheme();   // its name is in the app's language too
 }
 function paintTopTheme() {
   var ico = document.getElementById('themeIco'), b = document.getElementById('themeBtn'); if (!ico) return;
@@ -26,7 +27,7 @@ function paintTopTheme() {
 (function () {
   var tbLeft = document.getElementById('tbLeft'), langBtn = document.getElementById('langBtn'), langMenu = document.getElementById('langMenu');
   tbLeft.appendChild(back);                      // the Back button now lives in the top bar
-  paintFlags(); paintTopLang(); paintTopTheme();
+  paintFlags(); paintTopLang();
   function closeMenu() { langMenu.hidden = true; langBtn.setAttribute('aria-expanded', 'false'); }
   langBtn.addEventListener('click', function (e) { e.stopPropagation(); var open = langMenu.hidden; langMenu.hidden = !open; langBtn.setAttribute('aria-expanded', String(open)); });
   [].forEach.call(langMenu.querySelectorAll('.lmopt'), function (b) {

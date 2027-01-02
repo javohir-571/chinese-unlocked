@@ -118,7 +118,7 @@
   function submit() {
     var name = nm.value.trim();
     if (!name || !level) return;
-    var p = { name: name, level: level };
+    var p = loadProfile(); p = p && typeof p === 'object' ? p : {}; p.name = name; p.level = level;   /* “Edit details” keeps the other answers (ob) */
     saveProfile(p);
     for (var q = 1; q < level; q++) PASSED[q] = 1;
     zhPut('zh-passed', PASSED);
@@ -185,7 +185,7 @@
     zhPut(LKEY, learned);
   }
   function paintNote() {
-    document.getElementById('note').textContent = tr('learned', lvCount(curLv));
+    document.getElementById('note').textContent = tr('learned', window.zhLearned ? zhLearned().n[curLv] : lvCount(curLv));   /* the same number as on the level page */
   }
   var lvs = document.getElementById('lvs');
   var fills = [], pcts = [];

@@ -29,7 +29,8 @@ function paintLevels() {
   var ib = window._introBtn; ib._n.textContent = '📖 ' + t2('intro'); ib._f.style.width = (PROG.intro ? 100 : 0) + '%'; ib._p.textContent = PROG.intro ? '100%' : '0%';
   for (var k = 1; k <= 6; k++) {
     var p = pct(k), b = lvs.children[k], ok = unlocked(k);
-    fills[k].style.width = p + '%'; pcts[k].textContent = p + '%';
+    var done = !!(window.zhLevelStats && zhLevelStats(k).done);   /* finished, or below the chosen start: “Passed” instead of a percentage */
+    fills[k].style.width = (done ? 100 : p) + '%'; pcts[k].textContent = done ? t2('lp_pass') : p + '%';
     b.classList.toggle('locked', !ok); b.querySelector('.lk').hidden = ok;
   }
 }
@@ -97,7 +98,8 @@ function distract(ans, n, pool) {
   var g0 = WORDS[ans] ? gl(ans).split('|') : ['', ''], p0 = WORDS[ans] ? WORDS[ans][1].toLowerCase() : '';
   var u = shuf(pool.filter(function (w, i, a) { if (w === ans || !WORDS[w] || a.indexOf(w) !== i) return false; var g = gl(w).split('|'); return g[0] !== g0[0] && (!g[1] || g[1] !== g0[1]) && WORDS[w][1].toLowerCase() !== p0; })); return u.slice(0, n);
 }
-function uniqW(ws) { var seen = {}; return ws.filter(function (w) { var k = gl(w) + '#' + WORDS[w][1].toLowerCase(); var k1 = gl(w).split('|')[0]; if (seen[k1] || seen[k]) return false; seen[k1] = seen[k] = 1; return true; }); }
+/* words whose first meaning is different in English and in Russian (for matching pairs) */
+function uniqW(ws) { var seen = {}; return ws.filter(function (w) { var g = gl(w).split('|'), e = 'e' + g[0], r = 'r' + (g[1] || w); if (seen[e] || seen[r]) return false; seen[e] = seen[r] = 1; return true; }); }
 
 /* ---- lesson list: translated name + icon + progress ---- */
 var EMO = [[/greet|polite/i, '👋'], [/number|count|measure/i, '🔢'], [/introduc|name|yourself/i, '🙋'], [/family|people|friend/i, '👨‍👩‍👧'], [/time|date|day|calendar/i, '🕒'], [/food|eat|drink|restaurant|meal/i, '🍜'], [/place|direction|where|location|position/i, '📍'], [/verb|action|do\b/i, '🏃'], [/question|ask|how/i, '❓'], [/descri|adjective|weather|opposite/i, '🌤️'], [/shop|money|buy|price/i, '🛍️'], [/travel|transport|trip/i, '🚆'], [/health|body|doctor|hospital/i, '🩺'], [/work|job|office|business/i, '💼'], [/school|study|learn|educat/i, '📚'], [/home|house|room/i, '🏠'], [/hobby|sport|music|free/i, '🎵'], [/feel|emotion|mood/i, '😊'], [/nature|animal|plant/i, '🌳']];
@@ -215,8 +217,8 @@ var IP = [
   { e: '🖼️', t: ['Characters began as pictures', 'Иероглифы начинались с рисунков'], b: ['Many old characters were drawings of real things. Over time the drawings became simple strokes, but you can still see the picture.\n人 looks like a person standing on two legs. 山 has three peaks. 口 is an open mouth. 日 is the sun and 月 a crescent moon.\nOther characters join pictures to make an idea: sun + moon = bright, two trees = woods, woman + child = good.', 'Многие древние иероглифы были рисунками реальных предметов. Со временем рисунки превратились в простые черты, но картинку всё ещё видно.\n人 похож на стоящего человека на двух ногах. У 山 три вершины. 口 — открытый рот. 日 — солнце, а 月 — месяц.\nДругие иероглифы соединяют картинки в идею: солнце + луна = яркий, два дерева = роща, женщина + ребёнок = хорошо.'], v: [['人', '🧍', ['person', 'человек']], ['山', '⛰️', ['mountain', 'гора']], ['口', '👄', ['mouth', 'рот']], ['日', '☀️', ['sun', 'солнце']], ['月', '🌙', ['moon', 'луна']], ['木', '🌳', ['tree', 'дерево']], ['火', '🔥', ['fire', 'огонь']], ['水', '💧', ['water', 'вода']]], w: [['明', '日 + 月', ['bright', 'яркий']], ['林', '木 + 木', ['woods', 'роща']], ['好', '女 + 子', ['good', 'хороший']]] },
   { e: '🧩', t: ['Strokes and keys', 'Черты и ключи'], b: ['Every character is drawn with strokes in a fixed order: generally left to right and top to bottom.\nCharacters are made of smaller parts. The part that hints at the meaning is called the key (radical).\nMost characters combine a meaning part and a sound part. For example 妈 (mā, mom) = 女 (woman, the meaning) + 马 (mǎ, the sound). This app shows you these parts in every lesson.', 'Каждый иероглиф пишется чертами в определённом порядке: как правило, слева направо и сверху вниз.\nИероглифы состоят из более мелких частей. Часть, подсказывающая смысл, называется ключом (радикалом).\nБольшинство иероглифов соединяют часть-смысл и часть-звук. Например, 妈 (mā, мама) = 女 (женщина, смысл) + 马 (mǎ, звук). В каждом уроке приложение показывает эти части.'], v: [['妈', '女 + 马', ['mom', 'мама']]] },
   { e: '🔤', t: ['Pinyin: how to read it', 'Пиньинь: как читать'], b: ['Pinyin (拼音) writes Chinese sounds with Latin letters. It is a pronunciation guide, not a different language. Learners use it to read characters aloud.\nThe letters do not always sound like they do in English or Russian, and a letter can sound different depending on where it stands in a syllable. You do not need to memorize a pronunciation chart now: in every lesson each word comes with its pinyin, and you can listen to it with the speaker button, so the sounds become familiar step by step.\nThe small marks above vowels (ā á ǎ à) are tone marks. You will meet them on the next page.', 'Пиньинь (拼音) записывает звуки китайского латинскими буквами. Это подсказка по произношению, а не другой язык. По нему учатся читать иероглифы вслух.\nБуквы не всегда звучат так, как в английском или русском, а одна и та же буква может звучать по-разному в зависимости от места в слоге. Заучивать таблицу произношения сейчас не нужно: в каждом уроке у слова есть пиньинь, и его можно послушать кнопкой с динамиком, так что звуки станут привычными шаг за шагом.\nМаленькие знаки над гласными (ā á ǎ à) — это знаки тонов. Вы познакомитесь с ними на следующей странице.'] },
-  { e: '🎵', t: ['The four tones', 'Четыре тона'], b: ['Chinese is a tonal language: the pitch of your voice changes the meaning. Mandarin has four tones and a light neutral tone.\n1st: high and flat. 2nd: rises, like a question. 3rd: dips down and up. 4th: falls sharply, like a command. The tone mark sits over the vowel.\nSame syllable, different tone, different word. When two 3rd tones meet, the first one becomes a 2nd: nǐ hǎo is said “ní hǎo”.', 'Китайский — тональный язык: высота голоса меняет значение. В путунхуа четыре тона и лёгкий нейтральный.\n1-й: высокий ровный. 2-й: растёт, как в вопросе. 3-й: идёт вниз и вверх. 4-й: резко падает, как команда. Знак тона ставится над гласной.\nОдин слог, разный тон — разное слово. Когда рядом два 3-х тона, первый становится 2-м: nǐ hǎo произносят «ní hǎo».'], v: [['mā', '<svg viewBox="0 0 44 30"><path d="M4 6H40"/></svg>', ['妈 mom', '妈 мама']], ['má', '<svg viewBox="0 0 44 30"><path d="M4 24L40 6"/></svg>', ['麻 hemp', '麻 конопля']], ['mǎ', '<svg viewBox="0 0 44 30"><path d="M4 8Q14 32 22 26T40 4"/></svg>', ['马 horse', '马 лошадь']], ['mà', '<svg viewBox="0 0 44 30"><path d="M4 5L40 25"/></svg>', ['骂 scold', '骂 ругать']], ['ma', '<svg viewBox="0 0 44 30"><circle cx="22" cy="20" r="3"/></svg>', ['吗 (particle)', '吗 (частица)']]] },
-  { e: '🧱', t: ['Grammar is simpler than you think', 'Грамматика проще, чем кажется'], b: ['Verbs never change: no tenses, no “he goes / I go”. Nouns have no plurals and there are no articles (a / the).\nThe basic order is like English: subject + verb + object. Time words come before the verb. To ask a yes/no question, add 吗 (ma) at the end.\nWhen counting, a measure word goes between the number and the noun, like “three sheets of paper”.', 'Глаголы не изменяются: нет времён и спряжений. У существительных нет множественного числа и нет артиклей.\nБазовый порядок слов как в английском: подлежащее + глагол + дополнение. Слова времени стоят перед глаголом. Чтобы задать вопрос «да/нет», добавьте 吗 (ma) в конце.\nПри счёте между числом и существительным ставится счётное слово, как в «три листа бумаги».'] },
+  { e: '🎵', t: ['The four tones', 'Четыре тона'], b: ['Chinese is a tonal language: the pitch of your voice changes the meaning. Mandarin has four tones and a light neutral tone.\n1st: high and flat. 2nd: rises, like a question. 3rd: low, dips down (and rises again only when said alone or slowly). 4th: falls sharply, like a command. The tone mark sits over the vowel.\nSame syllable, different tone, different word. When two 3rd tones meet, the first one becomes a 2nd: nǐ hǎo is said “ní hǎo”.', 'Китайский — тональный язык: высота голоса меняет значение. В путунхуа четыре тона и лёгкий нейтральный.\n1-й: высокий ровный. 2-й: растёт, как в вопросе. 3-й: низкий, идёт вниз (и снова вверх, только если слово говорят отдельно или медленно). 4-й: резко падает, как команда. Знак тона ставится над гласной.\nОдин слог, разный тон — разное слово. Когда рядом два 3-х тона, первый становится 2-м: nǐ hǎo произносят «ní hǎo».'], v: [['mā', '<svg viewBox="0 0 44 30"><path d="M4 6H40"/></svg>', ['妈 mom', '妈 мама']], ['má', '<svg viewBox="0 0 44 30"><path d="M4 24L40 6"/></svg>', ['麻 hemp', '麻 конопля']], ['mǎ', '<svg viewBox="0 0 44 30"><path d="M4 8Q14 32 22 26T40 4"/></svg>', ['马 horse', '马 лошадь']], ['mà', '<svg viewBox="0 0 44 30"><path d="M4 5L40 25"/></svg>', ['骂 scold', '骂 ругать']], ['ma', '<svg viewBox="0 0 44 30"><circle cx="22" cy="20" r="3"/></svg>', ['吗 (particle)', '吗 (частица)']]] },
+  { e: '🧱', t: ['Grammar is simpler than you think', 'Грамматика проще, чем кажется'], b: ['Verbs never change: no tenses, no “he goes / I go”. Nouns look the same for one or many (only words for people can take 们 men), and there are no articles (a / the).\nThe basic order is like English: subject + verb + object. Time words come before the verb. To ask a yes/no question, add 吗 (ma) at the end.\nWhen counting, a measure word goes between the number and the noun, like “three sheets of paper”.', 'Глаголы не изменяются: нет времён и спряжений. Существительные одинаковы для одного и многих (только слова о людях могут получить 们 men), артиклей нет.\nБазовый порядок слов как в английском: подлежащее + глагол + дополнение. Слова времени стоят перед глаголом. Чтобы задать вопрос «да/нет», добавьте 吗 (ma) в конце.\nПри счёте между числом и существительным ставится счётное слово, как в «три листа бумаги».'] },
   { e: '📱', t: ['How this app works', 'Как работает приложение'], b: ['Each lesson gives a little theory, then practice: fill the gap, build the sentence, pick the meaning. Your progress bar fills as you go.\nCharacter breakdowns show how each character is built.\nLevels unlock in order: finish this introduction to open HSK 1, then pass a level’s final exam (80%+) to open the next.', 'Каждый урок — немного теории, затем практика: вставить пропуск, составить предложение, выбрать значение. Полоса прогресса заполняется по ходу.\nРазборы иероглифов показывают, как устроен каждый знак.\nУровни открываются по порядку: пройдите введение, чтобы открыть HSK 1, затем сдайте итоговый экзамен уровня (80%+), чтобы открыть следующий.'] }
 ];
 var IQ = [
@@ -249,7 +251,9 @@ function renderIntro() {
 }
 function introQuiz() {
   var qi = 0, score = 0, host = mk('div'); introEl.appendChild(host);
+  function bar(f) { var p = Math.round(100 * (IP.length + f) / (IP.length + 1)) + '%'; introEl.querySelector('.pbf').style.width = p; introEl.querySelector('.pc').textContent = p; }
   function ask() {
+    bar(qi < IQ.length ? qi / IQ.length : score >= 4 ? 1 : 0);
     if (qi >= IQ.length) {
       var ok = score >= 4, c = mk('div', 'tcard'); c.append(mk('span', 'tem', ok ? '🎉' : '📚'), mk('h3', 'sec', t2('score') + ': ' + score + '/' + IQ.length), mk('div', 'bub', ok ? t2('passed') : t2('failed')));
       if (ok) { PROG.intro = true; sv2(); paintLevels(); }
@@ -352,6 +356,7 @@ function tbEnd(t, i) {
 }
 function validOrders(t) {
   var out = [t.join(' ')], j = tbEnd(t, 0), k;
+  if (t.length === 2 && t[0] === '谢谢' && SUBJW[t[1]]) out.push('谢谢');   /* “Thank you.”: 谢谢 alone is right too */
   if (j > 0 && j < t.length && SUBJW[t[j]] && t[j + 1] !== '的' && !SUBJW[t[j + 1]]) out.push([t[j]].concat(t.slice(0, j), t.slice(j + 1)).join(' '));
   else if (t.length > 2 && SUBJW[t[0]]) { k = tbEnd(t, 1); if (k > 1 && k < t.length) out.push(t.slice(1, k).concat([t[0]], t.slice(k)).join(' ')); }
   if (t.length > 3 && SUBJW[t[0]] && t[1] === '和' && SUBJW[t[2]]) out.push([t[2], '和', t[0]].concat(t.slice(3)).join(' '));
@@ -367,15 +372,21 @@ function validOrders(t) {
 /* where a subject that starts at token i ends: 1-4 tokens of nouns, pronouns, numbers, measure words, 的, 这/那;
    it must end on a noun or pronoun and be followed by the rest of the sentence. Returns i when there is no clear subject. */
 var SUBJX = {}; '这 那 哪 这个 那个 这些 那些 的 个 位 本 张 只 件 条 批 家 辆 台 些 每'.split(' ').forEach(function (w) { SUBJX[w] = 1; });
+function nounW(w) {
+  var P = (window.PSX || {})[w]; if (P) return P === 'n'; if (!WORDS[w] || TIMEW[w] || w.length < 2 || /^(凌晨|深夜|按摩|一般来说)$/.test(w)) return false;
+  /* most HSK 5-6 words have no part of speech in the data: a Russian gloss without a verb, adjective or adverb ending is a noun */
+  var r = ((typeof RU !== 'undefined' && RU[w]) || '').split(/[;,(]/)[0].trim(), e = WORDS[w][2] || '';
+  return !/^to |^be /.test(e) && !!r && !/(ть|ти|чь|ться|тись|чься|[ыио]й|ый|ее|о|ски|ом)$/.test(r.split(' ')[0]);
+}
 function subjEnd(t, i) {
-  var PSX = window.PSX || {}, j = i;
+  var j = i; if (t[i] === '的') return i;
   while (j < t.length && j - i < 4) {
     var w = t[j];
     if (TIMEW[w] || (w === '每' && t[j + 1] === '天') || (NUMW[w] && t[j + 1] === '点')) break;
-    if (SUBJW[w] || PSX[w] === 'n' || SUBJX[w] || NUMW[w]) { j++; continue; }
+    if (SUBJW[w] || nounW(w) || SUBJX[w] || NUMW[w]) { j++; continue; }
     break;
   }
-  while (j > i && !(SUBJW[t[j - 1]] || PSX[t[j - 1]] === 'n')) j--;   /* the subject must end on a noun or pronoun */
+  while (j > i && !(SUBJW[t[j - 1]] || nounW(t[j - 1]))) j--;   /* the subject must end on a noun or pronoun */
   if (j > i && (TIMEW[t[j - 1]] || TIMEW[t[i]])) return i;            /* a time word is not a subject */
   return j;
 }

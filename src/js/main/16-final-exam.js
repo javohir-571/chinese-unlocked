@@ -190,13 +190,16 @@ function buildLIdx() {
 var _cc = charCard;
 charCard = function (ch, multi) {
   var c = _cc(ch, multi); try { if (!LIDX) buildLIdx(); } catch (e) { return c; }
-  var Ls = (LIDX[ch] || []).filter(function (x) { return unlocked(x[0]); }).sort(function (a, b) { return b[2] - a[2] || a[0] - b[0] || a[1] - b[1]; }).slice(0, 3);
+  /* first the lesson that teaches the word on this page (总理), then lessons with this character among their words, then the rest */
+  var wd = /^hz:/.test(current || '') ? current.slice(3) : ch;
+  function teaches(x) { return TOPS[x[0]][x[1]][5].split(' ').indexOf(wd) >= 0 ? 1 : 0; }
+  var Ls = (LIDX[ch] || []).filter(function (x) { return unlocked(x[0]); }).sort(function (a, b) { return teaches(b) - teaches(a) || b[2] - a[2] || a[0] - b[0] || a[1] - b[1]; }).slice(0, 3);
   if (Ls.length) {
     c.appendChild(mk('h3', 'sec', t2('inlessons'))); var w = mk('div', 'menu'); w.style.gap = '8px';
     Ls.forEach(function (x) {
-      var T = TOPS[x[0]][x[1]], b = mk('button', 'item'), bx = mk('span', 'lbox'); b.style.minHeight = '64px';
-      bx.append(mk('span', 'name', T[lang === 'ru' ? 2 : 1]), mk('span', 'desc', 'HSK ' + x[0])); b.append(mk('span', 'licon', topicIcon(T, x[1])), bx);
-      b.addEventListener('click', function () { curLv = x[0]; TOPICS = TOPS[x[0]]; show('topic:' + x[1]); }); w.appendChild(b);
+      var T = TOPS[x[0]][x[1]], b = mk('button', 'item'), bx = mk('span', 'lbox'), shut = window.zhCoursePath && !zhCoursePath.canOpen(x[0], x[1]); b.style.minHeight = '64px';
+      bx.append(mk('span', 'name', T[lang === 'ru' ? 2 : 1]), mk('span', 'desc', 'HSK ' + x[0] + (shut ? ' 🔒' : ''))); b.append(mk('span', 'licon', topicIcon(T, x[1])), bx);
+      b.addEventListener('click', function () { if (shut) { say2(t2('cp_locked')); return; } curLv = x[0]; TOPICS = TOPS[x[0]]; show('topic:' + x[1]); }); w.appendChild(b);
     });
     c.appendChild(w);
   }

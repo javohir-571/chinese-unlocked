@@ -23,8 +23,13 @@
     });
     Object.keys(HZ).forEach(function (c) { if (!seen[c]) IDX.push([c, HZ[c].p.map(nz), HZ[c].p.map(tn)]); });
   }
+  /* readings that are missing or wrong in data/db.bin */
+  function fixDB() {
+    var P = { '宀': 'mián', '干': 'gàn,gān', '为': 'wèi,wéi' };
+    Object.keys(P).forEach(function (c) { if (DB[c]) DB[c][0] = P[c]; });
+  }
   function ensureDB() {
-    if (!DBP) DBP = Promise.all([unz(DBZ), unz(SKZ), unz(SLZ)]).then(function (r) { DB = r[0]; SK = r[1]; SL = r[2]; }).catch(function () { DB = {}; SK = {}; }).then(buildIdx).then(function () { try { seedRu(); } catch (e) {} });
+    if (!DBP) DBP = Promise.all([unz(DBZ), unz(SKZ), unz(SLZ)]).then(function (r) { DB = r[0]; SK = r[1]; SL = r[2]; fixDB(); }).catch(function () { DB = {}; SK = {}; }).then(buildIdx).then(function () { try { seedRu(); } catch (e) {} });
     return DBP;
   }
   function info(ch) {
@@ -76,8 +81,35 @@
     '宫': ['Gùgōng shì yǐqián de huánggōng.', 'Gōng lǐ yǒu hěn duō fángjiān.'],
     '将军': ['Jiāngjūn dàilǐng shìbīng chūfā.', 'Zhè wèi jiāngjūn hěn yǒumíng.']
   };
+  /* The pinyin in data/ex.bin was made by a program: here the readings it picked wrongly and the words it glued together
+     or wrote with a capital are put right. [Chinese of the sentence or 0, pinyin to find, pinyin to put] */
+  var EXCAP = /^(Běijīng|Hànyǔ|Zhōngguó|Shànghǎi|Niǔyuē|Guǎngdōng|Guǎngzhōu|Chángchéng|Yàzhōu|Yàyùnhuì|Hángzhōu|Qīngzàng|Liánhéguó|Xiǎobái|Jiālìfúníyà|Wáng|Míng|Lǐ|Bái|A|B)(?![a-zà-ɏ])/;
+  var EXSPLIT = 'Zhōng guó=Zhōngguó|Liánhé guó=Liánhéguó|Wángmíng=Wáng Míng|Lǐbái=Lǐ Bái|Dàguó=dà guó|Dàchéngshì=dà chéngshì|Běijīngshì=Běijīng shì|Lǎoshīfù=Lǎo shīfu|' +
+    'Sānběn=sān běn|Bāolǐ=bāo lǐ|Kǎowánshì=kǎo wán shì|Huāyuánlǐ=Huāyuán lǐ|Huādōu=huā dōu|Hélǐ=Hé lǐ|Yīkēshù=yī kē shù|Fēngxìn=fēng xìn|Biétài=Bié tài|Zhè zhǒng Bùnéng=Zhè zhǒng bù néng|' +
+    'Tānglǐ=Tāng lǐ|Tāngtài=tāng tài|Xiàngdōngliú=xiàng dōng liú|Xiàngdōng=xiàng dōng|Xiūqiáo=xiū qiáo|Chénghé=chéng hé|Zhāngkǎ=zhāng kǎ|Guānlemén=guān le mén|Xuěgài=Xuě gài|' +
+    'Huāshàngfēi=huā shàng fēi|Shānhéshān=Shān hé shān|Tiānqíng=tiān qíng|Tiānhēi=tiān hēi|Xiǎogǒu=Xiǎo gǒu|fǎ Lǜ=fǎlǜ|kǎo Yā=kǎoyā|Cāng kù=cāngkù|qīng Chǔ=qīngchu|' +
+    'Shǔ jià=Shǔjià|Jīn tiān=Jīntiān|Jīn nián=Jīnnián|Jīn wǎn=Jīnwǎn|Fēi jī=Fēijī|wèi shénme=wèishénme|yīn wèi=yīnwèi';
+  var EXR = [
+    [/得(赶快|抓紧)/, / dé /g, ' děi '], [/得(?!赶快|抓紧|出|失)/, / dé(?=[\s.,])/g, ' de'],
+    [/^(?!.*([草雪随空工当土场基各外本]地|地[上里下板方区点。]|地面(?!对)|[第递])).*地/, / dì(?=[\s.,])/g, ' de'], [/项目的|实质的/, / dì /g, ' de '],
+    [/[很最]长|长长/, /(hěn|zuì) zhǎng|zhǎng zhǎng/g, function (m) { return m.replace(/zhǎng/g, 'cháng'); }], [/[越寸]长。|线长/, / zhǎng(?=[\s.])/, ' cháng'],
+    [/种花/, /zhòng huā/, 'zhǒng huā'], [/[一这那两三几]只(?!是)/, / zhǐ /, ' zhī '], [/结果/, /iēguǒ/, 'iéguǒ'], [/下载/, /xiàzǎi/, 'xiàzài'],
+    [/很干|容易干|比较干/, / gàn\./, ' gān.'], [/[挥动]着/, / zhuó /, ' zhe '], [/迎着/, / zháo /, ' zhe '], [/睡不着/, /bù zhe/, 'bù zháo'], [/着想/, /zhuó xiǎng/, 'zhuóxiǎng'],
+    [/了/, /(cháng|tǒngyī|shì|biǎomíng|chū|wàng|zhōumò|láilín|xùshù|huányuán|shūchū) liǎo(?=[\s.])/, '$1 le'],
+    [/落下/, /là xià/, 'luòxià'], [/吓/, /hè /, 'xià '], [/假/, /(Shǔ |le |tiān )jiǎ(?=[\s.])/, '$1jià'], [/都[会有]/, /(yīqiè|guó) dū /, '$1 dōu '],
+    [/一场(演|大赛)/, /yī cháng/, 'yī chǎng'], [/一场大雨/, /yī chǎng/, 'yī cháng'], [/会计算/, /kuài jìsuàn/, 'huì jìsuàn'], [/倒过/, /dào guò/, 'dǎo guò'], [/缝了/, /fèng le/, 'féng le'],
+    [/尽力/, /jǐn lì/, 'jìnlì'], [/发奖/, /fà jiǎng/, 'fā jiǎng'], [/牛奶和/, /huó/, 'hé'], [/好学生/, /hàoxué shēng/, 'hǎo xuésheng'], [/教(好|了他|书)/, /jiào (?=hǎo|le|shū)/, 'jiāo '],
+    [/教学/, /jiāoxué/, 'jiàoxué'], [/为人民/, /wéi/, 'wèi'], [/聘请为|划分为/, / wèi /, ' wéi '], [/命名为/, / wèi" X/, ' wéi "X'], [/数一/, /shù( yí| yī )/, 'shǔ$1'], [/数一数/, / shù /, ' shǔ '],
+    [/要约束/, /yāo/, 'yào'], [/个人/, /(jǐ|ěi|iǎng|sān|yí|yī) gèrén/g, '$1 gè rén'], [/friend/, /de" /, 'de "'], [/我去。”/, /shuō.*$/, 'shuō: “Wǒ qù.”'], [/^A：谢谢你/, /^.*$/, 'A: Xièxie nǐ! B: Bú kèqi.']
+  ];
+  function fixPY(zh, py) {
+    EXR.forEach(function (r) { if (r[0].test(zh)) py = py.replace(r[1], r[2]); });
+    EXSPLIT.split('|').forEach(function (x) { x = x.split('='); if (py.indexOf(x[0]) >= 0) py = py.replace(x[0], x[1]); });
+    return py.replace(/([^.!?:"“]\s)([A-ZÀ-Þ]|[ĀĒĪŌŪǍĚǏǑǓ])(?=[^\s]*)/g, function (m, a, c, i, s) { return EXCAP.test(s.slice(i + a.length)) ? m : a + c.toLowerCase(); });
+  }
   function fixEX() {
     Object.keys(EXPY).forEach(function (w) { (EX[w] || []).forEach(function (it, i) { if (EXPY[w][i]) it[1] = EXPY[w][i]; }); });
+    Object.keys(EX).forEach(function (w) { EX[w].forEach(function (it) { it[1] = fixPY(it[0], it[1]); }); });
     /* 打 only had examples of the rare "dozen": the everyday meanings first */
     if (EX['打']) EX['打'] = [['他喜欢打乒乓球。', 'Tā xǐhuan dǎ pīngpāngqiú.', 'He likes playing table tennis.', 'Он любит играть в настольный теннис.'],
       ['他在打电话。', 'Tā zài dǎ diànhuà.', 'He is making a phone call.', 'Он разговаривает по телефону.']].concat(EX['打'].slice(0, 1));
